@@ -1,0 +1,97 @@
+
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[gamma-exact-fp16] 
+-------------------------------- live log call ---------------------------------
+INFO     torch_npu.env:patch_getenv.py:15 get env TRITON_F32_DEFAULT = ieee
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.common.chunk_o.chunk_bwd_dv -> triton_ascend
+FAILED                                                                   [ 33%]
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[time-exact-fp16] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000244 ratio: 0.000000
+PASSED                                                                   [ 66%]
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[gateless-exact-fp16] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000488 ratio: 0.000000
+PASSED                                                                   [100%]
+
+=================================== FAILURES ===================================
+_____________________ test_chunk_bwd_dv[gamma-exact-fp16] ______________________
+
+dtype = torch.float16, T = 64, K = 64, V = 64, BT = 32, gate = 'gamma'
+vfirst = False, packed = False
+
+    @pytest.mark.skipif(not IS_NPU, reason='Ascend common dv regression')
+    @pytest.mark.parametrize('dtype,T,K,V,BT,gate,vfirst,packed', [
+        (torch.float16, 64, 64, 64, 32, 'gamma', False, False),
+        (torch.float32, 63, 64, 64, 64, 'gamma', False, False),
+        (torch.float16, 500, 60, 60, 64, 'gamma', False, False),
+        (torch.float16, 65, 48, 60, 32, 'time', True, False),
+        (torch.float32, 65, 33, 35, 16, 'none', False, False),
+        (torch.bfloat16, 65, 64, 48, 64, 'gamma', True, False),
+        (torch.float32, 65, 33, 35, 32, 'time', True, True),
+        (torch.float16, 65, 48, 60, 64, 'gamma', False, True),
+        (torch.float16, 64, 64, 64, 32, 'time', False, False),
+        (torch.float16, 64, 64, 64, 32, 'none', False, False),
+        (torch.float16, 64, 32, 64, 32, 'gamma', False, False),
+        (torch.float16, 64, 48, 60, 32, 'gamma', False, False),
+        (torch.float16, 16385, 64, 64, 32, 'gamma', False, False),
+        (torch.float16, 32769, 48, 60, 64, 'gamma', False, True),
+    ], ids=['gamma-exact-fp16', 'gamma-tail-fp32', 'gamma-long-partial-features', 'time-tail-vfirst', 'gateless-odd-features', 'gamma-bf16-vfirst', 'packed-time-empty-sequence', 'packed-gamma-tail', 'time-exact-fp16', 'gateless-exact-fp16', 'gamma-one-key-tile', 'gamma-partial-key', 'dense-launch-chunks', 'packed-launch-chunks'])
+    def test_chunk_bwd_dv(dtype, T, K, V, BT, gate, vfirst, packed):
+        torch.manual_seed(42)
+        B, H, HV = (1 if packed else 2), 2, 4
+        offsets = [0, 0, 1, 17, T] if packed else list(range(0, (B + 1) * T, T))
+        chunks = [(b, i, min(i + BT, end)) for b, (start, end) in enumerate(zip(offsets, offsets[1:]))
+                  for i in range(start, end, BT)]
+        q = torch.randn(B, T, H, K, dtype=dtype) * 0.2
+        k = torch.randn_like(q) * 0.2
+        do = torch.randn(B, T, HV, V, dtype=dtype) * 0.2
+        dh = torch.randn(1, len(chunks), HV, K, V) * 0.2
+        gamma = -torch.arange(1, HV + 1).float() / 64
+        g = torch.zeros(B * T, HV)
+        expected = torch.empty(B * T, HV, V)
+        qf, kf, dof = (x.reshape(B * T, x.shape[-2], x.shape[-1]).float() for x in (q, k, do))
+        for ci, (_, start, end) in enumerate(chunks):
+            n = end - start
+            local_g = torch.zeros(n, HV)
+            if gate == 'gamma':
+                local_g = torch.arange(1, n + 1).float()[:, None] * gamma
+            elif gate == 'time':
+                local_g = (-torch.rand(n, HV) * 0.1).cumsum(0)
+            g[start:end] = local_g
+            for h in range(HV):
+                kh, qh = kf[start:end, h // 2], qf[start:end, h // 2]
+                a = (kh @ qh.T) * (local_g[:, h][None, :] - local_g[:, h][:, None]).exp2()
+                a = (a.triu() / math.sqrt(K)).to(dtype).float()
+                inter = (kh @ dh[0, ci, h].to(dtype).float()) * (local_g[-1, h] - local_g[:, h]).exp2()[:, None]
+                expected[start:end, h] = a @ dof[start:end, h] + inter
+        dh = dh.reshape(B, -1, HV, K, V)
+        if vfirst:
+            dh = dh.transpose(-1, -2).contiguous()
+        inputs = [_with_poisoned_tail(x) for x in (q, k, do, dh)]
+        g_input = _with_poisoned_tail(g.reshape(B, T, HV)) if gate == 'time' else None
+        gamma_input = gamma.npu() if gate == 'gamma' else None
+        saved = [x.clone() for x in inputs]
+        actual = chunk_bwd_dv(
+            q=inputs[0], k=inputs[1], do=inputs[2], dh=inputs[3],
+            g=g_input,
+            g_gamma=gamma_input,
+            state_v_first=vfirst, chunk_size=BT,
+            cu_seqlens=torch.tensor(offsets, dtype=torch.int32, device='npu') if packed else None,
+        )
+>       assert torch.isfinite(actual).all()
+E       AssertionError: assert tensor(False, device='npu:0')
+E        +  where tensor(False, device='npu:0') = <built-in method all of Tensor object at 0x7f7d3d5c4fa0>()
+E        +    where <built-in method all of Tensor object at 0x7f7d3d5c4fa0> = tensor([[[[False, False, False,  ..., False, False, False],\n          [False, False, False,  ..., False, False, False],\n          [False, False, False,  ..., False, False, False],\n          [ True,  True,  True,  ...,  True,  True,  True]],\n\n         [[False, False, False,  ..., False, False, False],\n          [False, False, False,  ..., False, False, False],\n          [False, False, False,  ..., False, False, False],\n          [ True,  True,  True,  ...,  True,  True,  True]],\n\n         [[False, False, False,  ..., False, False, False],\n          [False, False, False,  ..., False, False, False],\n          [False, False, False,  ..., False, False, False],\n          [ True,  True,  True,  ...,  True,  True,  True]],\n\n         ...,\n\n         [[ True,  True,  True,  ...,  True,  True,  True],\n          [ True,  True,  True,  ...,  True,  True,  True],\n          [ True,  True,  True,  ...,  True,  True,  True],\n          [ True,  True,  True,  ...,  True,  True,  True]],\n\n         [[ True,  True,  True,  ...,  True,  True,  True],\n          [ True,  True,  True,  ...,  True,  True,  True],\n          [ True,  True,  True,  ...,  True,  True,  True],\n          [ True,  True,  True,  .....e, False, False],\n          [False, False, False,  ..., False, False, False],\n          [False, False, False,  ..., False, False, False],\n          [False, False, False,  ..., False, False, False]],\n\n         [[False, False, False,  ..., False, False, False],\n          [False, False, False,  ..., False, False, False],\n          [False, False, False,  ..., False, False, False],\n          [False, False, False,  ..., False, False, False]],\n\n         ...,\n\n         [[ True,  True,  True,  ...,  True,  True,  True],\n          [ True,  True,  True,  ...,  True,  True,  True],\n          [ True,  True,  True,  ...,  True,  True,  True],\n          [ True,  True,  True,  ...,  True,  True,  True]],\n\n         [[ True,  True,  True,  ...,  True,  True,  True],\n          [ True,  True,  True,  ...,  True,  True,  True],\n          [ True,  True,  True,  ...,  True,  True,  True],\n          [ True,  True,  True,  ...,  True,  True,  True]],\n\n         [[ True,  True,  True,  ...,  True,  True,  True],\n          [ True,  True,  True,  ...,  True,  True,  True],\n          [ True,  True,  True,  ...,  True,  True,  True],\n          [ True,  True,  True,  ...,  True,  True,  True]]]], device='npu:0').all
+E        +      where tensor([[[[False, False, False,  ..., False, False, False],\n          [False, False, False,  ..., False, False, False],\n          [False, False, False,  ..., False, False, False],\n          [ True,  True,  True,  ...,  True,  True,  True]],\n\n         [[False, False, False,  ..., False, False, False],\n          [False, False, False,  ..., False, False, False],\n          [False, False, False,  ..., False, False, False],\n          [ True,  True,  True,  ...,  True,  True,  True]],\n\n         [[False, False, False,  ..., False, False, False],\n          [False, False, False,  ..., False, False, False],\n          [False, False, False,  ..., False, False, False],\n          [ True,  True,  True,  ...,  True,  True,  True]],\n\n         ...,\n\n         [[ True,  True,  True,  ...,  True,  True,  True],\n          [ True,  True,  True,  ...,  True,  True,  True],\n          [ True,  True,  True,  ...,  True,  True,  True],\n          [ True,  True,  True,  ...,  True,  True,  True]],\n\n         [[ True,  True,  True,  ...,  True,  True,  True],\n          [ True,  True,  True,  ...,  True,  True,  True],\n          [ True,  True,  True,  ...,  True,  True,  True],\n          [ True,  True,  True,  .....e, False, False],\n          [False, False, False,  ..., False, False, False],\n          [False, False, False,  ..., False, False, False],\n          [False, False, False,  ..., False, False, False]],\n\n         [[False, False, False,  ..., False, False, False],\n          [False, False, False,  ..., False, False, False],\n          [False, False, False,  ..., False, False, False],\n          [False, False, False,  ..., False, False, False]],\n\n         ...,\n\n         [[ True,  True,  True,  ...,  True,  True,  True],\n          [ True,  True,  True,  ...,  True,  True,  True],\n          [ True,  True,  True,  ...,  True,  True,  True],\n          [ True,  True,  True,  ...,  True,  True,  True]],\n\n         [[ True,  True,  True,  ...,  True,  True,  True],\n          [ True,  True,  True,  ...,  True,  True,  True],\n          [ True,  True,  True,  ...,  True,  True,  True],\n          [ True,  True,  True,  ...,  True,  True,  True]],\n\n         [[ True,  True,  True,  ...,  True,  True,  True],\n          [ True,  True,  True,  ...,  True,  True,  True],\n          [ True,  True,  True,  ...,  True,  True,  True],\n          [ True,  True,  True,  ...,  True,  True,  True]]]], device='npu:0') = <built-in method isfinite of type object at 0x7f7da553a8c0>(tensor([[[[    nan,     nan,     nan,  ...,     nan,     nan,     nan],\n          [    nan,     nan,     nan,  ...,     nan,     nan,     nan],\n          [    nan,     nan,     nan,  ...,     nan,     nan,     nan],\n          [ 0.1962,  0.0560,  0.1792,  ...,  0.1515,  0.0286, -0.0114]],\n\n         [[    nan,     nan,     nan,  ...,     nan,     nan,     nan],\n          [    nan,     nan,     nan,  ...,     nan,     nan,     nan],\n          [    nan,     nan,     nan,  ...,     nan,     nan,     nan],\n          [-0.1290,  0.1780, -0.2546,  ..., -0.0122, -0.0478,  0.0072]],\n\n         [[    nan,     nan,     nan,  ...,     nan,     nan,     nan],\n          [    nan,     nan,     nan,  ...,     nan,     nan,     nan],\n          [    nan,     nan,     nan,  ...,     nan,     nan,     nan],\n          [-0.0394,  0.0696,  0.1018,  ...,  0.1029, -0.1243, -0.0320]],\n\n         ...,\n\n         [[-0.2145, -0.2834, -0.3120,  ...,  0.1594,  0.3174,  0.1440],\n          [-0.2245,  0.2401, -0.0480,  ...,  0.2991,  0.1901, -0.1636],\n          [-0.2325,  0.0508, -0.2117,  ...,  0.1075,  0.0921,  0.2136],\n          [-0.5884,  0.0947, -0.5645,  ...,  0.2301,  0.2920,  1.0156]],\n\n         [[ 0.0808, -0....    nan,     nan,  ...,     nan,     nan,     nan],\n          [    nan,     nan,     nan,  ...,     nan,     nan,     nan],\n          [    nan,     nan,     nan,  ...,     nan,     nan,     nan],\n          [    nan,     nan,     nan,  ...,     nan,     nan,     nan]],\n\n         ...,\n\n         [[ 0.3323, -0.0498, -0.3752,  ..., -0.0112,  0.5483, -0.4211],\n          [ 0.3706,  0.1406,  0.1411,  ...,  0.5127, -0.2167,  0.0840],\n          [-0.0252,  0.0860,  0.3254,  ...,  0.2240, -0.0930, -0.1161],\n          [ 0.3545,  0.1199, -0.4592,  ..., -0.1948,  0.0672,  0.1571]],\n\n         [[-0.0470, -0.1038,  0.3608,  ..., -0.1151,  0.0703, -0.1337],\n          [ 0.0060,  0.2815,  0.0167,  ..., -0.3081,  0.0802,  0.2188],\n          [ 0.1085,  0.2073,  0.2498,  ...,  0.1236,  0.3457,  0.4185],\n          [-0.1584, -0.1840,  0.4055,  ..., -0.0511,  0.3018, -0.0311]],\n\n         [[-0.6157, -0.2255, -0.5879,  ...,  0.0709, -0.1996,  0.7354],\n          [ 0.2198,  0.3013,  0.2874,  ..., -0.2427,  0.2673, -0.4976],\n          [-0.1082, -0.0872,  0.0652,  ..., -0.0848,  0.8198,  0.1960],\n          [ 0.0880, -0.6826, -0.0560,  ...,  0.0983,  0.1317, -0.1144]]]],\n       device='npu:0', dtype=torch.float16))
+E        +        where <built-in method isfinite of type object at 0x7f7da553a8c0> = torch.isfinite
+
+tests/ops/common/test_chunk_o.py:83: AssertionError
+----------------------------- Captured stderr call -----------------------------
+[W1204 06:40:32.754858379 ToKernelNpu.cpp:40] Warning: Device do not support double dtype now, dtype cast replace with float. (function operator())
+------------------------------ Captured log call -------------------------------
+INFO     torch_npu.env:patch_getenv.py:15 get env TRITON_F32_DEFAULT = ieee
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.common.chunk_o.chunk_bwd_dv -> triton_ascend
+- generated xml file: /workspace/gsa-1808-20261203-r2/evidence/baseline-main-control.xml -
+=========================== short test summary info ============================
+FAILED tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[gamma-exact-fp16]
+================= 1 failed, 2 passed, 11 deselected in 10.58s ==================

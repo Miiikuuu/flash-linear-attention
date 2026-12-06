@@ -1,0 +1,1 @@
+/workspace/gsa-1808-20261203-r2/env-task/bin/python -m pytest tests/ops/test_retention.py -k test_chunk\ and\ \(B1-T63\ or\ B2-T500\ or\ with_chunk_size\) 

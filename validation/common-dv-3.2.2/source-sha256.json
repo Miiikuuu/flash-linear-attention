@@ -1,0 +1,8 @@
+{
+  "fla/ops/common/backends/triton_ascend/chunk_o.py": "6b019dede7837425af67959d124929ce286790aa38c84346e0f72b1c995e6ada",
+  "fla/utils/__init__.py": "508ddcbbdd87809c4825c58443438bf4e104e76d0b7b7645617e32d46e15a432",
+  "fla/utils/env.py": "8fbe1d2ea79b3fa937ed6861be09e1ca0e587482335484a72484cefe5814269d",
+  "fla/utils/hardware.py": "4973a55159c5d95753c3c6e3b03355da5ab2a6d386e8e558af790b17b30e9e5d",
+  "tests/ops/common/test_chunk_o.py": "d60559c8ebc5626399d21dd6409812fc4bcb2b094f769676854742e9f7b202d6",
+  "tests/utils/test_env.py": "429fb8fa3f3654ea9a96e5b33e85754dc6d2d747180da86d94b7145327d0c5e2"
+}

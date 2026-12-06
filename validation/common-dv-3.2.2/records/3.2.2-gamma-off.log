@@ -1,0 +1,1 @@
+{"device": "Ascend950PR_9579", "compiler": "3.2.2", "triton_module": "3.2.0", "torch": "2.9.0+cpu", "torch_npu": "2.9.0.post6", "binding": "off", "gate": "gamma", "K": 64, "finite": true, "relative_rmse": 3.760200343094766e-06, "max_abs": 0.0001220703125, "passed": true, "source_sha256": "ae8b20550e592c7b57a75f2c87adca135cc926337df675e915c7e372e6a64eb6"}

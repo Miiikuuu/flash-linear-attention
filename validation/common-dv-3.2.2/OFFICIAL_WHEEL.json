@@ -1,0 +1,10 @@
+{
+  "tag_name": "v3.2.2.post2",
+  "assets": [
+    {
+      "browser_download_url": "https://github.com/triton-lang/triton-ascend/releases/download/v3.2.2.post2/triton_ascend-3.2.2.post2-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "digest": "sha256:d73abd3bd64da3dde3a896bcaa99a5060795caba229e97a703e4b1573dede5d2",
+      "name": "triton_ascend-3.2.2.post2-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl"
+    }
+  ]
+}
