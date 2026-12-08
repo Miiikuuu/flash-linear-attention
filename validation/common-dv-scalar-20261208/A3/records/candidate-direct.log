@@ -1,0 +1,67 @@
+
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[gamma-exact-fp16] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.common.chunk_o.chunk_bwd_dv -> triton_ascend
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000122 ratio: 0.000000
+PASSED                                                                   [  7%]
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[gamma-tail-fp32] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 14%]
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[gamma-long-partial-features] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000244 ratio: 0.000000
+PASSED                                                                   [ 21%]
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[time-tail-vfirst] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000031 ratio: 0.000000
+PASSED                                                                   [ 28%]
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[gateless-odd-features] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 35%]
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[gamma-bf16-vfirst] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000488 ratio: 0.000017
+PASSED                                                                   [ 42%]
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[packed-time-empty-sequence] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 50%]
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[packed-gamma-tail] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000244 ratio: 0.000000
+PASSED                                                                   [ 57%]
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[time-exact-fp16] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000244 ratio: 0.000000
+PASSED                                                                   [ 64%]
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[gateless-exact-fp16] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000488 ratio: 0.000000
+PASSED                                                                   [ 71%]
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[gamma-one-key-tile] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000244 ratio: 0.000000
+PASSED                                                                   [ 78%]
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[gamma-partial-key] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000244 ratio: 0.000000
+PASSED                                                                   [ 85%]
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[dense-launch-chunks] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000488 ratio: 0.000000
+PASSED                                                                   [ 92%]
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[packed-launch-chunks] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000488 ratio: 0.000000
+PASSED                                                                   [100%]
+
+=============================== warnings summary ===============================
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[gamma-exact-fp16]
+  /workspace/gsa-1808-a3-20261204-v6/review-1985-20261208/candidate/tests/conftest.py:133: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at build/CMakeFiles/torch_npu.dir/compiler_depend.ts:338.)
+    result = _ORIGINAL_EMPTY_LIKE(input, **kwargs)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: /workspace/gsa-1808-a3-20261204-v6/review-1985-20261208/records/candidate-direct.xml -
+======================== 14 passed, 1 warning in 51.57s ========================

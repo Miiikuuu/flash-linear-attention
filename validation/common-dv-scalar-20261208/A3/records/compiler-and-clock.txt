@@ -1,0 +1,5 @@
+2026-12-08T21:07:08Z
+bishengir-compile 1.2.0 (https://gitcode.com/Ascend/AscendNPU-IR.git 042c923d02a2 2026-07-31) 
+llvm 19.1.7 cd708029e0b2
+Release build
+

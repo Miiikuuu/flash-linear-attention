@@ -1,0 +1,128 @@
+{
+  "platforms": {
+    "A3": {
+      "base": {
+        "dense-gamma-fp16": {
+          "median_ms": 0.18741501844488084,
+          "round_medians_ms": [
+            0.2016449871007353,
+            0.1820600009523332,
+            0.18664501840248704
+          ],
+          "sample_count": 300
+        },
+        "packed-gamma-fp16": {
+          "median_ms": 0.2054650103673339,
+          "round_medians_ms": [
+            0.22272500791586936,
+            0.19962500664405525,
+            0.20398999913595617
+          ],
+          "sample_count": 300
+        },
+        "dense-gamma-fp32": {
+          "median_ms": 0.19109001732431352,
+          "round_medians_ms": [
+            0.19255999359302223,
+            0.1881800126284361,
+            0.19161502132192254
+          ],
+          "sample_count": 300
+        },
+        "dense-gamma-bf16-vfirst": {
+          "median_ms": 0.20519999088719487,
+          "round_medians_ms": [
+            0.2054300275631249,
+            0.20390001009218395,
+            0.2058700192719698
+          ],
+          "sample_count": 300
+        }
+      },
+      "candidate": {
+        "dense-gamma-fp16": {
+          "median_ms": 0.1956899941433221,
+          "round_medians_ms": [
+            0.1942950184457004,
+            0.19330502254888415,
+            0.22864999482408166
+          ],
+          "sample_count": 300
+        },
+        "packed-gamma-fp16": {
+          "median_ms": 0.2142049779649824,
+          "round_medians_ms": [
+            0.21627501701004803,
+            0.20970002515241504,
+            0.22939499467611313
+          ],
+          "sample_count": 300
+        },
+        "dense-gamma-fp32": {
+          "median_ms": 0.1911100116558373,
+          "round_medians_ms": [
+            0.1961100206244737,
+            0.18616497982293367,
+            0.19418500596657395
+          ],
+          "sample_count": 300
+        },
+        "dense-gamma-bf16-vfirst": {
+          "median_ms": 0.2054450160358101,
+          "round_medians_ms": [
+            0.20143503206782043,
+            0.21162000484764576,
+            0.1998799853026867
+          ],
+          "sample_count": 300
+        }
+      }
+    },
+    "950": {
+      "candidate": {
+        "dense-gamma-fp16": {
+          "median_ms": 0.07562804967164993,
+          "round_medians_ms": [
+            0.07600383833050728,
+            0.07566914428025484,
+            0.07520802319049835
+          ],
+          "sample_count": 300
+        },
+        "packed-gamma-fp16": {
+          "median_ms": 0.08199294097721577,
+          "round_medians_ms": [
+            0.08225301280617714,
+            0.08194311521947384,
+            0.08173310197889805
+          ],
+          "sample_count": 300
+        },
+        "dense-gamma-fp32": {
+          "median_ms": 0.07441162597388029,
+          "round_medians_ms": [
+            0.07453211583197117,
+            0.07447658572345972,
+            0.07431651465594769
+          ],
+          "sample_count": 300
+        },
+        "dense-gamma-bf16-vfirst": {
+          "median_ms": 0.07632898632436991,
+          "round_medians_ms": [
+            0.07649499457329512,
+            0.07572409231215715,
+            0.07653492502868176
+          ],
+          "sample_count": 300
+        }
+      }
+    }
+  },
+  "source_revisions": {
+    "base": "de9f182aaa2cfcb6af854f76d9f831cd662d747a",
+    "candidate": "abed609ed178fa72e5e7c0afd50ccf2e4582e737"
+  },
+  "clock_note": "A3 wall clock is about 8h08m ahead of the local/950 UTC clock. Original timestamps are retained. Latency uses time.perf_counter within each device session.",
+  "baseline_950": "5 passed, 9 scalar-gate failures; not benchmarked."
+}

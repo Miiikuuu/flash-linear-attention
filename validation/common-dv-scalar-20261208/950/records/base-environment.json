@@ -1,0 +1,30 @@
+{
+  "cwd": "/workspace/gsa-1808-20261203-r2/review-1985-20261208/base",
+  "fla_module": "/workspace/gsa-1808-20261203-r2/review-1985-20261208/base/fla/__init__.py",
+  "packages": {
+    "torch": "2.9.0+cpu",
+    "torch-npu": "2.9.0.post6",
+    "triton-ascend": "3.2.2"
+  },
+  "device": "Ascend950PR_9579",
+  "triton_path": "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/triton/__init__.py",
+  "source_sha256": {
+    "fla/ops/common/backends/triton_ascend/chunk_o.py": "48be31b6b81cb2b0259e5439fa93168c2c8575f7d3e373be11ae570b29b35fa4",
+    "fla/utils/env.py": "8dd8c64605264eedc6ee16e606c2101e983ed5dcbeb2cfcb99d1ca60a48f663e",
+    "fla/utils/hardware.py": "7e658e13e6cb123c867dd618f6edd18da53983fdf2d2e013458789646757e62c",
+    "tests/conftest.py": "2d673bcc707babf7fe97644e71f1d08b05037115252a2b762fc74aff15fd5cac",
+    "tests/ops/common/test_chunk_o.py": "d60559c8ebc5626399d21dd6409812fc4bcb2b094f769676854742e9f7b202d6"
+  },
+  "guard_flags": {
+    "IS_ASCEND_950PR": null,
+    "TRITON_ASCEND_ABOVE_3_2_2": null,
+    "TRITON_ASCEND_ABOVE_3_2_2_POST2": null
+  },
+  "runtime_flags": {
+    "FLA_CI_ENV": "0",
+    "TRITON_F32_DEFAULT": "ieee",
+    "TRITON_INTERPRET": null,
+    "FLA_DISABLE_BACKEND_DISPATCH": null,
+    "ASCEND_RT_VISIBLE_DEVICES": "0"
+  }
+}

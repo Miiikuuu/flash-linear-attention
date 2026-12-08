@@ -1,0 +1,90 @@
+"""Measure only snapshots whose complete common-dv reference gate passed."""
+import argparse
+import hashlib
+import importlib.metadata
+import importlib.util
+import json
+import os
+from pathlib import Path
+import statistics
+import time
+import xml.etree.ElementTree as ET
+
+import torch
+from fla.ops.common.chunk_o import chunk_bwd_dv
+from fla.utils import IS_NPU
+
+parser = argparse.ArgumentParser()
+parser.add_argument('--root', type=Path, required=True)
+parser.add_argument('--snapshot', choices=('base', 'candidate'), required=True)
+args = parser.parse_args()
+root = args.root.resolve()
+snapshot = root / args.snapshot
+assert Path.cwd().resolve() == snapshot
+assert IS_NPU and os.environ['FLA_CI_ENV'] == '0'
+assert not os.environ.get('TRITON_INTERPRET')
+suite = ET.parse(root / 'records' / f'{args.snapshot}-direct.xml').getroot()
+cases = list(suite.iter('testcase'))
+assert len(cases) == 14
+assert all(not any(c.find(tag) is not None for tag in ('failure', 'error', 'skipped')) for c in cases)
+
+spec = importlib.util.spec_from_file_location('common_dv_reference', snapshot / 'tests/ops/common/test_chunk_o.py')
+reference = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(reference)
+records = []
+workloads = [
+    ('dense-gamma-fp16', torch.float16, 64, 64, 64, 32, False, False),
+    ('packed-gamma-fp16', torch.float16, 65, 48, 60, 64, False, True),
+    ('dense-gamma-fp32', torch.float32, 63, 64, 64, 64, False, False),
+    ('dense-gamma-bf16-vfirst', torch.bfloat16, 65, 64, 48, 64, True, False),
+]
+for name, dtype, length, key, value, chunk, vfirst, packed in workloads:
+    captured = {}
+
+    def capture(**kwargs):
+        captured.update(kwargs)
+        return chunk_bwd_dv(**kwargs)
+
+    reference.chunk_bwd_dv = capture
+    # The existing reference owns every assertion, tolerance and poisoned input.
+    reference.test_chunk_bwd_dv(dtype, length, key, value, chunk, 'gamma', vfirst, packed)
+    reference.chunk_bwd_dv = chunk_bwd_dv
+    assert captured['g'] is None and captured['g_gamma'] is not None
+
+    def call():
+        return chunk_bwd_dv(**captured)
+
+    for _ in range(10):
+        result = call()
+        torch.npu.synchronize()
+    assert torch.isfinite(result).all()
+    torch.save(result.cpu(), root / 'records' / f'{args.snapshot}-{name}.pt')
+    samples = []
+    for _ in range(100):
+        torch.npu.synchronize()
+        start = time.perf_counter()
+        result = call()
+        torch.npu.synchronize()
+        samples.append((time.perf_counter() - start) * 1000)
+    records.append({
+        'case': name, 'dtype': str(dtype), 'B': 1 if packed else 2,
+        'T': length, 'H': 2, 'HV': 4, 'K': key, 'V': value, 'BT': chunk,
+        'state_v_first': vfirst, 'offsets': [0, 0, 1, 17, length] if packed else None,
+        'reference_passed': True, 'median_ms': statistics.median(samples),
+        'min_ms': min(samples), 'max_ms': max(samples), 'samples_ms': samples,
+    })
+
+report = {
+    'snapshot': args.snapshot,
+    'commit': 'de9f182aaa2cfcb6af854f76d9f831cd662d747a' if args.snapshot == 'base' else 'abed609ed178fa72e5e7c0afd50ccf2e4582e737',
+    'device': torch.npu.get_device_name(0),
+    'method': 'Synchronized eager public common-dv calls; 10 warmups, 100 samples, compilation excluded. Full 14-case pytest gate retains its unchanged autouse NaN poisoning; timing reuses official poisoned-tail inputs without adding fixture instrumentation overhead.',
+    'packages': {name: importlib.metadata.version(name) for name in ('torch', 'torch-npu', 'triton-ascend')},
+    'source_sha256': hashlib.sha256((snapshot / 'fla/ops/common/backends/triton_ascend/chunk_o.py').read_bytes()).hexdigest(),
+    'reference_sha256': hashlib.sha256((snapshot / 'tests/ops/common/test_chunk_o.py').read_bytes()).hexdigest(),
+    'flags': {name: os.environ.get(name) for name in ('FLA_CI_ENV', 'TRITON_F32_DEFAULT', 'TRITON_INTERPRET', 'ASCEND_RT_VISIBLE_DEVICES')},
+    'records': records,
+}
+(root / 'records' / f'{args.snapshot}-scalar-latency.json').write_text(json.dumps(report, indent=2) + '\n')
+print(json.dumps({k: v for k, v in report.items() if k != 'records'}))
+print(json.dumps([{k: v for k, v in r.items() if k != 'samples_ms'} for r in records]))

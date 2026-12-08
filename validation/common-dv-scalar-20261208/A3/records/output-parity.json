@@ -1,0 +1,18 @@
+{
+  "dense-gamma-bf16-vfirst": {
+    "bitwise_equal": true,
+    "max_abs_diff": 0.0
+  },
+  "dense-gamma-fp16": {
+    "bitwise_equal": true,
+    "max_abs_diff": 0.0
+  },
+  "dense-gamma-fp32": {
+    "bitwise_equal": true,
+    "max_abs_diff": 0.0
+  },
+  "packed-gamma-fp16": {
+    "bitwise_equal": true,
+    "max_abs_diff": 0.0
+  }
+}

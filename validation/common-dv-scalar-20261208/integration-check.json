@@ -1,0 +1,14 @@
+{
+  "merge_conflicts": 0,
+  "merge_tree": "70a272855ba96eaa517b0ef6552e16646b06581e",
+  "dv_head": "abed609ed178fa72e5e7c0afd50ccf2e4582e737",
+  "gsa_head": "8dfe0742d4fc314ab96f571190eae8796b740d08",
+  "gsa_files_equal_to_draft": {
+    "fla/ops/gsa/chunk_fwd.py": true,
+    "fla/ops/gsa/chunk_bwd.py": true,
+    "fla/ops/gsa/gate.py": true,
+    "fla/ops/common/backends/triton_ascend/chunk_h.py": true
+  },
+  "gsa_pr_remains_draft": true,
+  "new_gsa_full_suite_claimed": false
+}

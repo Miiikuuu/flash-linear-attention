@@ -1,0 +1,27 @@
+{
+  "revisions": {
+    "base": "de9f182aaa2cfcb6af854f76d9f831cd662d747a",
+    "candidate": "abed609ed178fa72e5e7c0afd50ccf2e4582e737"
+  },
+  "archives": {
+    "candidate-abed609e.tar.gz": "c954d67d6207b0192a287e6531e90e632331d391ebdf2268b8bf91b77692fb7c",
+    "base-de9f182a.tar.gz": "7562605bea0497f14aaf1579e6a05a0542e694a799f3f7125f7f951375b508ba"
+  },
+  "sources": {
+    "base": {
+      "fla/ops/common/backends/triton_ascend/chunk_o.py": "48be31b6b81cb2b0259e5439fa93168c2c8575f7d3e373be11ae570b29b35fa4",
+      "fla/utils/env.py": "8dd8c64605264eedc6ee16e606c2101e983ed5dcbeb2cfcb99d1ca60a48f663e",
+      "fla/utils/hardware.py": "7e658e13e6cb123c867dd618f6edd18da53983fdf2d2e013458789646757e62c",
+      "tests/conftest.py": "2d673bcc707babf7fe97644e71f1d08b05037115252a2b762fc74aff15fd5cac",
+      "tests/ops/common/test_chunk_o.py": null
+    },
+    "candidate": {
+      "fla/ops/common/backends/triton_ascend/chunk_o.py": "e97059d7a96f185a0f4756ec2cfeaaad9840f86c5669707c05283190a0254f03",
+      "fla/utils/env.py": "8fbe1d2ea79b3fa937ed6861be09e1ca0e587482335484a72484cefe5814269d",
+      "fla/utils/hardware.py": "93a2335a9c3e5f20aac3ec32905b6ebf3e5e57f230b6cdf064b158e0238f827f",
+      "tests/conftest.py": "2d673bcc707babf7fe97644e71f1d08b05037115252a2b762fc74aff15fd5cac",
+      "tests/ops/common/test_chunk_o.py": "d60559c8ebc5626399d21dd6409812fc4bcb2b094f769676854742e9f7b202d6"
+    }
+  },
+  "base_harness_note": "The candidate regression test is copied byte-for-byte into the isolated base snapshot; production source remains the recorded base."
+}

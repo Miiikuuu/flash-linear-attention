@@ -1,0 +1,14 @@
+{
+  "round1/base-dense-gamma-bf16-vfirst.pt": true,
+  "round1/base-dense-gamma-fp32.pt": true,
+  "round1/base-dense-gamma-fp16.pt": true,
+  "round1/base-packed-gamma-fp16.pt": true,
+  "round2/base-dense-gamma-bf16-vfirst.pt": true,
+  "round2/base-dense-gamma-fp32.pt": true,
+  "round2/base-dense-gamma-fp16.pt": true,
+  "round2/base-packed-gamma-fp16.pt": true,
+  "round3/base-dense-gamma-bf16-vfirst.pt": true,
+  "round3/base-dense-gamma-fp32.pt": true,
+  "round3/base-dense-gamma-fp16.pt": true,
+  "round3/base-packed-gamma-fp16.pt": true
+}
