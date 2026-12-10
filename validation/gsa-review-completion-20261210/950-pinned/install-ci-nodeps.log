@@ -1,0 +1,8 @@
+Looking in indexes: https://repo.huaweicloud.com/repository/pypi/simple, https://download.pytorch.org/whl/cpu
+Collecting torch==2.10.0+cpu
+  Using cached https://download-r2.pytorch.org/whl/cpu/torch-2.10.0%2Bcpu-cp312-cp312-manylinux_2_28_x86_64.whl.metadata (29 kB)
+Collecting torchvision==0.25.0+cpu
+  Using cached https://download-r2.pytorch.org/whl/cpu/torchvision-0.25.0%2Bcpu-cp312-cp312-manylinux_2_28_x86_64.whl.metadata (5.4 kB)
+Collecting torch_npu==2.10.0.post7
+  Using cached https://repo.huaweicloud.com/repository/pypi/packages/51/b6/ff24b8a1414dc9faf3fb73799d104e4b107e93f14914bd3fa2565956ddb3/torch_npu-2.10.0.post7-cp312-cp312-manylinux_2_28_x86_64.whl (43.4 MB)
+Downloading https://download-r2.pytorch.org/whl/cpu/torch-2.10.0%2Bcpu-cp312-cp312-manylinux_2_28_x86_64.whl (188.9 MB)

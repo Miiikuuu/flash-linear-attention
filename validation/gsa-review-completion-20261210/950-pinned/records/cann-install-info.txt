@@ -1,0 +1,113 @@
+{
+  "assembly": "extracted vendor payloads; vendor installers were not run",
+  "component_version_files": {
+    "share/info/acl_extend/version.info": {
+      "text": "Version=9.1.0\nversion_dir=cann\nrequired_package_runtime_version=\"9.1\"\ntimestamp=20260730_231653901\n",
+      "sha256": "d4c8387d7ac99d052f26d976751514ea689858a79d9c3691a4a219a9b89ac7a1"
+    },
+    "share/info/aoe/version.info": {
+      "text": "Version=9.1.0\nversion_dir=cann\ntimestamp=20260730_231653901\nrequired_package_acl-extend_version=\"9.1\"\nrequired_package_ge-compiler_version=\"9.1\"\nrequired_package_ge-executor_version=\"9.1\"\nrequired_package_metadef_version=\"9.1\"\nrequired_package_ncs_version=\"9.1\"\nrequired_package_opbase_version=\"9.1\"\nrequired_package_runtime_version=\"9.1\"\nrequired_package_tbe-tik_version=\"9.1\"\n",
+      "sha256": "6aa6e27a760e76653922dbdbb748fd993a1d35592a88b3e365fac210ab075c9c"
+    },
+    "share/info/asc-devkit/version.info": {
+      "text": "Version=9.1.0\nversion_dir=cann\nrequired_package_runtime_version=\"9.1\"\nrequired_package_ge-executor_version=\"9.1\"\nrequired_package_metadef_version=\"9.1\"\nrequired_package_bisheng-compiler_version=\"9.1\"\nrequired_package_tbe-tik_version=\"9.1\"\ntimestamp=20260730_231653901\n",
+      "sha256": "f20359296d5a7127f841aa35f4a788137f444dc36d72641e948cb9e39e47e4f4"
+    },
+    "share/info/asc-tools/version.info": {
+      "text": "Version=9.1.0\nversion_dir=cann\nrequired_package_runtime_version=\"9.1\"\nrequired_package_ge-executor_version=\"9.1\"\nrequired_package_metadef_version=\"9.1\"\nrequired_package_asc-devkit_version=\"9.1\"\ntimestamp=20260730_231653901\n",
+      "sha256": "fb73e36cd4bd525381b5c04224de3688efe68d3f7ea2573a022107e2123919aa"
+    },
+    "share/info/bisheng-compiler/version.info": {
+      "text": "Version=9.1.0\nversion_dir=cann\ntimestamp=20260730_231653901\n",
+      "sha256": "b60c90526474b29ccb5f9077fcfbb5c1f739d57987f8d3bdab5a3599c33aa365"
+    },
+    "share/info/dflow-executor/version.info": {
+      "text": "Version=9.1.0\nversion_dir=cann\nrequired_package_runtime_version=\"9.1\"\nrequired_package_metadef_version=\"9.1\"\nrequired_package_hcomm_version=\"9.1\"\nrequired_package_bisheng-compiler_version=\"9.1\"\nrequired_package_ge-executor_version=\"9.1\"\ntimestamp=20260730_231653901\n",
+      "sha256": "fc001e57591b485e65267b13b36de6d1f23057bb26073b69cc8e2acbbd90afb3"
+    },
+    "share/info/dvpp/version.info": {
+      "text": "Version=9.1.0\nversion_dir=cann\nrequired_package_runtime_version=\">=8.5\"\nrequired_package_metadef_version=\">=8.5\"\nrequired_package_opbase_version=\">=8.5\"\ntimestamp=20260730_231653901\n",
+      "sha256": "537afe68699020cf5da7afb85a02dd00a8834971c8b36aac845bf7ab73ad5431"
+    },
+    "share/info/ge-compiler/version.info": {
+      "text": "Version=9.1.0\nversion_dir=cann\nrequired_package_runtime_version=\"9.1\"\nrequired_package_metadef_version=\"9.1\"\nrequired_package_hcomm_version=\"9.1\"\nrequired_package_ge-executor_version=\"9.1\"\ntimestamp=20260730_231653901\n",
+      "sha256": "2f6f9fd4d54bb0c089317d31cac302e6fe25abfdd851591d8c900cb19ff9111d"
+    },
+    "share/info/ge-executor/version.info": {
+      "text": "Version=9.1.0\nversion_dir=cann\nrequired_package_runtime_version=\"9.1\"\nrequired_package_metadef_version=\"9.1\"\nrequired_package_hcomm_version=\"9.1\"\ntimestamp=20260730_231653901\n",
+      "sha256": "9e8b00e5e330e15ebf823de28775c6e83f4ab351fdabf1d08625f0cd1916300c"
+    },
+    "share/info/graph_autofusion/version.info": {
+      "text": "Version=9.1.0\nversion_dir=cann\nrequired_package_runtime_version=\"9.1\"\nrequired_package_asc-devkit_version=\"9.1\"\nrequired_package_ge-compiler_version=\"9.1\"\nrequired_package_bisheng-compiler_version=\"9.1\"\ntimestamp=20260730_231653901\n",
+      "sha256": "2aace96d1aa0efbfdeda8ed895ad85eebe09e864d7fa349bc9768b5cb2cc455c"
+    },
+    "share/info/hccl/version.info": {
+      "text": "Version=9.1.0\nversion_dir=cann\nrequired_package_hcomm_version=\">=8.5\"\nrequired_package_runtime_version=\">=8.5\"\nrequired_package_metadef_version=\">=8.5\"\ntimestamp=20260730_231653901\nhost_only=false\n",
+      "sha256": "01dc95fa1d7268bfd942e739e7f05ddf39797c9221ceb1535ccccce31751379c"
+    },
+    "share/info/hcomm/version.info": {
+      "text": "Version=9.1.0\nversion_dir=cann\nrequired_package_runtime_version=\"9.1\"\nrequired_package_metadef_version=\"9.1\"\ntimestamp=20260730_231653901\nhost_only=true\n",
+      "sha256": "01f293673967a73c382d222e129c8f742001a9a4c0adca051cea442d4280b107"
+    },
+    "share/info/hixl/version.info": {
+      "text": "Version=9.1.0\nversion_dir=cann\nrequired_package_runtime_version=\">=8.5\"\nrequired_package_metadef_version=\">=8.5\"\nrequired_package_hcomm_version=\">=8.5\"\ntimestamp=20260730_231653901\n",
+      "sha256": "4e0ae747eabe1609abce41b4b718436f3d5229fa479aa289f4a84831cf069dcc"
+    },
+    "share/info/metadef/version.info": {
+      "text": "Version=9.1.0\nversion_dir=cann\nrequired_package_runtime_version=\"9.1\"\ntimestamp=20260730_231653901\n",
+      "sha256": "d4c8387d7ac99d052f26d976751514ea689858a79d9c3691a4a219a9b89ac7a1"
+    },
+    "share/info/ncs/version.info": {
+      "text": "Version=9.1.0\nversion_dir=cann\ntimestamp=20260730_231653901\nrequired_package_acl-extend_version=\"9.1\"\nrequired_package_aoe_version=\"9.1\"\nrequired_package_ge-compiler_version=\"9.1\"\nrequired_package_ge-executor_version=\"9.1\"\nrequired_package_metadef_version=\"9.1\"\nrequired_package_opbase_version=\"9.1\"\nrequired_package_runtime_version=\"9.1\"\nrequired_package_tbe-tik_version=\"9.1\"\n",
+      "sha256": "5f301ae1b23f145a3c37217c70be5f7e956aa3b3ecf848b8025a164458898ee5"
+    },
+    "share/info/oam_tools/version.info": {
+      "text": "Version=9.1.0\nversion_dir=cann\nrequired_package_runtime_version=\">=9.0\"\nrequired_package_metadef_version=\">=9.0\"\ntimestamp=20260730_231653901\n",
+      "sha256": "9ce0ebf7645f85b4e51dc9f6a0cb6cf2ff85e88e50e091f63c1ae41ae413caa7"
+    },
+    "share/info/opbase/version.info": {
+      "text": "Version=9.1.0\nversion_dir=cann\nrequired_package_runtime_version=\">=8.5\"\nrequired_package_ge-executor_version=\">=8.5\"\nrequired_package_metadef_version=\">=8.5\"\nrequired_package_asc-devkit_version=\">=8.5\"\nrequired_package_bisheng-compiler_version=\">=8.5\"\ntimestamp=20260730_231653901\n",
+      "sha256": "841279757459d4eabc1c8cfea69d3e1dc0fc9db3eb0c18100294cd5c1301b9e6"
+    },
+    "share/info/ops_cv/version.info": {
+      "text": "Version=9.1.0\nversion_dir=cann\nrequired_package_runtime_version=\">=8.5\"\nrequired_package_opbase_version=\">=8.5\"\nrequired_package_metadef_version=\">=8.5\"\nrequired_package_bisheng-compiler_version=\">=8.5\"\nrequired_package_asc-devkit_version=\">=8.5\"\nrequired_package_ge-executor_version=\">=8.5\"\nrequired_package_asc-tools_version=\">=8.5\"\nrequired_package_ops-legacy_version=\">=8.5\"\nrequired_package_ops-math_version=\">=8.5\"\ntimestamp=20260730_231653901\n",
+      "sha256": "d6ec180e5a9abe7c95d798ff72a8d7278e8801855264fe11135ccd78cc3df5c2"
+    },
+    "share/info/ops_legacy/version.info": {
+      "text": "Version=9.1.0\nversion_dir=cann\ntimestamp=20260730_231653901\nops_version=9.1.0\nadk_version=9.1.0\n",
+      "sha256": "249468544b7aaa03376b8a25879a72fc2f8ba45171176c242c6764c7b3e48795"
+    },
+    "share/info/ops_math/version.info": {
+      "text": "Version=9.1.0\nversion_dir=cann\nrequired_package_runtime_version=\">=8.5\"\nrequired_package_opbase_version=\">=8.5\"\nrequired_package_metadef_version=\">=8.5\"\nrequired_package_bisheng-compiler_version=\">=8.5\"\nrequired_package_asc-devkit_version=\">=8.5\"\nrequired_package_ge-executor_version=\">=8.5\"\nrequired_package_asc-tools_version=\">=8.5\"\nrequired_package_ops-legacy_version=\">=8.5\"\ntimestamp=20260730_231653901\n",
+      "sha256": "b185b4e2091bc53cad880f61a693350065653ce55d06a54c26f50575ad14ea7a"
+    },
+    "share/info/ops_nn/version.info": {
+      "text": "Version=9.1.0\nversion_dir=cann\nrequired_package_runtime_version=\">=8.5\"\nrequired_package_opbase_version=\">=8.5\"\nrequired_package_bisheng-compiler_version=\">=8.5\"\nrequired_package_asc-devkit_version=\">=8.5\"\nrequired_package_asc-tools_version=\">=8.5\"\nrequired_package_metadef_version=\">=8.5\"\nrequired_package_ge-executor_version=\">=8.5\"\nrequired_package_ops_legacy_version=\">=8.5\"\nrequired_package_ops_math_version=\">=8.5\"\ntimestamp=20260730_231653901\n",
+      "sha256": "fa1a5dd13201b51d62d1cfc77f6eda0460208157c43f897121773ea1f8a7b468"
+    },
+    "share/info/ops_transformer/version.info": {
+      "text": "Version=9.1.0\nversion_dir=cann\nrequired_package_runtime_version=\">=8.5\"\nrequired_package_opbase_version=\">=8.5\"\nrequired_package_hcomm_version=\">=8.5\"\nrequired_package_ge-executor_version=\">=8.5\"\nrequired_package_metadef_version=\">=8.5\"\nrequired_package_ge-compiler_version=\">=8.5\"\nrequired_package_bisheng-compiler_version=\">=8.5\"\nrequired_package_asc-tools_version=\">=8.5\"\nrequired_package_bisheng-compiler_version=\">=8.5\"\nrequired_package_ops-nn_version=\">=8.5\"\nrequired_package_hccl_version=\">=8.5\"\ntimestamp=20260730_231653901\n",
+      "sha256": "9e8aad0762d909d660a2887a7d69a3b3f1b3b4d6fc2280ff73ec4f00a414089c"
+    },
+    "share/info/pto_isa/version.info": {
+      "text": "Version=9.1.0\nversion_dir=cann\nrequired_package_runtime_version=\"9.1\"\nrequired_package_opbase_version=\"9.1\"\nrequired_package_asc-devkit_version=\"9.1\"\nrequired_package_metadef_version=\"9.1\"\nrequired_package_ge-executor_version=\"9.1\"\nrequired_package_bisheng-compiler_version=\"9.1\"\nrequired_package_asc-tools_version=\"9.1\"\nrequired_package_ge-compiler_version=\"9.1\"\ntimestamp=20260730_231653901\n",
+      "sha256": "e0b8f4ea2317db19dc3600014df1ddb73b29f37be35588bddb92b1d95ab4156a"
+    },
+    "share/info/pypto/version.info": {
+      "text": "Version=9.1.0\nversion_dir=cann\nrequired_package_driver_version=\">=25.5.0\"\ntimestamp=20260730_231653901\n",
+      "sha256": "982f55f43d36c46b5a351d80e414ea3862551f014a6a49476eab6052d9ebfa9e"
+    },
+    "share/info/runtime/version.info": {
+      "text": "Version=9.1.0\nversion_dir=cann\ntimestamp=20260730_231653901\n",
+      "sha256": "b60c90526474b29ccb5f9077fcfbb5c1f739d57987f8d3bdab5a3599c33aa365"
+    },
+    "share/info/simulator/version.info": {
+      "text": "Version=9.1.0\nversion_dir=cann\ntimestamp=20260730_231653901\n",
+      "sha256": "b60c90526474b29ccb5f9077fcfbb5c1f739d57987f8d3bdab5a3599c33aa365"
+    },
+    "share/info/tbe-tik/version.info": {
+      "text": "Version=9.1.0\nversion_dir=cann\ntimestamp=20260730_231653901\nrequired_opp_abi_version=tbe-tik\nrequired_package_ge-compiler_version=\"9.1\"\nrequired_package_ge-executor_version=\"9.1\"\nrequired_package_metadef_version=\"9.1\"\nrequired_package_runtime_version=\"9.1\"\n",
+      "sha256": "ad59b9ddab61bbfc414d0a27ce5fc84315aba1735a7275f58bce8f557d6c3cc1"
+    }
+  }
+}

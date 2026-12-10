@@ -1,0 +1,1 @@
+{"message":"Must have admin rights to Repository.","documentation_url":"https://docs.github.com/rest/actions/workflows#create-a-workflow-dispatch-event","status":"403"}gh: Must have admin rights to Repository. (HTTP 403)

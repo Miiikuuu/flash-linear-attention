@@ -1,0 +1,13 @@
+{
+  "ref": "main",
+  "inputs": {
+    "pr_number": "1986",
+    "attempt_id": "gsa-1986-complete-20261210",
+    "base_sha": "fd2b6e4b8888727b9b75a5bf68cdcdd8703711f5",
+    "head_sha": "b6ed1da8b070817bcae3841a46a6513218116465",
+    "suite": "ops",
+    "targets": "tests/ops/test_gsa.py tests/ops/test_gla.py tests/ops/common/test_chunk_h.py",
+    "dispatch": "on",
+    "source_ref": "main"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "revision": "5fad5592cfc9034c9b53a285c96cbe6a988daf67",
+  "source_sha256": {
+    "fla/utils/hardware.py": "4a693d44f07d5dadad93edd65a84905b0cb95e899feff1fd6aab735c23c4f89a",
+    "fla/utils/env.py": "903bd4dbafe83aff24956e294e1e9cc4dcbe7a92c97b93a01e405f1d31ebd096",
+    "fla/ops/common/backends/triton_ascend/chunk_o.py": "e97059d7a96f185a0f4756ec2cfeaaad9840f86c5669707c05283190a0254f03",
+    "fla/ops/common/backends/triton_ascend/chunk_h.py": "7d3e2f3bc9f9c1d6d1e640f7b8794b6d18dada19ebc51bfd08a67cd51eaeba4c",
+    "fla/ops/gla/backends/triton_ascend.py": "90da778317d4456d7a890d1bd4073217c45748a1af960ab752a3c26ee3863952"
+  }
+}

@@ -1,0 +1,1 @@
+timeout --signal=TERM --kill-after=20s 10800 /workspace/gsa-1986-review-20261210/env-task/bin/python -m pytest tests/ops/test_gsa.py -q -ra --junitxml=/workspace/gsa-1986-review-20261210/records/gsa-full.xml 

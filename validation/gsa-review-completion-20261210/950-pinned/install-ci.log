@@ -1,0 +1,14 @@
+Looking in indexes: https://repo.huaweicloud.com/repository/pypi/simple, https://download.pytorch.org/whl/cpu
+Collecting torch==2.10.0+cpu
+  Downloading https://download-r2.pytorch.org/whl/cpu/torch-2.10.0%2Bcpu-cp312-cp312-manylinux_2_28_x86_64.whl.metadata (29 kB)
+Collecting torchvision==0.25.0+cpu
+  Downloading https://download-r2.pytorch.org/whl/cpu/torchvision-0.25.0%2Bcpu-cp312-cp312-manylinux_2_28_x86_64.whl.metadata (5.4 kB)
+Collecting torch_npu==2.10.0.post7
+  Downloading https://repo.huaweicloud.com/repository/pypi/packages/51/b6/ff24b8a1414dc9faf3fb73799d104e4b107e93f14914bd3fa2565956ddb3/torch_npu-2.10.0.post7-cp312-cp312-manylinux_2_28_x86_64.whl (43.4 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 43.4/43.4 MB 38.8 MB/s eta 0:00:00
+Collecting filelock (from torch==2.10.0+cpu)
+  Downloading https://repo.huaweicloud.com/repository/pypi/packages/9a/79/1d12bfbd90d57f163e456ee402d6624255077ad704484b03725dd0a84fa6/filelock-4.4.2-py3-none-any.whl (248 kB)
+Collecting typing-extensions>=4.10.0 (from torch==2.10.0+cpu)
+  WARNING: Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'ReadTimeoutError("HTTPSConnectionPool(host='files.pythonhosted.org', port=443): Read timed out. (read timeout=30.0)")': /packages/49/d3/b8441a820a491ddfc024b0b0cf0393375b75ea13866d9c66727e54c2fc80/typing_extensions-4.16.0-py3-none-any.whl.metadata
+ERROR: Could not install packages due to an OSError: HTTPSConnectionPool(host='files.pythonhosted.org', port=443): Max retries exceeded with url: /packages/49/d3/b8441a820a491ddfc024b0b0cf0393375b75ea13866d9c66727e54c2fc80/typing_extensions-4.16.0-py3-none-any.whl.metadata (Caused by NewConnectionError('<pip._vendor.urllib3.connection.HTTPSConnection object at 0x7f1dff63dfa0>: Failed to establish a new connection: [Errno 101] Network is unreachable'))
+

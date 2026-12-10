@@ -1,0 +1,114 @@
+
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[gamma-exact-fp16] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.common.chunk_o.chunk_bwd_dv -> triton_ascend
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000122 ratio: 0.000000
+PASSED                                                                   [  5%]
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[gamma-tail-fp32] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 10%]
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[gamma-long-partial-features] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000244 ratio: 0.000000
+PASSED                                                                   [ 15%]
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[time-tail-vfirst] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000031 ratio: 0.000000
+PASSED                                                                   [ 21%]
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[gateless-odd-features] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 26%]
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[gamma-bf16-vfirst] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000488 ratio: 0.000017
+PASSED                                                                   [ 31%]
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[packed-time-empty-sequence] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 36%]
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[packed-gamma-tail] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000244 ratio: 0.000000
+PASSED                                                                   [ 42%]
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[time-exact-fp16] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000244 ratio: 0.000000
+PASSED                                                                   [ 47%]
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[gateless-exact-fp16] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000488 ratio: 0.000000
+PASSED                                                                   [ 52%]
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[gamma-one-key-tile] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000244 ratio: 0.000000
+PASSED                                                                   [ 57%]
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[gamma-partial-key] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000244 ratio: 0.000000
+PASSED                                                                   [ 63%]
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[dense-launch-chunks] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000488 ratio: 0.000000
+PASSED                                                                   [ 68%]
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[packed-launch-chunks] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000488 ratio: 0.000000
+PASSED                                                                   [ 73%]
+tests/ops/test_gsa.py::test_chunk_stages[dense-fp16-tail-vfirst] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.utils.cumsum.chunk_local_cumsum -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.common.chunk_h.chunk_fwd_h -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.common.chunk_h.chunk_bwd_dh -> triton_ascend
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.003266 ratio: 0.000284
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.006339 ratio: 0.000296
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.015347 ratio: 0.000394
+INFO     fla.utils.testing:testing.py:32               dg diff: 0.013141 ratio: 0.003133
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32                o diff: 0.003735 ratio: 0.000285
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000011 ratio: 0.000001
+PASSED                                                                   [ 78%]
+tests/ops/test_gsa.py::test_chunk_stages[dense-fp32-odd-key] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.000009 ratio: 0.000001
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.000013 ratio: 0.000001
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000039 ratio: 0.000001
+INFO     fla.utils.testing:testing.py:32               dg diff: 0.000030 ratio: 0.000002
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32                o diff: 0.000023 ratio: 0.000001
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000009 ratio: 0.000001
+PASSED                                                                   [ 84%]
+tests/ops/test_gsa.py::test_chunk_stages[packed-fp16-subchunks] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.004742 ratio: 0.000377
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.007751 ratio: 0.000353
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.009516 ratio: 0.000388
+INFO     fla.utils.testing:testing.py:32               dg diff: 0.009543 ratio: 0.001805
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32                o diff: 0.004013 ratio: 0.000354
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000003 ratio: 0.000000
+PASSED                                                                   [ 89%]
+tests/ops/test_gsa.py::test_chunk_stages[dense-fp32-one-token-tail] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.000001 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.000002 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000004 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dg diff: 0.000005 ratio: 0.000001
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32                o diff: 0.000004 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000001 ratio: 0.000000
+PASSED                                                                   [ 94%]
+tests/ops/test_gsa.py::test_chunk_stages[dense-fp16-multi-chunk-tail] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.006088 ratio: 0.000370
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.008751 ratio: 0.000358
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.011689 ratio: 0.000411
+INFO     fla.utils.testing:testing.py:32               dg diff: 0.015535 ratio: 0.003335
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32                o diff: 0.004203 ratio: 0.000356
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000010 ratio: 0.000001
+PASSED                                                                   [100%]
+
+- generated xml file: /workspace/gsa-1986-review-20261210/records/integration.xml -
+================= 19 passed, 67 deselected in 93.04s (0:01:33) =================

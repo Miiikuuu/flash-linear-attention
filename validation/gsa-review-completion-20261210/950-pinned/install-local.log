@@ -1,0 +1,9 @@
+Processing /workspace/gsa-1808-20261203-r2/review-1986-completion-20261210/wheels/torch-2.10.0+cpu-cp312-cp312-manylinux_2_28_x86_64.whl
+Processing /workspace/gsa-1808-20261203-r2/review-1986-completion-20261210/wheels/torchvision-0.25.0+cpu-cp312-cp312-manylinux_2_28_x86_64.whl
+Installing collected packages: torchvision, torch
+Successfully installed torch-2.10.0+cpu torchvision-0.25.0+cpu
+Looking in indexes: https://repo.huaweicloud.com/repository/pypi/simple
+Collecting torch_npu==2.10.0.post7
+  Using cached https://repo.huaweicloud.com/repository/pypi/packages/51/b6/ff24b8a1414dc9faf3fb73799d104e4b107e93f14914bd3fa2565956ddb3/torch_npu-2.10.0.post7-cp312-cp312-manylinux_2_28_x86_64.whl (43.4 MB)
+Installing collected packages: torch_npu
+Successfully installed torch_npu-2.10.0.post7

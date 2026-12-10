@@ -1,0 +1,1 @@
+/workspace/gsa-1808-20261203-r2/review-1986-completion-20261210/env-ci/bin/python -m pytest tests/ops/common/test_chunk_o.py tests/ops/test_gsa.py -k chunk_bwd_dv\ or\ chunk_stages 

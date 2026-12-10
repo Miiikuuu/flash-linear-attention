@@ -1,0 +1,12 @@
+{
+  "build_dir": "/workspace/gsa-1986-review-20261210",
+  "filesystem": "overlay",
+  "heavy_build_allowed": true,
+  "disk_free_gib": 293.33,
+  "mem_available_gib": 1956.77,
+  "cgroup_v2_limits": "v2 unavailable: inspect v1/container limits before compiling",
+  "cpu_jobs_limit": 192,
+  "gib_per_job": 3,
+  "suggested_jobs": 192,
+  "note": "0 jobs means insufficient budget; verify resources on the actual build host. Unknown/v1 limits need manual inspection."
+}

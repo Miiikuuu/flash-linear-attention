@@ -1,0 +1,15 @@
+Looking in indexes: https://repo.huaweicloud.com/repository/pypi/simple
+Collecting triton==3.6.0
+  Downloading https://repo.huaweicloud.com/repository/pypi/packages/ab/a8/cdf8b3e4c98132f965f88c2313a4b493266832ad47fb52f23d14d4f86bb5/triton-3.6.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (188.3 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 188.3/188.3 MB 89.4 MB/s eta 0:00:00
+Collecting pyelftools
+  Downloading https://repo.huaweicloud.com/repository/pypi/packages/46/2a/f9697576603dae937727827505a6126a066affb227034e77e6f9068910da/pyelftools-0.33-py3-none-any.whl (201 kB)
+Collecting pillow
+  Downloading https://repo.huaweicloud.com/repository/pypi/packages/e6/99/fdf65cc539e266ab93546c261bdf98411fe165c6e4e13f9dbf597097192b/pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 92.7 MB/s eta 0:00:00
+Installing collected packages: triton, pyelftools, pillow
+  Attempting uninstall: triton
+    Found existing installation: triton 3.2.0
+    Not uninstalling triton at /workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages, outside environment /workspace/gsa-1808-20261203-r2/review-1986-completion-20261210/env-ci
+    Can't uninstall 'triton'. No files were found to uninstall.
+Successfully installed pillow-13.0.0 pyelftools-0.33 triton-3.6.0
