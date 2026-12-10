@@ -1,0 +1,125 @@
+{
+  "original": "8dfe0742",
+  "candidate": "b6ed1da8",
+  "unchanged_function_bodies": [
+    {
+      "source": "tests/ops/test_gsa.py",
+      "destination": "tests/ops/test_gsa.py",
+      "function": "test_fused_recurrent",
+      "body_ast_sha256": "810a1efbd553402911a8ac16afc3df0c8017b9c3e9adef1a4b4e6f0571bce00b",
+      "unchanged": true
+    },
+    {
+      "source": "tests/ops/test_gsa.py",
+      "destination": "tests/ops/test_gsa.py",
+      "function": "test_fused_recurrent_varlen",
+      "body_ast_sha256": "07bcbfbbe9f77f9f40e9743e2f0d8165c603ae80886d3409a3c568285158c0e1",
+      "unchanged": true
+    },
+    {
+      "source": "tests/ops/test_gsa.py",
+      "destination": "tests/ops/test_gsa.py",
+      "function": "test_chunk",
+      "body_ast_sha256": "d74a7eff1a2f3def62f61a015757d61b1532c424839c90f37714799a8c88a87d",
+      "unchanged": true
+    },
+    {
+      "source": "tests/ops/test_gsa.py",
+      "destination": "tests/ops/test_gsa.py",
+      "function": "test_chunk_varlen",
+      "body_ast_sha256": "fc858cd35cfc456c04027b3217e856e1dcc8c50c305db4ac2f222e458e9ed55e",
+      "unchanged": true
+    },
+    {
+      "source": "tests/ops/test_gsa.py",
+      "destination": "tests/ops/test_gsa.py",
+      "function": "test_fused_recurrent_inference",
+      "body_ast_sha256": "9f4b1b98e718e2266ca8e6b7f3a633f1b692f3815e4487c52686e70468eab9ee",
+      "unchanged": true
+    },
+    {
+      "source": "tests/ops/test_gsa_chunk_stages.py",
+      "destination": "tests/ops/test_gsa.py",
+      "function": "test_chunk_stages",
+      "body_ast_sha256": "3c6d34c0460dbeb4c5413f977dfeabb82a5b9e8b5a60910fc8c58eaa6f003304",
+      "unchanged": true
+    },
+    {
+      "source": "tests/ops/test_gsa_gate.py",
+      "destination": "tests/ops/test_gsa.py",
+      "function": "test_additive_gate_state_and_gradients",
+      "body_ast_sha256": "2892cfd2d48246e9bf178d0b1a4e817befbb591a517d218dcefd29495bb8c7e8",
+      "unchanged": true
+    },
+    {
+      "source": "tests/ops/test_gla.py",
+      "destination": "tests/ops/test_gla.py",
+      "function": "test_fused_recurrent",
+      "body_ast_sha256": "8a60925dc9d5dcd093260bd43ef4d9cf7083b7ac72c7ccc30a03e0f9d212ef54",
+      "unchanged": true
+    },
+    {
+      "source": "tests/ops/test_gla.py",
+      "destination": "tests/ops/test_gla.py",
+      "function": "test_chunk_asymmetric_tail",
+      "body_ast_sha256": "33a627d5add9a77a82c2989d4c9cac56ce665e314ae480499d9a70c2a23f9d2d",
+      "unchanged": true
+    },
+    {
+      "source": "tests/ops/test_gla.py",
+      "destination": "tests/ops/test_gla.py",
+      "function": "test_fused_recurrent_state_v_first",
+      "body_ast_sha256": "b5ba45e92dfd6879d8d17a53a2ec110832477996a653f984c7a048cd35aed8e4",
+      "unchanged": true
+    },
+    {
+      "source": "tests/ops/test_gla.py",
+      "destination": "tests/ops/test_gla.py",
+      "function": "test_fused_recurrent_varlen",
+      "body_ast_sha256": "5c92af36721fc6099e2c80b088bc54b6ef1e26fe040ba6bffabb7ed742e333d9",
+      "unchanged": true
+    },
+    {
+      "source": "tests/ops/test_gla.py",
+      "destination": "tests/ops/test_gla.py",
+      "function": "test_chunk",
+      "body_ast_sha256": "e7b5621d1f124b6d43833af8f3d4083bb972d5ac7249ccac319b77ac611aab64",
+      "unchanged": true
+    },
+    {
+      "source": "tests/ops/test_gla.py",
+      "destination": "tests/ops/test_gla.py",
+      "function": "test_chunk_state_v_first",
+      "body_ast_sha256": "1fd7be10afaf6aef5558ff1b0e5616987416f8bd8feff7d21d37d2b13afc1f29",
+      "unchanged": true
+    },
+    {
+      "source": "tests/ops/test_gla.py",
+      "destination": "tests/ops/test_gla.py",
+      "function": "test_chunk_varlen",
+      "body_ast_sha256": "c7af3182f793c6edc1b267dc08579d9d190ef12753d0c171baf6971d83b7d56a",
+      "unchanged": true
+    },
+    {
+      "source": "tests/ops/common/test_gla_dv.py",
+      "destination": "tests/ops/test_gla.py",
+      "function": "padded_tokens",
+      "body_ast_sha256": "a707e23fc2d13f38ccf09e72b67fba47915c5520c0e84cae01aed7c7ced09b7b",
+      "unchanged": true
+    },
+    {
+      "source": "tests/ops/common/test_gla_dv.py",
+      "destination": "tests/ops/test_gla.py",
+      "function": "test_gla_dv_packed_poisoned_tail",
+      "body_ast_sha256": "b13b04b59e95d0721a07b615ad0c56aa96bcbc19703e423e2033479c9fa4327f",
+      "unchanged": true
+    }
+  ],
+  "byte_identical": [
+    "tests/conftest.py",
+    "fla/ops/gsa/chunk_fwd.py",
+    "fla/ops/gsa/chunk_bwd.py"
+  ],
+  "shared_state_original_assertions_preserved": true,
+  "shared_state_changes": "Adds numeric dh oracle and two sub-16 cases; preserves prior h/ht/dh0 tolerances and finite dh assertion."
+}

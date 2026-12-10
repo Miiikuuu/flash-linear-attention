@@ -1,0 +1,69 @@
+
+tests/ops/common/test_chunk_h.py::test_chunk_state_poisoned_tail[value-gate-one-token-tail] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.utils.cumsum.chunk_local_cumsum -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.common.chunk_h.chunk_fwd_h -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.common.chunk_h.chunk_bwd_dh -> triton_ascend
+INFO     fla.utils.testing:testing.py:32                h diff: 0.001844 ratio: 0.000206
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000011 ratio: 0.000001
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dh diff: 0.000973 ratio: 0.000214
+PASSED                                                                   [ 12%]
+tests/ops/common/test_chunk_h.py::test_chunk_state_poisoned_tail[key-gate-packed-tails] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                h diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000003 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dh diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 25%]
+tests/ops/common/test_chunk_h.py::test_chunk_state_poisoned_tail[scalar-gate-odd-dims] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                h diff: 0.007804 ratio: 0.001667
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000012 ratio: 0.000001
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dh diff: 0.007574 ratio: 0.001604
+PASSED                                                                   [ 37%]
+tests/ops/common/test_chunk_h.py::test_chunk_state_poisoned_tail[gamma-aligned] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                h diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000003 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dh diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 50%]
+tests/ops/common/test_chunk_h.py::test_chunk_state_poisoned_tail[key-gate-long-tail] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                h diff: 0.000018 ratio: 0.000001
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000007 ratio: 0.000001
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dh diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 62%]
+tests/ops/common/test_chunk_h.py::test_chunk_state_poisoned_tail[ungated-multi-chunk-tail] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                h diff: 0.000015 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000015 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000004 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dh diff: 0.000003 ratio: 0.000000
+PASSED                                                                   [ 75%]
+tests/ops/common/test_chunk_h.py::test_chunk_state_poisoned_tail[sub-16-key-value-tail] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                h diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000001 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dh diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 87%]
+tests/ops/common/test_chunk_h.py::test_chunk_state_poisoned_tail[sub-16-value-packed] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                h diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000002 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dh diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [100%]
+
+=============================== warnings summary ===============================
+tests/ops/common/test_chunk_h.py::test_chunk_state_poisoned_tail[value-gate-one-token-tail]
+  /workspace/gsa-1808-a3-20261204-v6/review-1986-20261210/current/final/tests/ops/common/test_chunk_h.py:47: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at build/CMakeFiles/torch_npu.dir/compiler_depend.ts:338.)
+    k = poison_tail(torch.randn_like(q), chunk_size)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: /workspace/gsa-1808-a3-20261204-v6/review-1986-20261210/current/final-records/states.xml -
+========================= 8 passed, 1 warning in 3.59s =========================

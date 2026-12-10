@@ -1,0 +1,7 @@
+# Final review candidate b6ed1da8b070817bcae3841a46a6513218116465
+FLA_CI_ENV=0 ../gsa-cuda-env/bin/python -m pytest tests/utils/test_env.py tests/utils/test_hardware.py tests/test_dependency_finder.py tests/test_public_api.py tests/test_dispatch.py -q --junitxml=../submission/review-1986-20261210/current-host.xml
+pre-commit run --files .github/workflows/ascend-a5-ci.yml fla/ops/common/backends/triton_ascend/chunk_h.py fla/ops/gla/backends/triton_ascend.py fla/utils/__init__.py fla/utils/env.py fla/utils/hardware.py tests/ops/common/test_chunk_h.py tests/ops/test_gsa.py tests/ops/test_gla.py tests/utils/test_env.py tests/utils/test_hardware.py
+../gsa-cuda-env/bin/python scripts/check_header.py --check
+git diff --check
+# Current two-PR clean integration 5fad5592cfc9034c9b53a285c96cbe6a988daf67
+FLA_CI_ENV=0 ../gsa-cuda-env/bin/python -m pytest tests/utils/test_env.py tests/utils/test_hardware.py tests/test_dispatch.py -q --junitxml=../submission/review-1986-20261210/current-integration-host.xml

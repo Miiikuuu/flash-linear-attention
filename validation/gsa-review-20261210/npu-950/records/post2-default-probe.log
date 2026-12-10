@@ -1,0 +1,13 @@
+
+tests/ops/test_gla.py::test_chunk_asymmetric_tail[dtype0-False-32-48] 
+-------------------------------- live log call ---------------------------------
+INFO     torch_npu.env:patch_getenv.py:15 get env LD_LIBRARY_PATH = /workspace/gsa-1808-20261203-r2/cann-sdk-9.1.0/x86_64-linux/lib64:/workspace/gsa-1808-20261203-r2/cann-sdk-9.1.0/lib64:/workspace/gsa-1808-20261203-r2/cann-sdk-9.1.0/lib64/plugin/opskernel:/workspace/gsa-1808-20261203-r2/cann-sdk-9.1.0/lib64/plugin/nnengine:/workspace/gsa-1808-20261203-r2/cann-sdk-9.1.0/opp/built-in/op_impl/ai_core/tbe/op_tiling/lib/linux/x86_64:/usr/local/Ascend/driver/lib64:/usr/local/Ascend/driver/lib64/common:/usr/local/Ascend/driver/lib64/driver
+INFO     torch_npu.env:patch_getenv.py:15 get env ASCEND_OPP_PATH = /workspace/gsa-1808-20261203-r2/cann-sdk-9.1.0/opp
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.utils.cumsum.chunk_local_cumsum -> triton_ascend
+INFO     torch_npu.env:patch_getenv.py:15 get env TRITON_F32_DEFAULT = ieee
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.common.chunk_h.chunk_fwd_h -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.gla.chunk.chunk_gla_fwd_intra_gk -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.gla.chunk.chunk_gla_fwd_o_gk -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.common.chunk_h.chunk_bwd_dh -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.gla.chunk.chunk_gla_bwd_dv -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.gla.chunk.chunk_gla_bwd_dA -> triton_ascend

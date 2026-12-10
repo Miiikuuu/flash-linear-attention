@@ -1,0 +1,180 @@
+Current Triton version 3.2.0 is below the recommended 3.3.0 version. Errors may occur and these issues will not be fixed. Please consider upgrading Triton.
+
+tests/ops/test_gla.py::test_chunk_asymmetric_tail[dtype0-False-32-48] 
+-------------------------------- live log call ---------------------------------
+INFO     torch_npu.env:patch_getenv.py:15 get env LD_LIBRARY_PATH = /workspace/gsa-1808-20261203-r2/cann-sdk-9.1.0/x86_64-linux/lib64:/workspace/gsa-1808-20261203-r2/cann-sdk-9.1.0/lib64:/workspace/gsa-1808-20261203-r2/cann-sdk-9.1.0/lib64/plugin/opskernel:/workspace/gsa-1808-20261203-r2/cann-sdk-9.1.0/lib64/plugin/nnengine:/workspace/gsa-1808-20261203-r2/cann-sdk-9.1.0/opp/built-in/op_impl/ai_core/tbe/op_tiling/lib/linux/x86_64:/usr/local/Ascend/driver/lib64:/usr/local/Ascend/driver/lib64/common:/usr/local/Ascend/driver/lib64/driver
+INFO     torch_npu.env:patch_getenv.py:15 get env ASCEND_OPP_PATH = /workspace/gsa-1808-20261203-r2/cann-sdk-9.1.0/opp
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.utils.cumsum.chunk_local_cumsum -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.common.chunk_h.chunk_fwd_h -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.gla.chunk.chunk_gla_fwd_intra_gk -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.gla.chunk.chunk_gla_fwd_o_gk -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.common.chunk_h.chunk_bwd_dh -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.gla.chunk.chunk_gla_bwd_dv -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.gla.chunk.chunk_gla_bwd_dA -> triton_ascend
+INFO     torch_npu.env:patch_getenv.py:15 get env TRITON_F32_DEFAULT = ieee
+Timeout (0:00:20)!
+Thread 0x00007fbfeaffd640 (most recent call first):
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/triton/backends/ascend/compiler.py", line 247 in ttir_to_linalg
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/triton/backends/ascend/compiler.py", line 1218 in <lambda>
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/triton/compiler/compiler.py", line 289 in compile
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/triton/runtime/jit.py", line 787 in _do_compile
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/triton/runtime/jit.py", line 622 in run
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/triton/runtime/autotuner.py", line 386 in run
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/triton/runtime/jit.py", line 333 in <lambda>
+  File "/workspace/gsa-1808-20261203-r2/review-1986-20261210/candidate/fla/utils/ascend_ub_manager.py", line 554 in _launch_grid_chunked_recursive
+  File "/workspace/gsa-1808-20261203-r2/review-1986-20261210/candidate/fla/utils/ascend_ub_manager.py", line 556 in _launch_grid_chunked_recursive
+  File "/workspace/gsa-1808-20261203-r2/review-1986-20261210/candidate/fla/utils/ascend_ub_manager.py", line 556 in _launch_grid_chunked_recursive
+  File "/workspace/gsa-1808-20261203-r2/review-1986-20261210/candidate/fla/utils/ascend_ub_manager.py", line 596 in launch_grid_chunked
+  File "/workspace/gsa-1808-20261203-r2/review-1986-20261210/candidate/fla/ops/gla/backends/triton_ascend.py", line 1031 in chunk_gla_bwd_dqk_intra_npu
+  File "/workspace/gsa-1808-20261203-r2/review-1986-20261210/candidate/fla/utils/decorators.py", line 152 in wrapper
+  File "/workspace/gsa-1808-20261203-r2/review-1986-20261210/candidate/fla/backends.py", line 193 in wrapper
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/torch/_dynamo/eval_frame.py", line 1044 in _fn
+  File "/workspace/gsa-1808-20261203-r2/review-1986-20261210/candidate/fla/ops/gla/chunk.py", line 1350 in chunk_gla_bwd
+  File "/workspace/gsa-1808-20261203-r2/review-1986-20261210/candidate/fla/ops/gla/chunk.py", line 1439 in backward
+  File "/workspace/gsa-1808-20261203-r2/review-1986-20261210/candidate/fla/utils/decorators.py", line 152 in wrapper
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/torch/autograd/function.py", line 315 in apply
+
+Thread 0x00007fc0962ce200 (most recent call first):
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/torch/autograd/graph.py", line 841 in _engine_run_backward
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/torch/autograd/__init__.py", line 503 in grad
+  File "/workspace/gsa-1808-20261203-r2/review-1986-20261210/candidate/tests/ops/test_gla.py", line 146 in test_chunk_asymmetric_tail
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/_pytest/python.py", line 159 in pytest_pyfunc_call
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/pluggy/_execution.py", line 147 in _multicall
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/pluggy/_manager.py", line 183 in _hookexec
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/pluggy/_caller.py", line 197 in __call__
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/_pytest/python.py", line 1627 in runtest
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/_pytest/runner.py", line 174 in pytest_runtest_call
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/pluggy/_execution.py", line 147 in _multicall
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/pluggy/_manager.py", line 183 in _hookexec
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/pluggy/_caller.py", line 197 in __call__
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/_pytest/runner.py", line 242 in <lambda>
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/_pytest/runner.py", line 341 in from_call
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/_pytest/runner.py", line 241 in call_and_report
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/_pytest/runner.py", line 132 in runtestprotocol
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/_pytest/runner.py", line 113 in pytest_runtest_protocol
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/pluggy/_execution.py", line 147 in _multicall
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/pluggy/_manager.py", line 183 in _hookexec
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/pluggy/_caller.py", line 197 in __call__
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/_pytest/main.py", line 362 in pytest_runtestloop
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/pluggy/_execution.py", line 147 in _multicall
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/pluggy/_manager.py", line 183 in _hookexec
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/pluggy/_caller.py", line 197 in __call__
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/_pytest/main.py", line 337 in _main
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/_pytest/main.py", line 283 in wrap_session
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/_pytest/main.py", line 330 in pytest_cmdline_main
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/pluggy/_execution.py", line 147 in _multicall
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/pluggy/_manager.py", line 183 in _hookexec
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/pluggy/_caller.py", line 197 in __call__
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/_pytest/config/__init__.py", line 175 in main
+  File "<string>", line 1 in <module>
+Timeout (0:00:20)!
+Thread 0x00007fbfeaffd640 (most recent call first):
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/triton/backends/ascend/compiler.py", line 247 in ttir_to_linalg
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/triton/backends/ascend/compiler.py", line 1218 in <lambda>
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/triton/compiler/compiler.py", line 289 in compile
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/triton/runtime/jit.py", line 787 in _do_compile
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/triton/runtime/jit.py", line 622 in run
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/triton/runtime/autotuner.py", line 386 in run
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/triton/runtime/jit.py", line 333 in <lambda>
+  File "/workspace/gsa-1808-20261203-r2/review-1986-20261210/candidate/fla/utils/ascend_ub_manager.py", line 554 in _launch_grid_chunked_recursive
+  File "/workspace/gsa-1808-20261203-r2/review-1986-20261210/candidate/fla/utils/ascend_ub_manager.py", line 556 in _launch_grid_chunked_recursive
+  File "/workspace/gsa-1808-20261203-r2/review-1986-20261210/candidate/fla/utils/ascend_ub_manager.py", line 556 in _launch_grid_chunked_recursive
+  File "/workspace/gsa-1808-20261203-r2/review-1986-20261210/candidate/fla/utils/ascend_ub_manager.py", line 596 in launch_grid_chunked
+  File "/workspace/gsa-1808-20261203-r2/review-1986-20261210/candidate/fla/ops/gla/backends/triton_ascend.py", line 1031 in chunk_gla_bwd_dqk_intra_npu
+  File "/workspace/gsa-1808-20261203-r2/review-1986-20261210/candidate/fla/utils/decorators.py", line 152 in wrapper
+  File "/workspace/gsa-1808-20261203-r2/review-1986-20261210/candidate/fla/backends.py", line 193 in wrapper
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/torch/_dynamo/eval_frame.py", line 1044 in _fn
+  File "/workspace/gsa-1808-20261203-r2/review-1986-20261210/candidate/fla/ops/gla/chunk.py", line 1350 in chunk_gla_bwd
+  File "/workspace/gsa-1808-20261203-r2/review-1986-20261210/candidate/fla/ops/gla/chunk.py", line 1439 in backward
+  File "/workspace/gsa-1808-20261203-r2/review-1986-20261210/candidate/fla/utils/decorators.py", line 152 in wrapper
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/torch/autograd/function.py", line 315 in apply
+
+Thread 0x00007fc0962ce200 (most recent call first):
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/torch/autograd/graph.py", line 841 in _engine_run_backward
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/torch/autograd/__init__.py", line 503 in grad
+  File "/workspace/gsa-1808-20261203-r2/review-1986-20261210/candidate/tests/ops/test_gla.py", line 146 in test_chunk_asymmetric_tail
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/_pytest/python.py", line 159 in pytest_pyfunc_call
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/pluggy/_execution.py", line 147 in _multicall
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/pluggy/_manager.py", line 183 in _hookexec
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/pluggy/_caller.py", line 197 in __call__
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/_pytest/python.py", line 1627 in runtest
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/_pytest/runner.py", line 174 in pytest_runtest_call
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/pluggy/_execution.py", line 147 in _multicall
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/pluggy/_manager.py", line 183 in _hookexec
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/pluggy/_caller.py", line 197 in __call__
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/_pytest/runner.py", line 242 in <lambda>
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/_pytest/runner.py", line 341 in from_call
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/_pytest/runner.py", line 241 in call_and_report
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/_pytest/runner.py", line 132 in runtestprotocol
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/_pytest/runner.py", line 113 in pytest_runtest_protocol
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/pluggy/_execution.py", line 147 in _multicall
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/pluggy/_manager.py", line 183 in _hookexec
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/pluggy/_caller.py", line 197 in __call__
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/_pytest/main.py", line 362 in pytest_runtestloop
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/pluggy/_execution.py", line 147 in _multicall
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/pluggy/_manager.py", line 183 in _hookexec
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/pluggy/_caller.py", line 197 in __call__
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/_pytest/main.py", line 337 in _main
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/_pytest/main.py", line 283 in wrap_session
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/_pytest/main.py", line 330 in pytest_cmdline_main
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/pluggy/_execution.py", line 147 in _multicall
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/pluggy/_manager.py", line 183 in _hookexec
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/pluggy/_caller.py", line 197 in __call__
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/_pytest/config/__init__.py", line 175 in main
+  File "<string>", line 1 in <module>
+Timeout (0:00:20)!
+Thread 0x00007fbfeaffd640 (most recent call first):
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/triton/backends/ascend/compiler.py", line 247 in ttir_to_linalg
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/triton/backends/ascend/compiler.py", line 1218 in <lambda>
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/triton/compiler/compiler.py", line 289 in compile
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/triton/runtime/jit.py", line 787 in _do_compile
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/triton/runtime/jit.py", line 622 in run
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/triton/runtime/autotuner.py", line 386 in run
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/triton/runtime/jit.py", line 333 in <lambda>
+  File "/workspace/gsa-1808-20261203-r2/review-1986-20261210/candidate/fla/utils/ascend_ub_manager.py", line 554 in _launch_grid_chunked_recursive
+  File "/workspace/gsa-1808-20261203-r2/review-1986-20261210/candidate/fla/utils/ascend_ub_manager.py", line 556 in _launch_grid_chunked_recursive
+  File "/workspace/gsa-1808-20261203-r2/review-1986-20261210/candidate/fla/utils/ascend_ub_manager.py", line 556 in _launch_grid_chunked_recursive
+  File "/workspace/gsa-1808-20261203-r2/review-1986-20261210/candidate/fla/utils/ascend_ub_manager.py", line 596 in launch_grid_chunked
+  File "/workspace/gsa-1808-20261203-r2/review-1986-20261210/candidate/fla/ops/gla/backends/triton_ascend.py", line 1031 in chunk_gla_bwd_dqk_intra_npu
+  File "/workspace/gsa-1808-20261203-r2/review-1986-20261210/candidate/fla/utils/decorators.py", line 152 in wrapper
+  File "/workspace/gsa-1808-20261203-r2/review-1986-20261210/candidate/fla/backends.py", line 193 in wrapper
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/torch/_dynamo/eval_frame.py", line 1044 in _fn
+  File "/workspace/gsa-1808-20261203-r2/review-1986-20261210/candidate/fla/ops/gla/chunk.py", line 1350 in chunk_gla_bwd
+  File "/workspace/gsa-1808-20261203-r2/review-1986-20261210/candidate/fla/ops/gla/chunk.py", line 1439 in backward
+  File "/workspace/gsa-1808-20261203-r2/review-1986-20261210/candidate/fla/utils/decorators.py", line 152 in wrapper
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/torch/autograd/function.py", line 315 in apply
+
+Thread 0x00007fc0962ce200 (most recent call first):
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/torch/autograd/graph.py", line 841 in _engine_run_backward
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/torch/autograd/__init__.py", line 503 in grad
+  File "/workspace/gsa-1808-20261203-r2/review-1986-20261210/candidate/tests/ops/test_gla.py", line 146 in test_chunk_asymmetric_tail
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/_pytest/python.py", line 159 in pytest_pyfunc_call
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/pluggy/_execution.py", line 147 in _multicall
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/pluggy/_manager.py", line 183 in _hookexec
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/pluggy/_caller.py", line 197 in __call__
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/_pytest/python.py", line 1627 in runtest
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/_pytest/runner.py", line 174 in pytest_runtest_call
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/pluggy/_execution.py", line 147 in _multicall
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/pluggy/_manager.py", line 183 in _hookexec
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/pluggy/_caller.py", line 197 in __call__
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/_pytest/runner.py", line 242 in <lambda>
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/_pytest/runner.py", line 341 in from_call
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/_pytest/runner.py", line 241 in call_and_report
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/_pytest/runner.py", line 132 in runtestprotocol
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/_pytest/runner.py", line 113 in pytest_runtest_protocol
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/pluggy/_execution.py", line 147 in _multicall
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/pluggy/_manager.py", line 183 in _hookexec
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/pluggy/_caller.py", line 197 in __call__
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/_pytest/main.py", line 362 in pytest_runtestloop
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/pluggy/_execution.py", line 147 in _multicall
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/pluggy/_manager.py", line 183 in _hookexec
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/pluggy/_caller.py", line 197 in __call__
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/_pytest/main.py", line 337 in _main
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/_pytest/main.py", line 283 in wrap_session
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/_pytest/main.py", line 330 in pytest_cmdline_main
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/pluggy/_execution.py", line 147 in _multicall
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/pluggy/_manager.py", line 183 in _hookexec
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/pluggy/_caller.py", line 197 in __call__
+  File "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/_pytest/config/__init__.py", line 175 in main
+  File "<string>", line 1 in <module>
+sh: warning: setlocale: LC_ALL: cannot change locale (en_US.UTF-8)

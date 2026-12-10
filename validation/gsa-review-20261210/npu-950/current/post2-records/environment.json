@@ -1,0 +1,13 @@
+{
+  "device": "Ascend950PR_9579",
+  "distribution": "3.2.2.post2",
+  "triton_module": "/workspace/gsa-1808-20261203-r2/review-p1-1985/compiler-3.2.2.post2/triton/__init__.py",
+  "module_version": "3.2.0",
+  "default": true,
+  "legacy_guard": true,
+  "effective_kwargs": {
+    "multibuffer": false,
+    "set_workspace_multibuffer": 1,
+    "enable_dynamic_cv_pipeline": false
+  }
+}

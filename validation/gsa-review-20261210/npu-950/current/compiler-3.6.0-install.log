@@ -1,0 +1,7 @@
+Looking in indexes: https://triton-ascend.osinfra.cn/pypi/simple
+WARNING: Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError('<pip._vendor.urllib3.connection.HTTPSConnection object at 0x7f4fdbddd250>: Failed to establish a new connection: [Errno -2] Name or service not known')': /ascend/repos/pypi/triton-ascend/
+Collecting triton-ascend==3.6.0
+  Downloading https://repo.huaweicloud.com/ascend/repos/pypi/triton-ascend/triton_ascend-3.6.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (336.0 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 336.0/336.0 MB 24.2 MB/s eta 0:00:00
+Installing collected packages: triton-ascend
+Successfully installed triton-ascend-3.6.0

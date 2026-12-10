@@ -1,0 +1,11 @@
+{
+  "old_head": "8dfe0742d4fc314ab96f571190eae8796b740d08",
+  "copyright": "Regression functions consolidated into existing six-line-header GSA/GLA files.",
+  "required_ci": "New unconditional A5 step: GSA, GLA, chunk_h; FLA_CI_ENV=0; successful execution required before saving kernel cache.",
+  "min_dot": "Clamp both state tiles to at least 16; add two sub-16 feature cases.",
+  "optional": "Added dh reference comparisons, monkeypatch environment scope, explicit parameter IDs, and existing-file consolidation.",
+  "dynamic_cv": "GLA intra-dq/k only, Ascend950PR, inclusive characterized interval [3.2.2, 3.2.2.post2], capability-detected launch option, composes standard kwargs; triton-ascend#3809. No fixed release claimed.",
+  "rfc1984": "No decision; keep Draft and precision change pending upstream alignment.",
+  "candidate": "b6ed1da8b070817bcae3841a46a6513218116465",
+  "integration": "Current #1986 b6ed1da8 and #1985 8354b1f2 merge cleanly into 5fad5592. Host 50 passes; current NPU integration pending."
+}

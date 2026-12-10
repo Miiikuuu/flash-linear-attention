@@ -1,0 +1,8 @@
+Current Triton version 3.2.0 is below the recommended 3.3.0 version. Errors may occur and these issues will not be fixed. Please consider upgrading Triton.
+/workspace/gsa-1808-a3-20261204-v6/review-1986-20261210/current/final/tests/ops/common/test_chunk_h.py:47: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at build/CMakeFiles/torch_npu.dir/compiler_depend.ts:338.)
+  k = poison_tail(torch.randn_like(q), chunk_size)
+BENCHMARKED before state-k8-v8-dense
+BENCHMARKED before state-k32-v8-packed
+BENCHMARKED before gla-fp16-k32-v48
+BENCHMARKED before gla-fp32-k48-v32
+BENCHMARKED before gla-fp16-packed

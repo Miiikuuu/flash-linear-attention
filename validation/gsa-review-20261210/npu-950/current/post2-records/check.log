@@ -1,0 +1,68 @@
+
+tests/ops/test_gla.py::test_chunk_asymmetric_tail[dtype0-False-32-48] 
+-------------------------------- live log call ---------------------------------
+INFO     torch_npu.env:patch_getenv.py:15 get env LD_LIBRARY_PATH = /workspace/gsa-1808-20261203-r2/cann-sdk-9.1.0/x86_64-linux/lib64:/workspace/gsa-1808-20261203-r2/cann-sdk-9.1.0/lib64:/workspace/gsa-1808-20261203-r2/cann-sdk-9.1.0/lib64/plugin/opskernel:/workspace/gsa-1808-20261203-r2/cann-sdk-9.1.0/lib64/plugin/nnengine:/workspace/gsa-1808-20261203-r2/cann-sdk-9.1.0/opp/built-in/op_impl/ai_core/tbe/op_tiling/lib/linux/x86_64:/usr/local/Ascend/driver/lib64:/usr/local/Ascend/driver/lib64/common:/usr/local/Ascend/driver/lib64/driver
+INFO     torch_npu.env:patch_getenv.py:15 get env ASCEND_OPP_PATH = /workspace/gsa-1808-20261203-r2/cann-sdk-9.1.0/opp
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.utils.cumsum.chunk_local_cumsum -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.common.chunk_h.chunk_fwd_h -> triton_ascend
+INFO     torch_npu.env:patch_getenv.py:15 get env TRITON_F32_DEFAULT = ieee
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.gla.chunk.chunk_gla_fwd_intra_gk -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.gla.chunk.chunk_gla_fwd_o_gk -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.common.chunk_h.chunk_bwd_dh -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.gla.chunk.chunk_gla_bwd_dv -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.gla.chunk.chunk_gla_bwd_dA -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.gla.chunk.chunk_gla_bwd_dqk_intra -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.gla.chunk.chunk_gla_bwd_dqkg -> triton_ascend
+INFO     fla.utils.testing:testing.py:32                o diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.000001 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.000015 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dg diff: 0.000004 ratio: 0.000001
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 14%]
+tests/ops/test_gla.py::test_chunk_asymmetric_tail[dtype1-True-32-48] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.000192 ratio: 0.000289
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.000972 ratio: 0.000206
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.007565 ratio: 0.000209
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000241 ratio: 0.000206
+INFO     fla.utils.testing:testing.py:32               dg diff: 0.000003 ratio: 0.000001
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 28%]
+tests/ops/test_gla.py::test_chunk_asymmetric_tail[dtype2-True-48-35] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.000000 ratio: 0.000001
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000018 ratio: 0.000001
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.000014 ratio: 0.000001
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.000024 ratio: 0.000001
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000021 ratio: 0.000001
+INFO     fla.utils.testing:testing.py:32               dg diff: 0.000035 ratio: 0.000002
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 42%]
+tests/ops/test_gla.py::test_chunk_asymmetric_tail[dtype3-False-48-35] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.000101 ratio: 0.000291
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000019 ratio: 0.000001
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.001950 ratio: 0.000207
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.003857 ratio: 0.000198
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.007200 ratio: 0.000219
+INFO     fla.utils.testing:testing.py:32               dg diff: 0.000035 ratio: 0.000002
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 57%]
+tests/ops/test_gla.py::test_gla_dv_packed_poisoned_tail[fp32-key-first] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000005 ratio: 0.000000
+PASSED                                                                   [ 71%]
+tests/ops/test_gla.py::test_gla_dv_packed_poisoned_tail[fp16-value-first] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000122 ratio: 0.000000
+PASSED                                                                   [ 85%]
+tests/ops/test_gla.py::test_gla_dv_packed_poisoned_tail[fp32-value-tail] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000006 ratio: 0.000000
+PASSED                                                                   [100%]
+
+- generated xml file: /workspace/gsa-1808-20261203-r2/review-1986-20261210/current/post2-records/check.xml -
+================= 7 passed, 37 deselected in 109.54s (0:01:49) =================

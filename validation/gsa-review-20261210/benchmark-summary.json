@@ -1,0 +1,182 @@
+[
+  {
+    "platform": "A3",
+    "case": "state-k8-v8-dense",
+    "entry": "chunk_fwd_h",
+    "metric": "forward",
+    "before_ms": 0.25777501286938787,
+    "after_ms": 0.2542250440455973,
+    "change_percent": -1.3771578495039294
+  },
+  {
+    "platform": "A3",
+    "case": "state-k8-v8-dense",
+    "entry": "chunk_bwd_dh",
+    "metric": "forward",
+    "before_ms": 0.27006003074347973,
+    "after_ms": 0.26690500089898705,
+    "change_percent": -1.168269823493251
+  },
+  {
+    "platform": "A3",
+    "case": "state-k32-v8-packed",
+    "entry": "chunk_fwd_h",
+    "metric": "forward",
+    "before_ms": 0.8874949999153614,
+    "after_ms": 0.9576600277796388,
+    "change_percent": 7.905963173986197
+  },
+  {
+    "platform": "A3",
+    "case": "state-k32-v8-packed",
+    "entry": "chunk_bwd_dh",
+    "metric": "forward",
+    "before_ms": 0.929464993532747,
+    "after_ms": 1.000604999717325,
+    "change_percent": 7.6538661143316755
+  },
+  {
+    "platform": "A3",
+    "case": "gla-fp16-k32-v48",
+    "entry": "chunk_gla",
+    "metric": "forward",
+    "before_ms": 0.9304399718530476,
+    "after_ms": 0.8797600166872144,
+    "change_percent": -5.4468806907446154
+  },
+  {
+    "platform": "A3",
+    "case": "gla-fp16-k32-v48",
+    "entry": "chunk_gla",
+    "metric": "forward_backward",
+    "before_ms": 2.4420349509455264,
+    "after_ms": 2.266189956571907,
+    "change_percent": -7.200756660158958
+  },
+  {
+    "platform": "A3",
+    "case": "gla-fp32-k48-v32",
+    "entry": "chunk_gla",
+    "metric": "forward",
+    "before_ms": 0.8753999718464911,
+    "after_ms": 1.0928699630312622,
+    "change_percent": 24.842357571255015
+  },
+  {
+    "platform": "A3",
+    "case": "gla-fp32-k48-v32",
+    "entry": "chunk_gla",
+    "metric": "forward_backward",
+    "before_ms": 2.2618650109507143,
+    "after_ms": 2.92238499969244,
+    "change_percent": 29.202449551314903
+  },
+  {
+    "platform": "A3",
+    "case": "gla-fp16-packed",
+    "entry": "chunk_gla",
+    "metric": "forward",
+    "before_ms": 2.718490024562925,
+    "after_ms": 2.7175950235687196,
+    "change_percent": -0.032922724973005746
+  },
+  {
+    "platform": "A3",
+    "case": "gla-fp16-packed",
+    "entry": "chunk_gla",
+    "metric": "forward_backward",
+    "before_ms": 6.786220066715032,
+    "after_ms": 6.814259977545589,
+    "change_percent": 0.4131889410437406
+  },
+  {
+    "platform": "950PR",
+    "case": "state-k8-v8-dense",
+    "entry": "chunk_fwd_h",
+    "metric": "forward",
+    "before_ms": 0.06761215627193451,
+    "after_ms": 0.07014465518295765,
+    "change_percent": 3.7456266012837913
+  },
+  {
+    "platform": "950PR",
+    "case": "state-k8-v8-dense",
+    "entry": "chunk_bwd_dh",
+    "metric": "forward",
+    "before_ms": 0.06878795102238655,
+    "after_ms": 0.07119192741811275,
+    "change_percent": 3.4947637776619356
+  },
+  {
+    "platform": "950PR",
+    "case": "state-k32-v8-packed",
+    "entry": "chunk_fwd_h",
+    "metric": "forward",
+    "before_ms": 0.2820685040205717,
+    "after_ms": 0.2932851202785969,
+    "change_percent": 3.9765575022183697
+  },
+  {
+    "platform": "950PR",
+    "case": "state-k32-v8-packed",
+    "entry": "chunk_bwd_dh",
+    "metric": "forward",
+    "before_ms": 0.30400604009628296,
+    "after_ms": 0.31782640144228935,
+    "change_percent": 4.54608117050217
+  },
+  {
+    "platform": "950PR",
+    "case": "gla-fp16-k32-v48",
+    "entry": "chunk_gla",
+    "metric": "forward",
+    "before_ms": 0.28259865939617157,
+    "after_ms": 0.2810766454786062,
+    "change_percent": -0.5385778972969768
+  },
+  {
+    "platform": "950PR",
+    "case": "gla-fp16-k32-v48",
+    "entry": "chunk_gla",
+    "metric": "forward_backward",
+    "before_ms": 1.0155141353607178,
+    "after_ms": 1.0314020328223705,
+    "change_percent": 1.5645176082171641
+  },
+  {
+    "platform": "950PR",
+    "case": "gla-fp32-k48-v32",
+    "entry": "chunk_gla",
+    "metric": "forward",
+    "before_ms": 0.28315046802163124,
+    "after_ms": 0.28601381927728653,
+    "change_percent": 1.011247226840739
+  },
+  {
+    "platform": "950PR",
+    "case": "gla-fp32-k48-v32",
+    "entry": "chunk_gla",
+    "metric": "forward_backward",
+    "before_ms": 1.011788146570325,
+    "after_ms": 1.013860572129488,
+    "change_percent": 0.20482801327412758
+  },
+  {
+    "platform": "950PR",
+    "case": "gla-fp16-packed",
+    "entry": "chunk_gla",
+    "metric": "forward",
+    "before_ms": 0.7570553570985794,
+    "after_ms": 0.7655583322048187,
+    "change_percent": 1.1231642477013803
+  },
+  {
+    "platform": "950PR",
+    "case": "gla-fp16-packed",
+    "entry": "chunk_gla",
+    "metric": "forward_backward",
+    "before_ms": 2.5741816498339176,
+    "after_ms": 2.6713877450674772,
+    "change_percent": 3.7761940863742627
+  }
+]

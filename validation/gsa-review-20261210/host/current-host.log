@@ -1,0 +1,191 @@
+
+tests/utils/test_env.py::TritonAscendDynamicCVVersionTest::test_characterized_legacy_interval 
+-------------------------------- live log call ---------------------------------
+WARNING  fla_env:env.py:74 Current Triton version 3.2.0 is below the recommended 3.3.0 version. Errors may occur and these issues will not be fixed. Please consider upgrading Triton.
+WARNING  fla_env:env.py:74 Current Triton version 3.2.0 is below the recommended 3.3.0 version. Errors may occur and these issues will not be fixed. Please consider upgrading Triton.
+WARNING  fla_env:env.py:74 Current Triton version 3.2.0 is below the recommended 3.3.0 version. Errors may occur and these issues will not be fixed. Please consider upgrading Triton.
+WARNING  fla_env:env.py:74 Current Triton version 3.2.0 is below the recommended 3.3.0 version. Errors may occur and these issues will not be fixed. Please consider upgrading Triton.
+WARNING  fla_env:env.py:74 Current Triton version 3.2.0 is below the recommended 3.3.0 version. Errors may occur and these issues will not be fixed. Please consider upgrading Triton.
+PASSED                                                                   [  0%]
+tests/utils/test_env.py::TritonAscendDynamicCVVersionTest::test_missing_distribution_keeps_default PASSED [  1%]
+tests/utils/test_env.py::TritonVersionWarningTest::test_3_9_0_does_not_warn_on_hopper_or_blackwell PASSED [  2%]
+tests/utils/test_env.py::TritonVersionWarningTest::test_below_3_3_keeps_existing_floor_warning 
+-------------------------------- live log call ---------------------------------
+WARNING  fla_env:env.py:74 Current Triton version 3.2.0 is below the recommended 3.3.0 version. Errors may occur and these issues will not be fixed. Please consider upgrading Triton.
+PASSED                                                                   [  3%]
+tests/utils/test_env.py::TritonVersionWarningTest::test_blackwell_below_3_7_1_warns_illegal_memory_access 
+-------------------------------- live log call ---------------------------------
+WARNING  fla_env:env.py:90 Detected NVIDIA Blackwell (sm100) with Triton 3.3.1. Blackwell requires Triton >= 3.7.1 (3.9.0 recommended); older versions can hit CUDA illegal memory accesses in kernels such as GDN2. Please upgrade Triton.
+WARNING  fla_env:env.py:90 Detected NVIDIA Blackwell (sm100f) with Triton 3.3.1. Blackwell requires Triton >= 3.7.1 (3.9.0 recommended); older versions can hit CUDA illegal memory accesses in kernels such as GDN2. Please upgrade Triton.
+WARNING  fla_env:env.py:90 Detected NVIDIA Blackwell (sm120) with Triton 3.3.1. Blackwell requires Triton >= 3.7.1 (3.9.0 recommended); older versions can hit CUDA illegal memory accesses in kernels such as GDN2. Please upgrade Triton.
+PASSED                                                                   [  4%]
+tests/utils/test_env.py::TritonVersionWarningTest::test_blackwell_below_3_9_0_recommends_upgrade 
+-------------------------------- live log call ---------------------------------
+WARNING  fla_env:env.py:96 Detected NVIDIA Blackwell (sm100) with Triton 3.7.1. Triton 3.9.0 or newer is recommended for Hopper and Blackwell. Please consider upgrading Triton.
+PASSED                                                                   [  5%]
+tests/utils/test_env.py::TritonVersionWarningTest::test_hopper_below_3_9_0_recommends_upgrade 
+-------------------------------- live log call ---------------------------------
+WARNING  fla_env:env.py:96 Detected NVIDIA Hopper (sm90) with Triton 3.5.1. Triton 3.9.0 or newer is recommended for Hopper and Blackwell. Please consider upgrading Triton.
+PASSED                                                                   [  5%]
+tests/utils/test_env.py::TritonVersionWarningTest::test_non_nvidia_does_not_get_nvidia_warning PASSED [  6%]
+tests/utils/test_hardware.py::test_ascend_dynamic_cv_option[supported-opt-out] PASSED [  7%]
+tests/utils/test_hardware.py::test_ascend_dynamic_cv_option[default-unchanged] PASSED [  8%]
+tests/utils/test_hardware.py::test_ascend_dynamic_cv_option[missing-field] PASSED [  9%]
+tests/utils/test_hardware.py::test_ascend_dynamic_cv_option[non-launch-field] PASSED [ 10%]
+tests/utils/test_hardware.py::test_cpu_fallback_does_not_remap_to_cuda_without_cuda PASSED [ 10%]
+tests/utils/test_hardware.py::test_cpu_fallback_picks_available_accelerator[xpu-only] PASSED [ 11%]
+tests/utils/test_hardware.py::test_cpu_fallback_picks_available_accelerator[cuda-and-xpu] PASSED [ 12%]
+tests/test_dependency_finder.py::test_backend_changes_follow_dispatch_ownership[fla/backends.py-expected0] PASSED [ 13%]
+tests/test_dependency_finder.py::test_backend_changes_follow_dispatch_ownership[fla/ops/kda/backends/__init__.py-expected1] PASSED [ 14%]
+tests/test_dependency_finder.py::test_backend_changes_follow_dispatch_ownership[fla/ops/kda/backends/triton_ascend/chunk.py-expected2] PASSED [ 15%]
+tests/test_dependency_finder.py::test_backend_changes_follow_dispatch_ownership[fla/ops/gdn2/backends/triton_ascend/__init__.py-expected3] PASSED [ 15%]
+tests/test_dependency_finder.py::test_backend_changes_follow_dispatch_ownership[fla/ops/generalized_delta_rule/dplr/backends/__init__.py-expected4] PASSED [ 16%]
+tests/test_dependency_finder.py::test_backend_changes_follow_dispatch_ownership[fla/modules/activations/triton_ascend/ops.py-expected5] PASSED [ 17%]
+tests/test_dependency_finder.py::test_backend_changes_follow_dispatch_ownership[fla/modules/activations/triton_ascend/__init__.py-expected6] PASSED [ 18%]
+tests/test_dependency_finder.py::test_backend_changes_follow_dispatch_ownership[fla/modules/activations/backends.py-expected7] PASSED [ 19%]
+tests/test_dependency_finder.py::test_backend_changes_follow_dispatch_ownership[fla/utils/_compat.py-expected8] PASSED [ 20%]
+tests/test_dependency_finder.py::test_backend_changes_follow_shared_kernel_imports[fla/ops/gdn2/backends/triton_ascend/chunk_bwd_wy.py-expected0] PASSED [ 21%]
+tests/test_dependency_finder.py::test_backend_changes_follow_shared_kernel_imports[fla/modules/activations/triton_ascend/ops.py-expected1] PASSED [ 21%]
+tests/test_dependency_finder.py::test_dependencies_follow_reexports_and_aliases PASSED [ 22%]
+tests/test_dependency_finder.py::test_dependencies_follow_backend_registration[triton_ascend.py] PASSED [ 23%]
+tests/test_dependency_finder.py::test_dependencies_follow_backend_registration[triton_ascend/ops.py] PASSED [ 24%]
+tests/test_dependency_finder.py::test_dependencies_follow_backend_registration[triton_ascend/__init__.py] PASSED [ 25%]
+tests/test_dependency_finder.py::test_backend_changes_follow_repository_ownership[fla/ops/attn/backends/tilelang.py-fla/ops/attn/parallel.py-fla/ops/common/chunk_o.py] PASSED [ 26%]
+tests/test_dependency_finder.py::test_backend_changes_follow_repository_ownership[fla/ops/common/backends/tilelang.py-fla/ops/common/chunk_o.py-fla/ops/attn/parallel.py] PASSED [ 26%]
+tests/test_dependency_finder.py::test_backend_changes_follow_repository_ownership[fla/ops/kda/backends/triton_ascend/chunk_bwd.py-fla/ops/gdn2/chunk_bwd_wy.py-fla/ops/attn/parallel.py] PASSED [ 27%]
+tests/test_dependency_finder.py::test_backend_changes_follow_repository_ownership[fla/ops/kda/backends/flash_kda.py-fla/ops/kda/chunk.py-fla/ops/attn/parallel.py] PASSED [ 28%]
+tests/test_dependency_finder.py::test_backend_changes_select_original_test_files[fla/modules/norm/triton_ascend/layernorm.py-expected0] PASSED [ 29%]
+tests/test_dependency_finder.py::test_backend_changes_select_original_test_files[fla/modules/norm/triton_ascend/__init__.py-expected1] PASSED [ 30%]
+tests/test_dependency_finder.py::test_backend_changes_select_original_test_files[fla/modules/norm/triton_ascend/l2norm.py-expected2] PASSED [ 31%]
+tests/test_dependency_finder.py::test_backend_changes_select_original_test_files[fla/modules/norm/triton_ascend/fused_norm_gate.py-expected3] PASSED [ 31%]
+tests/test_dependency_finder.py::test_backend_changes_select_original_test_files[fla/modules/causal_conv1d/backends/__init__.py-expected4] PASSED [ 32%]
+tests/test_dependency_finder.py::test_backend_changes_select_original_test_files[fla/modules/causal_conv1d/backends/gluon.py-expected5] PASSED [ 33%]
+tests/test_dependency_finder.py::test_backend_changes_select_original_test_files[cuda-package] PASSED [ 34%]
+tests/test_dependency_finder.py::test_backend_changes_select_original_test_files[cuda-ops] PASSED [ 35%]
+tests/test_dependency_finder.py::test_backend_changes_select_original_test_files[cuda-cp] PASSED [ 36%]
+tests/test_dependency_finder.py::test_backend_changes_select_original_test_files[fla/modules/fused_cross_entropy/ops.py-expected9] PASSED [ 36%]
+tests/test_dependency_finder.py::test_backend_changes_select_original_test_files[fla/ops/attn/backends/tilelang.py-expected10] PASSED [ 37%]
+tests/test_dependency_finder.py::test_backend_changes_select_original_test_files[fla/ops/kda/backends/triton_ascend/chunk_bwd.py-expected11] PASSED [ 38%]
+tests/test_dependency_finder.py::test_backend_changes_select_original_test_files[ascend-module] PASSED [ 39%]
+tests/test_dependency_finder.py::test_backend_changes_select_original_test_files[fla/ops/simple_gla/backends/triton_ascend/fused_chunk.py-expected13] PASSED [ 40%]
+tests/test_dependency_finder.py::test_backend_changes_select_original_test_files[fla/ops/simple_gla/backends/triton_ascend/parallel.py-expected14] PASSED [ 41%]
+tests/test_dependency_finder.py::test_backend_changes_select_original_test_files[fla/ops/simple_gla/backends/triton_ascend/fused_recurrent.py-expected15] PASSED [ 42%]
+tests/test_dependency_finder.py::test_backend_changes_select_original_test_files[fla/ops/common/backends/triton_ascend/chunk_o.py-expected16] PASSED [ 42%]
+tests/test_dependency_finder.py::test_model_support_dependencies[tests/models/utils.py-expected0] PASSED [ 43%]
+tests/test_dependency_finder.py::test_model_support_dependencies[tests/models/conftest.py-expected1] PASSED [ 44%]
+tests/test_dependency_finder.py::test_model_support_dependencies[fla/models/config.py-expected2] PASSED [ 45%]
+tests/test_public_api.py::test_top_level_exports_layers_and_non_config_models PASSED [ 46%]
+tests/test_public_api.py::test_public_imports_preserve_callables[dispatch-enabled] PASSED [ 47%]
+tests/test_public_api.py::test_public_imports_preserve_callables[dispatch-disabled] PASSED [ 47%]
+tests/test_public_api.py::test_public_call_defaults[activations] PASSED  [ 48%]
+tests/test_public_api.py::test_public_call_defaults[rotary] PASSED       [ 49%]
+tests/test_public_api.py::test_public_call_defaults[conv] PASSED         [ 50%]
+tests/test_public_api.py::test_public_call_defaults[conv-cuda] PASSED    [ 51%]
+tests/test_public_api.py::test_public_call_defaults[grpo] PASSED         [ 52%]
+tests/test_public_api.py::test_public_call_defaults[cross-entropy] PASSED [ 52%]
+tests/test_public_api.py::test_public_call_defaults[linear-cross-entropy] PASSED [ 53%]
+tests/test_public_api.py::test_public_call_defaults[kl-div] PASSED       [ 54%]
+tests/test_public_api.py::test_public_call_defaults[layernorm] PASSED    [ 55%]
+tests/test_public_api.py::test_public_call_defaults[l2norm] PASSED       [ 56%]
+tests/test_public_api.py::test_public_call_defaults[norm-gate] PASSED    [ 57%]
+tests/test_public_api.py::test_legacy_imports_preserve_symbol_identity[model-cache] PASSED [ 57%]
+tests/test_public_api.py::test_legacy_imports_preserve_symbol_identity[model-generation] PASSED [ 58%]
+tests/test_public_api.py::test_legacy_imports_preserve_symbol_identity[layer-padding-utils] PASSED [ 59%]
+tests/test_public_api.py::test_public_function_aliases PASSED            [ 60%]
+tests/test_public_api.py::test_module_pickle_and_state_dict[layernorm] PASSED [ 61%]
+tests/test_public_api.py::test_module_pickle_and_state_dict[rmsnorm] PASSED [ 62%]
+tests/test_public_api.py::test_module_pickle_and_state_dict[layernorm-gated] PASSED [ 63%]
+tests/test_public_api.py::test_module_pickle_and_state_dict[rmsnorm-gated] PASSED [ 63%]
+tests/test_public_api.py::test_module_pickle_and_state_dict[fused-layernorm-gated] PASSED [ 64%]
+tests/test_public_api.py::test_module_pickle_and_state_dict[fused-rmsnorm-gated] PASSED [ 65%]
+tests/test_public_api.py::test_module_pickle_and_state_dict[l2norm] PASSED [ 66%]
+tests/test_public_api.py::test_module_pickle_and_state_dict[short-convolution] PASSED [ 67%]
+tests/test_public_api.py::test_module_pickle_and_state_dict[long-convolution] PASSED [ 68%]
+tests/test_public_api.py::test_module_pickle_and_state_dict[bitlinear] PASSED [ 68%]
+tests/test_public_api.py::test_module_pickle_and_state_dict[fused-bitlinear] PASSED [ 69%]
+tests/test_public_api.py::test_normalization_imports_preserve_public_exports[dispatch-enabled] PASSED [ 70%]
+tests/test_public_api.py::test_normalization_imports_preserve_public_exports[dispatch-disabled] PASSED [ 71%]
+tests/test_public_api.py::test_gated_norm_linear_positional_constructors PASSED [ 72%]
+tests/test_dispatch.py::test_backend_enabled[None-None-False-False] PASSED [ 73%]
+tests/test_dispatch.py::test_backend_enabled[None-None-True-True] PASSED [ 73%]
+tests/test_dispatch.py::test_backend_enabled[0-1-False-True] PASSED      [ 74%]
+tests/test_dispatch.py::test_backend_enabled[1-0-False-True] PASSED      [ 75%]
+tests/test_dispatch.py::test_backend_enabled[0-0-True-False] PASSED      [ 76%]
+tests/test_dispatch.py::test_backend_without_switch PASSED               [ 77%]
+tests/test_dispatch.py::test_registered_backend_switches 
+-------------------------------- live log call ---------------------------------
+INFO     fla.backends:backends.py:198 [FLA Backend] tests.test_dispatch.local_entry -> gluon
+INFO     fla.backends:backends.py:198 [FLA Backend] tests.test_dispatch.global_entry -> gluon
+PASSED                                                                   [ 78%]
+tests/test_dispatch.py::test_ascend_available PASSED                     [ 78%]
+tests/test_dispatch.py::test_gluon_requires_triton_3_5 PASSED            [ 79%]
+tests/test_dispatch.py::test_registry_priority 
+-------------------------------- live log call ---------------------------------
+INFO     fla.backends:backends.py:198 [FLA Backend] same-name.compute -> first
+INFO     fla.backends:backends.py:198 [FLA Backend] same-name.compute -> priority
+PASSED                                                                   [ 80%]
+tests/test_dispatch.py::test_register_operation[dispatch-enabled] PASSED [ 81%]
+tests/test_dispatch.py::test_register_operation[dispatch-disabled] PASSED [ 82%]
+tests/test_dispatch.py::test_dispatch_owner PASSED                       [ 83%]
+tests/test_dispatch.py::test_dispatch_unknown_owner[unknown_dispatch_test] PASSED [ 84%]
+tests/test_dispatch.py::test_dispatch_unknown_owner[modules.unknown_dispatch_test] PASSED [ 84%]
+tests/test_dispatch.py::test_dispatch_unknown_owner[modules] PASSED      [ 85%]
+tests/test_dispatch.py::test_dispatch_import_error[missing_optional_dependency] PASSED [ 86%]
+tests/test_dispatch.py::test_dispatch_import_error[fla.ops.attn.backends.required] PASSED [ 87%]
+tests/test_dispatch.py::test_dispatch[accepted] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.backends:backends.py:198 [FLA Backend] test.compute -> base
+PASSED                                                                   [ 88%]
+tests/test_dispatch.py::test_dispatch[rejected] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.backends:backends.py:183 [FLA Backend] test.compute -> base rejected: None
+PASSED                                                                   [ 89%]
+tests/test_dispatch.py::test_dispatch[unavailable] PASSED                [ 89%]
+tests/test_dispatch.py::test_dispatch[disabled] PASSED                   [ 90%]
+tests/test_dispatch.py::test_dispatch[missing] PASSED                    [ 91%]
+tests/test_dispatch.py::test_dispatch[verifier-error] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.backends:backends.py:183 [FLA Backend] test.compute -> base rejected: unsupported call
+PASSED                                                                   [ 92%]
+tests/test_dispatch.py::test_dispatch_runtime 
+-------------------------------- live log call ---------------------------------
+INFO     fla.backends:backends.py:198 [FLA Backend] test.compute -> test_primary
+INFO     fla.backends:backends.py:183 [FLA Backend] test.compute -> test_primary rejected: None
+INFO     fla.backends:backends.py:198 [FLA Backend] test.compute -> test_secondary
+PASSED                                                                   [ 93%]
+tests/test_dispatch.py::test_dispatch_error PASSED                       [ 94%]
+tests/test_dispatch.py::test_register 
+-------------------------------- live log call ---------------------------------
+INFO     fla.backends:backends.py:198 [FLA Backend] tests.test_dispatch.compute -> primary
+INFO     fla.backends:backends.py:183 [FLA Backend] tests.test_dispatch.compute -> primary rejected: None
+INFO     fla.backends:backends.py:198 [FLA Backend] tests.test_dispatch.compute -> base
+INFO     fla.backends:backends.py:183 [FLA Backend] tests.test_dispatch.compute -> base rejected: None
+PASSED                                                                   [ 94%]
+tests/test_dispatch.py::test_register_arguments 
+-------------------------------- live log call ---------------------------------
+INFO     fla.backends:backends.py:198 [FLA Backend] tests.test_dispatch.compute -> base
+PASSED                                                                   [ 95%]
+tests/test_dispatch.py::test_dispatch_disabled[dispatch-enabled] PASSED  [ 96%]
+tests/test_dispatch.py::test_dispatch_disabled[dispatch-disabled] PASSED [ 97%]
+tests/test_dispatch.py::test_register_default_enable_override[False] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.backends:backends.py:198 [FLA Backend] tests.test_dispatch.inherited -> test_policy
+PASSED                                                                   [ 98%]
+tests/test_dispatch.py::test_register_default_enable_override[True] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.backends:backends.py:198 [FLA Backend] tests.test_dispatch.overridden -> test_policy
+PASSED                                                                   [ 99%]
+tests/test_dispatch.py::test_register_priority_override 
+-------------------------------- live log call ---------------------------------
+INFO     fla.backends:backends.py:198 [FLA Backend] tests.test_dispatch.overridden -> primary
+INFO     fla.backends:backends.py:198 [FLA Backend] tests.test_dispatch.inherited -> secondary
+PASSED                                                                   [100%]
+
+=============================== warnings summary ===============================
+../../../../../.local/opt/miniforge3/envs/sdpa-211/lib/python3.11/site-packages/torch/jit/_script.py:365: 14 warnings
+  /home/xiaozhouchao/.local/opt/miniforge3/envs/sdpa-211/lib/python3.11/site-packages/torch/jit/_script.py:365: DeprecationWarning: `torch.jit.script_method` is deprecated. Please switch to `torch.compile` or `torch.export`.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: /home/xiaozhouchao/Workspace/CANN/task/gsa-local-codex-handoff/submission/review-1986-20261210/current-host.xml -
+================= 119 passed, 14 warnings in 73.48s (0:01:13) ==================

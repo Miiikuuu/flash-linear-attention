@@ -1,0 +1,24 @@
+{
+  "candidate": "b6ed1da8b070817bcae3841a46a6513218116465",
+  "baseline": "5fa7392bc38f6436f56e3c4a51b76a42c7a2fbb6",
+  "original_candidate": "309ada063490b35800073f01058f70ebb293cbb6",
+  "integration": "5fad5592cfc9034c9b53a285c96cbe6a988daf67",
+  "pr1985": "8354b1f24f78b19d44116d2a1cd8a67398fbf7ae",
+  "files": {
+    ".github/workflows/ascend-a5-ci.yml": "be574307e34a7bd95569b698f7db161b04278b81490f59ad4fc9206dc4013ea8",
+    "fla/ops/common/backends/triton_ascend/chunk_h.py": "7d3e2f3bc9f9c1d6d1e640f7b8794b6d18dada19ebc51bfd08a67cd51eaeba4c",
+    "fla/ops/gla/backends/triton_ascend.py": "90da778317d4456d7a890d1bd4073217c45748a1af960ab752a3c26ee3863952",
+    "fla/utils/__init__.py": "89707eaa52408963e7a829d137a74068bf3077c14eda9c5b0845e59e2fc00e20",
+    "fla/utils/env.py": "0bb3a8da050975b0fbd86bee9b8e722d63bbbe9a605b6ad9816dd28533f9874d",
+    "fla/utils/hardware.py": "4a693d44f07d5dadad93edd65a84905b0cb95e899feff1fd6aab735c23c4f89a",
+    "tests/ops/common/test_chunk_h.py": "5af999895151e465d18f531a8c6b26caecd4837dd64750cd9a2e11d218ae3eca",
+    "tests/ops/test_gla.py": "859ca0df7444db7685985e3a25b241681b8a9ab25dc815759ec04a8d22c819f9",
+    "tests/ops/test_gsa.py": "5ffe50717a5675251c393e7c5bd5e1eb52853654e16edbf88fbe6dfa729755e3",
+    "tests/utils/test_env.py": "4deec512ed0deef212c7edb738b27cb9bc4f8cbe63395d0de684c353927c918b",
+    "tests/utils/test_hardware.py": "8f7041156f7ddbb957a89b2f943ea2b8f5721b0de9b42c51dab5ba207dd1a56b"
+  },
+  "original_seals": {
+    "gsa_v7": "393ac2c9df5d3dec8174d7b55bf05e35ac84fafab3db1beab30cf743d4ea3436",
+    "common_dv_p1": "71ebe611258998f8796020977e1ad716875993d24b94e5edef13055dc340e49c"
+  }
+}

@@ -1,0 +1,414 @@
+{
+  "order": [
+    "before",
+    "final",
+    "final",
+    "before"
+  ],
+  "samples_per_run": 30,
+  "warmups": 5,
+  "round_medians": [
+    {
+      "run": "round-1-before",
+      "snapshot": "before",
+      "case": "state-k8-v8-dense",
+      "entry": "chunk_fwd_h",
+      "metric": "forward",
+      "median_ms": 0.25144999381154776
+    },
+    {
+      "run": "round-1-before",
+      "snapshot": "before",
+      "case": "state-k8-v8-dense",
+      "entry": "chunk_bwd_dh",
+      "metric": "forward",
+      "median_ms": 0.265035021584481
+    },
+    {
+      "run": "round-1-before",
+      "snapshot": "before",
+      "case": "state-k32-v8-packed",
+      "entry": "chunk_fwd_h",
+      "metric": "forward",
+      "median_ms": 0.8918200037442148
+    },
+    {
+      "run": "round-1-before",
+      "snapshot": "before",
+      "case": "state-k32-v8-packed",
+      "entry": "chunk_bwd_dh",
+      "metric": "forward",
+      "median_ms": 0.9446049807593226
+    },
+    {
+      "run": "round-1-before",
+      "snapshot": "before",
+      "case": "gla-fp16-k32-v48",
+      "entry": "chunk_gla",
+      "metric": "forward",
+      "median_ms": 0.9400800336152315
+    },
+    {
+      "run": "round-1-before",
+      "snapshot": "before",
+      "case": "gla-fp16-k32-v48",
+      "entry": "chunk_gla",
+      "metric": "forward_backward",
+      "median_ms": 2.5077699683606625
+    },
+    {
+      "run": "round-1-before",
+      "snapshot": "before",
+      "case": "gla-fp32-k48-v32",
+      "entry": "chunk_gla",
+      "metric": "forward",
+      "median_ms": 0.8781899814493954
+    },
+    {
+      "run": "round-1-before",
+      "snapshot": "before",
+      "case": "gla-fp32-k48-v32",
+      "entry": "chunk_gla",
+      "metric": "forward_backward",
+      "median_ms": 2.231705002486706
+    },
+    {
+      "run": "round-1-before",
+      "snapshot": "before",
+      "case": "gla-fp16-packed",
+      "entry": "chunk_gla",
+      "metric": "forward",
+      "median_ms": 2.5961649953387678
+    },
+    {
+      "run": "round-1-before",
+      "snapshot": "before",
+      "case": "gla-fp16-packed",
+      "entry": "chunk_gla",
+      "metric": "forward_backward",
+      "median_ms": 6.548165052663535
+    },
+    {
+      "run": "round-2-final",
+      "snapshot": "final",
+      "case": "state-k8-v8-dense",
+      "entry": "chunk_fwd_h",
+      "metric": "forward",
+      "median_ms": 0.2524949377402663
+    },
+    {
+      "run": "round-2-final",
+      "snapshot": "final",
+      "case": "state-k8-v8-dense",
+      "entry": "chunk_bwd_dh",
+      "metric": "forward",
+      "median_ms": 0.2605500048957765
+    },
+    {
+      "run": "round-2-final",
+      "snapshot": "final",
+      "case": "state-k32-v8-packed",
+      "entry": "chunk_fwd_h",
+      "metric": "forward",
+      "median_ms": 0.8621449815109372
+    },
+    {
+      "run": "round-2-final",
+      "snapshot": "final",
+      "case": "state-k32-v8-packed",
+      "entry": "chunk_bwd_dh",
+      "metric": "forward",
+      "median_ms": 0.9125450160354376
+    },
+    {
+      "run": "round-2-final",
+      "snapshot": "final",
+      "case": "gla-fp16-k32-v48",
+      "entry": "chunk_gla",
+      "metric": "forward",
+      "median_ms": 0.8875099592842162
+    },
+    {
+      "run": "round-2-final",
+      "snapshot": "final",
+      "case": "gla-fp16-k32-v48",
+      "entry": "chunk_gla",
+      "metric": "forward_backward",
+      "median_ms": 2.4091500672511756
+    },
+    {
+      "run": "round-2-final",
+      "snapshot": "final",
+      "case": "gla-fp32-k48-v32",
+      "entry": "chunk_gla",
+      "metric": "forward",
+      "median_ms": 0.8986700559034944
+    },
+    {
+      "run": "round-2-final",
+      "snapshot": "final",
+      "case": "gla-fp32-k48-v32",
+      "entry": "chunk_gla",
+      "metric": "forward_backward",
+      "median_ms": 2.4076049448922276
+    },
+    {
+      "run": "round-2-final",
+      "snapshot": "final",
+      "case": "gla-fp16-packed",
+      "entry": "chunk_gla",
+      "metric": "forward",
+      "median_ms": 2.6477299979887903
+    },
+    {
+      "run": "round-2-final",
+      "snapshot": "final",
+      "case": "gla-fp16-packed",
+      "entry": "chunk_gla",
+      "metric": "forward_backward",
+      "median_ms": 7.0773050538264215
+    },
+    {
+      "run": "round-3-final",
+      "snapshot": "final",
+      "case": "state-k8-v8-dense",
+      "entry": "chunk_fwd_h",
+      "metric": "forward",
+      "median_ms": 0.2667250228114426
+    },
+    {
+      "run": "round-3-final",
+      "snapshot": "final",
+      "case": "state-k8-v8-dense",
+      "entry": "chunk_bwd_dh",
+      "metric": "forward",
+      "median_ms": 0.2707549720071256
+    },
+    {
+      "run": "round-3-final",
+      "snapshot": "final",
+      "case": "state-k32-v8-packed",
+      "entry": "chunk_fwd_h",
+      "metric": "forward",
+      "median_ms": 0.8695650612935424
+    },
+    {
+      "run": "round-3-final",
+      "snapshot": "final",
+      "case": "state-k32-v8-packed",
+      "entry": "chunk_bwd_dh",
+      "metric": "forward",
+      "median_ms": 0.9206199902109802
+    },
+    {
+      "run": "round-3-final",
+      "snapshot": "final",
+      "case": "gla-fp16-k32-v48",
+      "entry": "chunk_gla",
+      "metric": "forward",
+      "median_ms": 0.887950009200722
+    },
+    {
+      "run": "round-3-final",
+      "snapshot": "final",
+      "case": "gla-fp16-k32-v48",
+      "entry": "chunk_gla",
+      "metric": "forward_backward",
+      "median_ms": 2.2498799953609705
+    },
+    {
+      "run": "round-3-final",
+      "snapshot": "final",
+      "case": "gla-fp32-k48-v32",
+      "entry": "chunk_gla",
+      "metric": "forward",
+      "median_ms": 0.8797100163064897
+    },
+    {
+      "run": "round-3-final",
+      "snapshot": "final",
+      "case": "gla-fp32-k48-v32",
+      "entry": "chunk_gla",
+      "metric": "forward_backward",
+      "median_ms": 2.247135038487613
+    },
+    {
+      "run": "round-3-final",
+      "snapshot": "final",
+      "case": "gla-fp16-packed",
+      "entry": "chunk_gla",
+      "metric": "forward",
+      "median_ms": 2.682124963030219
+    },
+    {
+      "run": "round-3-final",
+      "snapshot": "final",
+      "case": "gla-fp16-packed",
+      "entry": "chunk_gla",
+      "metric": "forward_backward",
+      "median_ms": 6.687430024612695
+    },
+    {
+      "run": "round-4-before",
+      "snapshot": "before",
+      "case": "state-k8-v8-dense",
+      "entry": "chunk_fwd_h",
+      "metric": "forward",
+      "median_ms": 0.2734299632720649
+    },
+    {
+      "run": "round-4-before",
+      "snapshot": "before",
+      "case": "state-k8-v8-dense",
+      "entry": "chunk_bwd_dh",
+      "metric": "forward",
+      "median_ms": 0.26563997380435467
+    },
+    {
+      "run": "round-4-before",
+      "snapshot": "before",
+      "case": "state-k32-v8-packed",
+      "entry": "chunk_fwd_h",
+      "metric": "forward",
+      "median_ms": 0.8740899502299726
+    },
+    {
+      "run": "round-4-before",
+      "snapshot": "before",
+      "case": "state-k32-v8-packed",
+      "entry": "chunk_bwd_dh",
+      "metric": "forward",
+      "median_ms": 0.9254050091840327
+    },
+    {
+      "run": "round-4-before",
+      "snapshot": "before",
+      "case": "gla-fp16-k32-v48",
+      "entry": "chunk_gla",
+      "metric": "forward",
+      "median_ms": 0.8569899364374578
+    },
+    {
+      "run": "round-4-before",
+      "snapshot": "before",
+      "case": "gla-fp16-k32-v48",
+      "entry": "chunk_gla",
+      "metric": "forward_backward",
+      "median_ms": 2.6490650488995016
+    },
+    {
+      "run": "round-4-before",
+      "snapshot": "before",
+      "case": "gla-fp32-k48-v32",
+      "entry": "chunk_gla",
+      "metric": "forward",
+      "median_ms": 0.8692650590091944
+    },
+    {
+      "run": "round-4-before",
+      "snapshot": "before",
+      "case": "gla-fp32-k48-v32",
+      "entry": "chunk_gla",
+      "metric": "forward_backward",
+      "median_ms": 2.555545012000948
+    },
+    {
+      "run": "round-4-before",
+      "snapshot": "before",
+      "case": "gla-fp16-packed",
+      "entry": "chunk_gla",
+      "metric": "forward",
+      "median_ms": 2.666240034159273
+    },
+    {
+      "run": "round-4-before",
+      "snapshot": "before",
+      "case": "gla-fp16-packed",
+      "entry": "chunk_gla",
+      "metric": "forward_backward",
+      "median_ms": 7.191140030045062
+    }
+  ],
+  "pooled": [
+    {
+      "case": "state-k8-v8-dense",
+      "entry": "chunk_fwd_h",
+      "metric": "forward",
+      "before_pooled_ms": 0.262529996689409,
+      "after_pooled_ms": 0.2570750075392425,
+      "change_percent": -2.0778536620408183
+    },
+    {
+      "case": "state-k8-v8-dense",
+      "entry": "chunk_bwd_dh",
+      "metric": "forward",
+      "before_pooled_ms": 0.265520007815212,
+      "after_pooled_ms": 0.26448501739650965,
+      "change_percent": -0.3897975249468444
+    },
+    {
+      "case": "state-k32-v8-packed",
+      "entry": "chunk_fwd_h",
+      "metric": "forward",
+      "before_pooled_ms": 0.8814950124360621,
+      "after_pooled_ms": 0.8653400000184774,
+      "change_percent": -1.8326833606170267
+    },
+    {
+      "case": "state-k32-v8-packed",
+      "entry": "chunk_bwd_dh",
+      "metric": "forward",
+      "before_pooled_ms": 0.9333700290881097,
+      "after_pooled_ms": 0.9149700053967535,
+      "change_percent": -1.971353602314907
+    },
+    {
+      "case": "gla-fp16-k32-v48",
+      "entry": "chunk_gla",
+      "metric": "forward",
+      "before_pooled_ms": 0.9051199303939939,
+      "after_pooled_ms": 0.887950009200722,
+      "change_percent": -1.8969774741119605
+    },
+    {
+      "case": "gla-fp16-k32-v48",
+      "entry": "chunk_gla",
+      "metric": "forward_backward",
+      "before_pooled_ms": 2.624310029204935,
+      "after_pooled_ms": 2.3727600346319377,
+      "change_percent": -9.585376414127678
+    },
+    {
+      "case": "gla-fp32-k48-v32",
+      "entry": "chunk_gla",
+      "metric": "forward",
+      "before_pooled_ms": 0.8755249436944723,
+      "after_pooled_ms": 0.8926300215534866,
+      "change_percent": 1.9536939503785655
+    },
+    {
+      "case": "gla-fp32-k48-v32",
+      "entry": "chunk_gla",
+      "metric": "forward_backward",
+      "before_pooled_ms": 2.3940199753269553,
+      "after_pooled_ms": 2.3265149793587625,
+      "change_percent": -2.819734031624921
+    },
+    {
+      "case": "gla-fp16-packed",
+      "entry": "chunk_gla",
+      "metric": "forward",
+      "before_pooled_ms": 2.625290013384074,
+      "after_pooled_ms": 2.661240054294467,
+      "change_percent": 1.3693740778014885
+    },
+    {
+      "case": "gla-fp16-packed",
+      "entry": "chunk_gla",
+      "metric": "forward_backward",
+      "before_pooled_ms": 6.893109995871782,
+      "after_pooled_ms": 7.001415011473,
+      "change_percent": 1.5712068379306388
+    }
+  ]
+}

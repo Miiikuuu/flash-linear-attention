@@ -1,0 +1,66 @@
+
+tests/ops/common/test_chunk_h.py::test_chunk_state_poisoned_tail[value-gate-one-token-tail] 
+-------------------------------- live log call ---------------------------------
+INFO     torch_npu.env:patch_getenv.py:15 get env TRITON_F32_DEFAULT = ieee
+INFO     torch_npu.env:patch_getenv.py:15 get env LD_LIBRARY_PATH = /workspace/gsa-1808-20261203-r2/cann-sdk-9.1.0/x86_64-linux/lib64:/workspace/gsa-1808-20261203-r2/cann-sdk-9.1.0/lib64:/workspace/gsa-1808-20261203-r2/cann-sdk-9.1.0/lib64/plugin/opskernel:/workspace/gsa-1808-20261203-r2/cann-sdk-9.1.0/lib64/plugin/nnengine:/workspace/gsa-1808-20261203-r2/cann-sdk-9.1.0/opp/built-in/op_impl/ai_core/tbe/op_tiling/lib/linux/x86_64:/usr/local/Ascend/driver/lib64:/usr/local/Ascend/driver/lib64/common:/usr/local/Ascend/driver/lib64/driver
+INFO     torch_npu.env:patch_getenv.py:15 get env ASCEND_OPP_PATH = /workspace/gsa-1808-20261203-r2/cann-sdk-9.1.0/opp
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.utils.cumsum.chunk_local_cumsum -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.common.chunk_h.chunk_fwd_h -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.common.chunk_h.chunk_bwd_dh -> triton_ascend
+INFO     fla.utils.testing:testing.py:32                h diff: 0.001920 ratio: 0.000211
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000010 ratio: 0.000001
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dh diff: 0.000967 ratio: 0.000205
+PASSED                                                                   [ 12%]
+tests/ops/common/test_chunk_h.py::test_chunk_state_poisoned_tail[key-gate-packed-tails] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                h diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000005 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dh diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 25%]
+tests/ops/common/test_chunk_h.py::test_chunk_state_poisoned_tail[scalar-gate-odd-dims] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                h diff: 0.007730 ratio: 0.001651
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000003 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dh diff: 0.007798 ratio: 0.001628
+PASSED                                                                   [ 37%]
+tests/ops/common/test_chunk_h.py::test_chunk_state_poisoned_tail[gamma-aligned] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                h diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000001 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dh diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 50%]
+tests/ops/common/test_chunk_h.py::test_chunk_state_poisoned_tail[key-gate-long-tail] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                h diff: 0.000021 ratio: 0.000001
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000008 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dh diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 62%]
+tests/ops/common/test_chunk_h.py::test_chunk_state_poisoned_tail[ungated-multi-chunk-tail] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                h diff: 0.000017 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000017 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000004 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dh diff: 0.000002 ratio: 0.000000
+PASSED                                                                   [ 75%]
+tests/ops/common/test_chunk_h.py::test_chunk_state_poisoned_tail[sub-16-key-value-tail] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                h diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000001 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dh diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 87%]
+tests/ops/common/test_chunk_h.py::test_chunk_state_poisoned_tail[sub-16-value-packed] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                h diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000001 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dh diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [100%]
+
+- generated xml file: /workspace/gsa-1808-20261203-r2/review-1986-20261210/records/states.xml -
+============================== 8 passed in 37.41s ==============================

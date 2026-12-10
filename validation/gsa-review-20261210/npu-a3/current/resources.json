@@ -1,0 +1,12 @@
+{
+  "build_dir": "/workspace/gsa-1808-a3-20261204-v6/review-1986-20261210/current",
+  "filesystem": "xfs",
+  "heavy_build_allowed": true,
+  "disk_free_gib": 272.82,
+  "mem_available_gib": 1949.07,
+  "cgroup_v2_limits": "v2 unavailable: inspect v1/container limits before compiling",
+  "cpu_jobs_limit": 640,
+  "gib_per_job": 3,
+  "suggested_jobs": 519,
+  "note": "0 jobs means insufficient budget; verify resources on the actual build host. Unknown/v1 limits need manual inspection."
+}

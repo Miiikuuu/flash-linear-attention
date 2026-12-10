@@ -1,0 +1,26 @@
+{
+  "revision": "5fad5592cfc9034c9b53a285c96cbe6a988daf67",
+  "parents": [
+    "b6ed1da8b070817bcae3841a46a6513218116465",
+    "8354b1f24f78b19d44116d2a1cd8a67398fbf7ae"
+  ],
+  "device": "Ascend910_9382",
+  "packages": {
+    "torch": "2.9.0+cpu",
+    "torch-npu": "2.9.0",
+    "triton-ascend": "3.2.2"
+  },
+  "source_sha256": {
+    "fla/utils/hardware.py": "4a693d44f07d5dadad93edd65a84905b0cb95e899feff1fd6aab735c23c4f89a",
+    "fla/utils/env.py": "903bd4dbafe83aff24956e294e1e9cc4dcbe7a92c97b93a01e405f1d31ebd096",
+    "fla/ops/common/backends/triton_ascend/chunk_o.py": "e97059d7a96f185a0f4756ec2cfeaaad9840f86c5669707c05283190a0254f03",
+    "fla/ops/common/backends/triton_ascend/chunk_h.py": "7d3e2f3bc9f9c1d6d1e640f7b8794b6d18dada19ebc51bfd08a67cd51eaeba4c",
+    "fla/ops/gla/backends/triton_ascend.py": "90da778317d4456d7a890d1bd4073217c45748a1af960ab752a3c26ee3863952",
+    "fla/ops/gsa/chunk_fwd.py": "7df82f7738e99bb180c7675d983e834cce68fe5e7f93f73ce5d5065c98aa1553",
+    "fla/ops/gsa/chunk_bwd.py": "37539d36e6682dbe83375998b0bb6b515a2af3a07a02dd04a1f3e93e148710ee"
+  },
+  "intra_dqk_compile_kwargs": {
+    "multibuffer": false,
+    "set_workspace_multibuffer": 1
+  }
+}

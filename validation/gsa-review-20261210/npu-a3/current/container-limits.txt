@@ -1,0 +1,5 @@
+/sys/fs/cgroup/memory/memory.limit_in_bytes: 137438953472
+/sys/fs/cgroup/memory/memory.usage_in_bytes: 4722491392
+/sys/fs/cgroup/cpu/cpu.cfs_quota_us: 3200000
+/sys/fs/cgroup/cpu/cpu.cfs_period_us: 100000
+MAX_JOBS=2; OMP_NUM_THREADS=1; MKL_NUM_THREADS=1; OPENBLAS_NUM_THREADS=1
