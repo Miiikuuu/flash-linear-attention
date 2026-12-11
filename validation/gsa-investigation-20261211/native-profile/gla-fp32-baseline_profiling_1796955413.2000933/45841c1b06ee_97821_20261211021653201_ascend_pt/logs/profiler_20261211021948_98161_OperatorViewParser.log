@@ -1,0 +1,3 @@
+[2026-12-11-02:19:48.906] [INFO] [AscendProfiler_OperatorViewParser:97] Profiler logger initialized at: /workspace/gsa-1808-a3-20261204-v6/optimization-20261211/profile/gla-fp32-baseline_profiling_1796955413.2000933/45841c1b06ee_97821_20261211021653201_ascend_pt/logs/profiler_20261211021948_98161_OperatorViewParser.log
+[2026-12-11-02:19:48.906] [INFO] [AscendProfiler_OperatorViewParser:30] OperatorViewParser start.
+[2026-12-11-02:19:48.909] [INFO] [AscendProfiler_OperatorViewParser:39] OperatorViewParser finish.

@@ -1,0 +1,75 @@
+{
+  "baseline": {
+    "revision": "b6ed1da8b070817bcae3841a46a6513218116465",
+    "base_revision": "b6ed1da8b070817bcae3841a46a6513218116465",
+    "overrides": {},
+    "promoted": true
+  },
+  "bf16-control": {
+    "revision": "a2f0d881be1b4d4323a19e25ebbcceaef82d4856",
+    "base_revision": "b6ed1da8b070817bcae3841a46a6513218116465",
+    "overrides": {
+      "fla/ops/gsa/chunk_fwd.py": "sources/bf16-control/fla/ops/gsa/chunk_fwd.py"
+    },
+    "promoted": false
+  },
+  "full-chunk": {
+    "revision": "7fe3ec928b4761b161085eeff18166d9b28bd8d1",
+    "base_revision": "b6ed1da8b070817bcae3841a46a6513218116465",
+    "overrides": {
+      "fla/ops/gsa/chunk_fwd.py": "sources/full-chunk/fla/ops/gsa/chunk_fwd.py"
+    },
+    "promoted": false
+  },
+  "smaller-reduction": {
+    "revision": "11b21c6a9d9e7cda8f6b2eff4cdca070dc9731b0",
+    "base_revision": "b6ed1da8b070817bcae3841a46a6513218116465",
+    "overrides": {
+      "fla/ops/gsa/chunk_fwd.py": "sources/smaller-reduction/fla/ops/gsa/chunk_fwd.py"
+    },
+    "promoted": false
+  },
+  "state-bk16": {
+    "revision": "3466d90a2116ff93535599fc7fae95c6ec84ee29",
+    "base_revision": "b6ed1da8b070817bcae3841a46a6513218116465",
+    "overrides": {
+      "fla/ops/common/backends/triton_ascend/chunk_h.py": "sources/state-bk16/fla/ops/common/backends/triton_ascend/chunk_h.py"
+    },
+    "promoted": false
+  },
+  "boundary-baseline": {
+    "revision": "6ee51e11704c3d34f6c0d5eeb60f4435ee95d28c",
+    "base_revision": "b6ed1da8b070817bcae3841a46a6513218116465",
+    "overrides": {
+      "tests/ops/common/test_chunk_h.py": "sources/boundary-baseline/tests/ops/common/test_chunk_h.py"
+    },
+    "promoted": false
+  },
+  "allocation": {
+    "revision": "0c513d8f8341ffd282f6223616b1f2c6f9b60d8e",
+    "base_revision": "b6ed1da8b070817bcae3841a46a6513218116465",
+    "overrides": {
+      "fla/ops/common/backends/triton_ascend/chunk_h.py": "sources/allocation/fla/ops/common/backends/triton_ascend/chunk_h.py",
+      "tests/ops/common/test_chunk_h.py": "sources/allocation/tests/ops/common/test_chunk_h.py"
+    },
+    "promoted": false
+  },
+  "forward-allocation": {
+    "revision": "ee50febd1d4d11bbb7bea7557c77a2437be47be7",
+    "base_revision": "b6ed1da8b070817bcae3841a46a6513218116465",
+    "overrides": {
+      "fla/ops/common/backends/triton_ascend/chunk_h.py": "sources/forward-allocation/fla/ops/common/backends/triton_ascend/chunk_h.py",
+      "tests/ops/common/test_chunk_h.py": "sources/forward-allocation/tests/ops/common/test_chunk_h.py"
+    },
+    "promoted": false
+  },
+  "integration": {
+    "revision": "417a1c81c7bd1bc15179c8a538cd1cfdbcded27d",
+    "base_revision": "5fad5592cfc9034c9b53a285c96cbe6a988daf67",
+    "overrides": {
+      "fla/ops/common/backends/triton_ascend/chunk_h.py": "sources/integration/fla/ops/common/backends/triton_ascend/chunk_h.py",
+      "tests/ops/common/test_chunk_h.py": "sources/integration/tests/ops/common/test_chunk_h.py"
+    },
+    "promoted": false
+  }
+}

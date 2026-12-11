@@ -1,0 +1,11 @@
+
+tests/ops/common/test_chunk_h.py::test_chunk_state_empty[empty-key-first-initial-and-final-grad] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.common.chunk_h.chunk_fwd_h -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.common.chunk_h.chunk_bwd_dh -> triton_ascend
+PASSED                                                                   [ 33%]
+tests/ops/common/test_chunk_h.py::test_chunk_state_empty[empty-value-first-zero-final-grad] PASSED [ 66%]
+tests/ops/common/test_chunk_h.py::test_chunk_state_empty[empty-no-initial-state] PASSED [100%]
+
+- generated xml file: /workspace/gsa-1986-review-20261210/rounding-20261211/alloc/gate-records/baseline-empty.xml -
+======================= 3 passed, 8 deselected in 25.78s =======================

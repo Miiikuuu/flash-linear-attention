@@ -1,0 +1,68 @@
+
+tests/ops/common/test_chunk_h.py::test_chunk_state_empty[empty-key-first-initial-and-final-grad] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.common.chunk_h.chunk_fwd_h -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.common.chunk_h.chunk_bwd_dh -> triton_ascend
+PASSED                                                                   [  9%]
+tests/ops/common/test_chunk_h.py::test_chunk_state_empty[empty-value-first-zero-final-grad] PASSED [ 18%]
+tests/ops/common/test_chunk_h.py::test_chunk_state_empty[empty-no-initial-state] PASSED [ 27%]
+tests/ops/common/test_chunk_h.py::test_chunk_state_poisoned_tail[value-gate-one-token-tail] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.utils.cumsum.chunk_local_cumsum -> triton_ascend
+INFO     fla.utils.testing:testing.py:32                h diff: 0.001844 ratio: 0.000206
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000011 ratio: 0.000001
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dh diff: 0.000973 ratio: 0.000214
+PASSED                                                                   [ 36%]
+tests/ops/common/test_chunk_h.py::test_chunk_state_poisoned_tail[key-gate-packed-tails] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                h diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000003 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dh diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 45%]
+tests/ops/common/test_chunk_h.py::test_chunk_state_poisoned_tail[scalar-gate-odd-dims] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                h diff: 0.007804 ratio: 0.001667
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000012 ratio: 0.000001
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dh diff: 0.007574 ratio: 0.001604
+PASSED                                                                   [ 54%]
+tests/ops/common/test_chunk_h.py::test_chunk_state_poisoned_tail[gamma-aligned] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                h diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000003 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dh diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 63%]
+tests/ops/common/test_chunk_h.py::test_chunk_state_poisoned_tail[key-gate-long-tail] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                h diff: 0.000018 ratio: 0.000001
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000007 ratio: 0.000001
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dh diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 72%]
+tests/ops/common/test_chunk_h.py::test_chunk_state_poisoned_tail[ungated-multi-chunk-tail] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                h diff: 0.000015 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000015 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000004 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dh diff: 0.000003 ratio: 0.000000
+PASSED                                                                   [ 81%]
+tests/ops/common/test_chunk_h.py::test_chunk_state_poisoned_tail[sub-16-key-value-tail] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                h diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000001 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dh diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 90%]
+tests/ops/common/test_chunk_h.py::test_chunk_state_poisoned_tail[sub-16-value-packed] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                h diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000002 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dh diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [100%]
+
+- generated xml file: /workspace/gsa-1986-review-20261210/rounding-20261211/alloc/gate-records/allocation-states.xml -
+============================== 11 passed in 6.98s ==============================

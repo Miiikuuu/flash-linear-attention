@@ -1,0 +1,219 @@
+
+tests/ops/test_gsa.py::test_chunk[B2-T65-H2-HQ2-D32-V48-M32-gateNone-torch.bfloat16-checkpoint2-chunk64-state_v_firstTrue] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.utils.cumsum.chunk_local_cumsum -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.common.chunk_h.chunk_fwd_h -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.gla.chunk.chunk_gla_fwd_intra_gk -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.gla.chunk.chunk_gla_fwd_o_gk -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.common.chunk_h.chunk_bwd_dh -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.gla.chunk.chunk_gla_bwd_dv -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.gla.chunk.chunk_gla_bwd_dA -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.gla.chunk.chunk_gla_bwd_dqk_intra -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.gla.chunk.chunk_gla_bwd_dqkg -> triton_ascend
+INFO     fla.utils.testing:testing.py:32                o diff: 0.007812 ratio: 0.002458
+INFO     fla.utils.testing:testing.py:32              hkt diff: 0.000001 ratio: 0.000001
+INFO     fla.utils.testing:testing.py:32              hvt diff: 0.000001 ratio: 0.000001
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.009277 ratio: 0.005810
+[W1211 02:24:08.895725000 compiler_depend.ts:164] Warning: Device do not support double dtype now, dtype cast replace with float. (function operator())
+FAILED                                                                   [ 33%]
+tests/ops/test_gsa.py::test_chunk_varlen[H2-HQ2-D32-V48-M32-cu_seqlens[0, 1, 17, 65]-gateNone-torch.bfloat16-checkpoint2-state_v_firstTrue] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.011719 ratio: 0.002687
+INFO     fla.utils.testing:testing.py:32              hkt diff: 0.000001 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32              hvt diff: 0.000001 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.006836 ratio: 0.004668
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.031250 ratio: 0.002073
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.015625 ratio: 0.000729
+INFO     fla.utils.testing:testing.py:32               ds diff: 0.031250 ratio: 0.003492
+INFO     fla.utils.testing:testing.py:32             dhk0 diff: 0.003444 ratio: 0.000421
+INFO     fla.utils.testing:testing.py:32             dhv0 diff: 0.007098 ratio: 0.000551
+PASSED                                                                   [ 66%]
+tests/ops/test_gsa.py::test_additive_gate_state_and_gradients[dense-bf16-tail] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32       normalized diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            gates diff: 0.000061 ratio: 0.000005
+INFO     fla.utils.testing:testing.py:32      final_state diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dx diff: 0.005180 ratio: 0.001786
+PASSED                                                                   [100%]
+
+=================================== FAILURES ===================================
+_ test_chunk[B2-T65-H2-HQ2-D32-V48-M32-gateNone-torch.bfloat16-checkpoint2-chunk64-state_v_firstTrue] _
+
+B = 2, T = 65, H = 2, HQ = 2, D = 32, V = 48, M = 32
+gate_logit_normalizer = None, dtype = torch.bfloat16, checkpoint_level = 2
+chunk_size = 64, state_v_first = True
+
+    @pytest.mark.parametrize(
+        ('B', 'T', 'H', 'HQ', 'D', 'V', 'M', 'gate_logit_normalizer', 'dtype', 'checkpoint_level', 'chunk_size', 'state_v_first'),
+        [
+            pytest.param(*test, id="B{}-T{}-H{}-HQ{}-D{}-V{}-M{}-gate{}-{}-checkpoint{}-chunk{}-state_v_first{}".format(*test))
+            for test in [
+                (1, 63, 1, 1, 64, 64, 32, 1, torch.float16, 2, 64, True),
+                (2, 1024, 4, 4, 60, 60, 64, 1, torch.float16, 2, 64, True),
+                (2, 1024, 4, 4, 256, 256, 64, 1, torch.float16, 2, 64, False),
+                (2, 1024, 4, 4, 128, 128, 64, 0.1, torch.float, 2, 64, True),
+                (2, 1024, 4, 4, 128, 128, 128, 1, torch.float16, 2, 64, True),
+                (2, 1024, 4, 4, 128, 128, 64, 10, torch.float16, 2, 64, False),
+                (2, 65, 2, 2, 32, 48, 32, None, torch.float32, 2, 64, False),
+                (2, 65, 2, 2, 32, 48, 32, None, torch.float16, 2, 64, True),
+                (2, 65, 2, 2, 32, 48, 32, None, torch.bfloat16, 2, 64, True),
+                (1, 65, 2, 4, 32, 48, 32, 1, torch.float16, 0, 64, True),
+                (1, 65, 2, 4, 32, 48, 32, 1, torch.float16, 1, 64, True),
+                (1, 65, 2, 4, 32, 48, 32, 1, torch.float16, 2, 64, True),
+                (1, 64, 2, 2, 32, 32, 32, 1, torch.float32, 0, 16, True),
+                (1, 64, 2, 2, 32, 32, 32, 1, torch.float32, 1, 16, False),
+                (1, 64, 2, 2, 32, 32, 32, 1, torch.float32, 2, 16, False),
+                (1, 64, 2, 2, 32, 32, 32, 1, torch.float32, 0, 32, False),
+                (1, 64, 2, 2, 32, 32, 32, 1, torch.float32, 1, 32, True),
+                (1, 64, 2, 2, 32, 32, 32, 1, torch.float32, 2, 32, False),
+                (1, 64, 2, 2, 32, 32, 32, 1, torch.float32, 0, 64, False),
+                (1, 64, 2, 2, 32, 32, 32, 1, torch.float32, 1, 64, False),
+                (1, 64, 2, 2, 32, 32, 32, 1, torch.float32, 2, 64, True),
+            ]
+        ],
+    )
+    @pytest.mark.skipif(
+        device_platform == 'intel',
+        reason='Intel Triton Failure',
+    )
+    def test_chunk(
+        B: int,
+        T: int,
+        H: int,
+        HQ: int,
+        D: int,
+        V: int,
+        M: int,
+        gate_logit_normalizer: float | None,
+        dtype: torch.dtype,
+        checkpoint_level: int,
+        chunk_size: int,
+        state_v_first: bool,
+    ):
+        if (D > 64 or M > 64) and check_shared_mem('hopper') is False:
+            pytest.skip(reason='Current CI do not support this config')
+        torch.manual_seed(42)
+        os.environ['TRITON_F32_DEFAULT'] = 'ieee'
+    
+        q = torch.randn((B, T, HQ, D), dtype=dtype, device=device).requires_grad_()
+        k = torch.randn((B, T, H, D), dtype=dtype, device=device).requires_grad_()
+        v = torch.randn((B, T, H, V), dtype=dtype, device=device).requires_grad_()
+        s = torch.randn((B, T, H, M), dtype=dtype, device=device).requires_grad_()
+        g = None
+        if gate_logit_normalizer is not None:
+            g = (F.logsigmoid(torch.randn((B, T, H, M), dtype=dtype, device=device)) / gate_logit_normalizer).requires_grad_()
+        hk0 = torch.randn(B, H, D, M, device=device).requires_grad_()
+        hv0 = torch.randn(B, H, M, V, device=device).requires_grad_()
+        dhkt = torch.randn_like(hk0)
+        dhvt = torch.randn_like(hv0)
+    
+        do = torch.randn(*q.shape[:3], V, dtype=dtype, device=device)
+        ref_s, ref_g = s, g
+        if g is None:
+            z = s.float().logcumsumexp(1)
+            ref_s = (s.float() - z).exp().to(dtype)
+            ref_g = torch.cat((z[:, :1], z[:, :-1]), dim=1) - z
+        ref, (ref_hkt, ref_hvt) = naive_recurrent_gsa(
+            q=q,
+            k=k,
+            v=v,
+            s=ref_s,
+            g=ref_g,
+            scale=D**-0.5,
+            initial_state=(hk0, hv0),
+            output_final_state=True,
+        )
+        ((ref * do).sum() + (ref_hkt * dhkt).sum() + (ref_hvt * dhvt).sum()).backward()
+        ref_dq, q.grad = q.grad.clone(), None
+        ref_dk, k.grad = k.grad.clone(), None
+        ref_dv, v.grad = v.grad.clone(), None
+        ref_ds, s.grad = s.grad.clone(), None
+        if g is not None:
+            ref_dg, g.grad = g.grad.clone(), None
+        ref_dhk0, hk0.grad = hk0.grad.clone(), None
+        ref_dhv0, hv0.grad = hv0.grad.clone(), None
+    
+        initial_state = (hk0, hv0)
+        if state_v_first:
+            initial_state = tuple(h.transpose(-1, -2).contiguous() for h in initial_state)
+        tri, (tri_hkt, tri_hvt) = chunk_gsa(
+            q=q,
+            k=k,
+            v=v,
+            s=s,
+            g=g,
+            scale=D**-0.5,
+            initial_state=initial_state,
+            output_final_state=True,
+            state_v_first=state_v_first,
+            checkpoint_level=checkpoint_level,
+            chunk_size=chunk_size,
+        )
+        if state_v_first:
+            tri_hkt, tri_hvt = tri_hkt.transpose(-1, -2), tri_hvt.transpose(-1, -2)
+        ((tri * do).sum() + (tri_hkt * dhkt).sum() + (tri_hvt * dhvt).sum()).backward()
+        tri_dq, q.grad = q.grad.clone(), None
+        tri_dk, k.grad = k.grad.clone(), None
+        tri_dv, v.grad = v.grad.clone(), None
+        tri_ds, s.grad = s.grad.clone(), None
+        if g is not None:
+            tri_dg, g.grad = g.grad.clone(), None
+        tri_dhk0, hk0.grad = hk0.grad.clone(), None
+        tri_dhv0, hv0.grad = hv0.grad.clone(), None
+    
+        assert_close('o', ref, tri, 0.005)
+        assert_close('hkt', ref_hkt, tri_hkt, 0.005)
+        assert_close('hvt', ref_hvt, tri_hvt, 0.005)
+>       assert_close('dq', ref_dq, tri_dq, 0.005)
+
+tests/ops/test_gsa.py:382: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+prefix = 'dq'
+ref = tensor([[[[ 1.9629e-01, -2.4658e-02, -1.1780e-02,  ...,  1.6699e-01,
+            9.5703e-02, -9.2285e-02],
+          [...945e-03, -2.3041e-03,  ..., -3.0212e-03,
+            4.6082e-03,  1.1597e-03]]]], device='npu:0', dtype=torch.bfloat16)
+tri = tensor([[[[ 1.9531e-01, -2.4902e-02, -1.0803e-02,  ...,  1.6504e-01,
+            9.5703e-02, -9.1309e-02],
+          [...945e-03, -2.3041e-03,  ..., -3.0060e-03,
+            4.5776e-03,  1.1673e-03]]]], device='npu:0', dtype=torch.bfloat16)
+ratio = 0.005, warning = False, err_atol = 1e-06
+
+    def assert_close(prefix, ref, tri, ratio, warning=False, err_atol=1e-6):
+        abs_atol = get_abs_err(ref, tri)
+        error_rate = get_err_ratio(ref, tri)
+        msg = f"{prefix:>16} diff: {abs_atol:.6f} ratio: {error_rate:.6f}"
+        logger.info(msg)
+        if abs_atol <= err_atol:
+            return
+        assert not torch.isnan(ref).any(), f"{prefix}: NaN detected in ref"
+        assert not torch.isnan(tri).any(), f"{prefix}: NaN detected in tri"
+        if warning or (FLA_CI_ENV and (error_rate < 0.01 or abs_atol <= 0.3)):
+            if error_rate > ratio:
+                warnings.warn(msg)
+        else:
+>           assert error_rate < ratio, msg
+E           AssertionError:               dq diff: 0.009277 ratio: 0.005810
+
+fla/utils/testing.py:41: AssertionError
+----------------------------- Captured stderr call -----------------------------
+[W1211 02:23:56.643105860 compiler_depend.ts:250] Warning: CAUTION: The operator 'aten::_logcumsumexp' is not currently supported on the NPU backend and will fall back to run on the CPU. This may have performance implications. (function npu_cpu_fallback)
+------------------------------ Captured log call -------------------------------
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.utils.cumsum.chunk_local_cumsum -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.common.chunk_h.chunk_fwd_h -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.gla.chunk.chunk_gla_fwd_intra_gk -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.gla.chunk.chunk_gla_fwd_o_gk -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.common.chunk_h.chunk_bwd_dh -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.gla.chunk.chunk_gla_bwd_dv -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.gla.chunk.chunk_gla_bwd_dA -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.gla.chunk.chunk_gla_bwd_dqk_intra -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.gla.chunk.chunk_gla_bwd_dqkg -> triton_ascend
+INFO     fla.utils.testing:testing.py:32                o diff: 0.007812 ratio: 0.002458
+INFO     fla.utils.testing:testing.py:32              hkt diff: 0.000001 ratio: 0.000001
+INFO     fla.utils.testing:testing.py:32              hvt diff: 0.000001 ratio: 0.000001
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.009277 ratio: 0.005810
+- generated xml file: /workspace/gsa-1986-review-20261210/rounding-20261211/records/smaller-reduction.xml -
+=========================== short test summary info ============================
+FAILED tests/ops/test_gsa.py::test_chunk[B2-T65-H2-HQ2-D32-V48-M32-gateNone-torch.bfloat16-checkpoint2-chunk64-state_v_firstTrue]
+================= 1 failed, 2 passed, 69 deselected in 22.88s ==================

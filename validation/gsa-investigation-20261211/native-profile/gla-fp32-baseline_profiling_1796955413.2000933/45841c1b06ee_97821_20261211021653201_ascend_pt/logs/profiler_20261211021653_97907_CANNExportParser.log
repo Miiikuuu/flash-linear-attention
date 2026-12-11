@@ -1,0 +1,15 @@
+[2026-12-11-02:16:53.826] [INFO] [AscendProfiler_CANNExportParser:97] Profiler logger initialized at: /workspace/gsa-1808-a3-20261204-v6/optimization-20261211/profile/gla-fp32-baseline_profiling_1796955413.2000933/45841c1b06ee_97821_20261211021653201_ascend_pt/logs/profiler_20261211021653_97907_CANNExportParser.log
+[2026-12-11-02:16:53.826] [INFO] [AscendProfiler_CANNExportParser:52] CANNExportParser start.
+[2026-12-11-02:16:53.829] [ERROR] [AscendProfiler_CANNExportParser:76] Failed to export CANN Profiling data, error: stat: path should be string, bytes, os.PathLike or integer, not NoneType
+Traceback (most recent call last):
+  File "/workspace/gsa-1808-a3-20261204-v6/env-task/lib/python3.12/site-packages/torch_npu/profiler/analysis/prof_view/cann_parse/_cann_export.py", line 57, in run
+    self._check_msprof_environment()
+  File "/workspace/gsa-1808-a3-20261204-v6/env-task/lib/python3.12/site-packages/torch_npu/profiler/analysis/prof_view/cann_parse/_cann_export.py", line 85, in _check_msprof_environment
+    self._check_msprof_path()
+  File "/workspace/gsa-1808-a3-20261204-v6/env-task/lib/python3.12/site-packages/torch_npu/profiler/analysis/prof_view/cann_parse/_cann_export.py", line 105, in _check_msprof_path
+    if not ProfilerPathManager.check_path_permission(self.msprof_path):
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/gsa-1808-a3-20261204-v6/env-task/lib/python3.12/site-packages/torch_npu/profiler/analysis/prof_common_func/_path_manager.py", line 190, in check_path_permission
+    file_stat = os.stat(path)
+                ^^^^^^^^^^^^^
+TypeError: stat: path should be string, bytes, os.PathLike or integer, not NoneType

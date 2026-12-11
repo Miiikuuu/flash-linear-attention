@@ -1,0 +1,46 @@
+{
+  "revision": "0c513d8f8341ffd282f6223616b1f2c6f9b60d8e",
+  "device": "Ascend910_9382",
+  "python": "3.12.16 (main, Nov 23 2026, 01:42:16) [GCC 11.4.0]",
+  "versions": {
+    "torch": "2.9.0+cpu",
+    "torch-npu": "2.9.0",
+    "torchvision": null,
+    "triton": "3.5.0",
+    "triton-ascend": "3.2.2"
+  },
+  "modules": {
+    "fla": "/workspace/gsa-1808-a3-20261204-v6/optimization-20261211/alloc/allocation/fla/__init__.py",
+    "triton": "/workspace/gsa-1808-a3-20261204-v6/env-task/lib/python3.12/site-packages/triton/__init__.py",
+    "torch": "/workspace/gsa-1808-a3-20261204-v6/env-task/lib/python3.12/site-packages/torch/__init__.py"
+  },
+  "flags": {
+    "FLA_CI_ENV": "0",
+    "TRITON_F32_DEFAULT": "ieee",
+    "TRITON_INTERPRET": null,
+    "FLA_DISABLE_BACKEND_DISPATCH": null,
+    "SKIP_TEST_CHUNK_VARLEN": null
+  },
+  "source_sha256": {
+    "fla/ops/common/backends/triton_ascend/chunk_h.py": "08cafa3827faeada3c45a810ff57d106363afdf2bda6333c263c1611da0978e2",
+    "fla/ops/gla/backends/triton_ascend.py": "90da778317d4456d7a890d1bd4073217c45748a1af960ab752a3c26ee3863952",
+    "fla/ops/gsa/chunk_fwd.py": "7df82f7738e99bb180c7675d983e834cce68fe5e7f93f73ce5d5065c98aa1553",
+    "fla/ops/gsa/chunk_bwd.py": "37539d36e6682dbe83375998b0bb6b515a2af3a07a02dd04a1f3e93e148710ee",
+    "fla/ops/gsa/chunk.py": "fc5631a957407b7129b81f213e2381a4a8abe6c58fd5983e65b125ee77f1b393",
+    "tests/ops/common/test_chunk_h.py": "be659a9f1c987308539531f50f4dfc5ef409159361d95f46890dcfac58aef689",
+    "tests/ops/test_gla.py": "859ca0df7444db7685985e3a25b241681b8a9ab25dc815759ec04a8d22c819f9",
+    "tests/ops/test_gsa.py": "5ffe50717a5675251c393e7c5bd5e1eb52853654e16edbf88fbe6dfa729755e3",
+    "tests/conftest.py": "2d673bcc707babf7fe97644e71f1d08b05037115252a2b762fc74aff15fd5cac",
+    "tests/ops/test_simple_gla.py": "77be9d026e50843e923d49ba462ceb94c5d1622031dcd5389e5c5a530ac25ea3",
+    "tests/ops/test_retention.py": "7219ed6e25535da565cdaf0e835d53a81f8f3b234899fa37d1540c30ec47a70a",
+    "tests/ops/test_linear_attn.py": "bbe94f23bc3435e9acc5c15a55682e80ad28fd810d14707a9da07f438acbde66",
+    "fla/ops/common/backends/triton_ascend/chunk_o.py": "48be31b6b81cb2b0259e5439fa93168c2c8575f7d3e373be11ae570b29b35fa4",
+    "fla/utils/env.py": "0bb3a8da050975b0fbd86bee9b8e722d63bbbe9a605b6ad9816dd28533f9874d",
+    "fla/utils/hardware.py": "4a693d44f07d5dadad93edd65a84905b0cb95e899feff1fd6aab735c23c4f89a"
+  },
+  "loaded_libraries": [
+    "/workspace/gsa-1808-a3-20261204-v6/cann-sdk-9.1.0/aarch64-linux/lib64/libascendcl.so",
+    "/workspace/gsa-1808-a3-20261204-v6/env-task/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so",
+    "/workspace/gsa-1808-a3-20261204-v6/env-task/lib/python3.12/site-packages/torch_npu/lib/libtorch_npu.so"
+  ]
+}

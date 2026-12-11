@@ -1,0 +1,459 @@
+
+tests/ops/test_gla.py::test_fused_recurrent[B1-T63-H1-D64-gate_logit_normalizer1-torch.float32] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000001 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dg diff: 0.000003 ratio: 0.000001
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_out diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32           ht_out diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [  2%]
+tests/ops/test_gla.py::test_fused_recurrent[B2-T1024-H4-D60-gate_logit_normalizer1-torch.float32] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.000001 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000002 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dg diff: 0.000006 ratio: 0.000004
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_out diff: 0.000001 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32           ht_out diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [  4%]
+tests/ops/test_gla.py::test_fused_recurrent[B2-T1024-H8-D128-gate_logit_normalizer0.1-torch.float32] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.000002 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000004 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dg diff: 0.000004 ratio: 0.000171
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_out diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32           ht_out diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [  6%]
+tests/ops/test_gla.py::test_fused_recurrent[B2-T1024-H8-D128-gate_logit_normalizer1-torch.float32] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.000001 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.000001 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.000002 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000004 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dg diff: 0.000006 ratio: 0.000004
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_out diff: 0.000001 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32           ht_out diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [  9%]
+tests/ops/test_gla.py::test_fused_recurrent[B2-T1024-H8-D128-gate_logit_normalizer10-torch.float32] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.000008 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.000004 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.000003 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000008 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dg diff: 0.000092 ratio: 0.000002
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_out diff: 0.000008 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32           ht_out diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 11%]
+tests/ops/test_gla.py::test_fused_recurrent[B4-T2048-H8-D64-gate_logit_normalizer1-torch.float32] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.000001 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000002 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dg diff: 0.000008 ratio: 0.000005
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_out diff: 0.000001 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32           ht_out diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 13%]
+tests/ops/test_gla.py::test_fused_recurrent[B2-T1024-H8-D128-gate_logit_normalizer0.1-torch.float16] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.001953 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.000977 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.000977 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.007812 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dg diff: 0.000122 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_out diff: 0.001953 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32           ht_out diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 15%]
+tests/ops/test_gla.py::test_fused_recurrent[B2-T1024-H8-D128-gate_logit_normalizer10-torch.float16] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.031250 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.007812 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.003906 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.015625 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dg diff: 0.031250 ratio: 0.000022
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_out diff: 0.031250 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32           ht_out diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 18%]
+tests/ops/test_gla.py::test_chunk_asymmetric_tail[dtype0-False-32-48] 
+-------------------------------- live log call ---------------------------------
+INFO     torch_npu.env:patch_getenv.py:15 get env LD_LIBRARY_PATH = /workspace/gsa-1808-20261203-r2/cann-sdk-9.1.0/x86_64-linux/lib64:/workspace/gsa-1808-20261203-r2/cann-sdk-9.1.0/lib64:/workspace/gsa-1808-20261203-r2/cann-sdk-9.1.0/lib64/plugin/opskernel:/workspace/gsa-1808-20261203-r2/cann-sdk-9.1.0/lib64/plugin/nnengine:/workspace/gsa-1808-20261203-r2/cann-sdk-9.1.0/opp/built-in/op_impl/ai_core/tbe/op_tiling/lib/linux/x86_64:/usr/local/Ascend/driver/lib64:/usr/local/Ascend/driver/lib64/common:/usr/local/Ascend/driver/lib64/driver
+INFO     torch_npu.env:patch_getenv.py:15 get env ASCEND_OPP_PATH = /workspace/gsa-1808-20261203-r2/cann-sdk-9.1.0/opp
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.utils.cumsum.chunk_local_cumsum -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.common.chunk_h.chunk_fwd_h -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.gla.chunk.chunk_gla_fwd_intra_gk -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.gla.chunk.chunk_gla_fwd_o_gk -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.common.chunk_h.chunk_bwd_dh -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.gla.chunk.chunk_gla_bwd_dv -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.gla.chunk.chunk_gla_bwd_dA -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.gla.chunk.chunk_gla_bwd_dqk_intra -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.gla.chunk.chunk_gla_bwd_dqkg -> triton_ascend
+INFO     fla.utils.testing:testing.py:32                o diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.000001 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.000015 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dg diff: 0.000004 ratio: 0.000001
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 20%]
+tests/ops/test_gla.py::test_chunk_asymmetric_tail[dtype1-True-32-48] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.000192 ratio: 0.000289
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.000972 ratio: 0.000206
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.007565 ratio: 0.000209
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000241 ratio: 0.000206
+INFO     fla.utils.testing:testing.py:32               dg diff: 0.000003 ratio: 0.000001
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 22%]
+tests/ops/test_gla.py::test_chunk_asymmetric_tail[dtype2-True-48-35] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.000000 ratio: 0.000001
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000018 ratio: 0.000001
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.000014 ratio: 0.000001
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.000024 ratio: 0.000001
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000021 ratio: 0.000001
+INFO     fla.utils.testing:testing.py:32               dg diff: 0.000035 ratio: 0.000002
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 25%]
+tests/ops/test_gla.py::test_chunk_asymmetric_tail[dtype3-False-48-35] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.000101 ratio: 0.000291
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000019 ratio: 0.000001
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.001950 ratio: 0.000207
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.003857 ratio: 0.000198
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.007200 ratio: 0.000219
+INFO     fla.utils.testing:testing.py:32               dg diff: 0.000035 ratio: 0.000002
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 27%]
+tests/ops/test_gla.py::test_fused_recurrent_state_v_first[B2-T256-H4-D64-torch.float32] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.000001 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.000002 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000002 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dg diff: 0.000006 ratio: 0.000002
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 29%]
+tests/ops/test_gla.py::test_fused_recurrent_state_v_first[B2-T1024-H4-D128-torch.float16] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.003906 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.000977 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.000977 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.003906 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dg diff: 0.003906 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 31%]
+tests/ops/test_gla.py::test_fused_recurrent_varlen[H4-D64-cu_seqlens[0, 15]-torch.float32] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.000001 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000001 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dg diff: 0.000002 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 34%]
+tests/ops/test_gla.py::test_fused_recurrent_varlen[H4-D64-cu_seqlens[0, 256, 500, 1000]-torch.float32] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.000001 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000002 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dg diff: 0.000004 ratio: 0.000002
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 36%]
+tests/ops/test_gla.py::test_fused_recurrent_varlen[H4-D100-cu_seqlens[0, 15, 100, 300, 1200, 2000]-torch.float32] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.000001 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.000001 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.000002 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000003 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dg diff: 0.000006 ratio: 0.000003
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 38%]
+tests/ops/test_gla.py::test_fused_recurrent_varlen[H4-D64-cu_seqlens[0, 1, 100, 300, 1200, 2048]-torch.float16] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.001953 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.003906 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dg diff: 0.000977 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 40%]
+tests/ops/test_gla.py::test_fused_recurrent_varlen[H4-D128-cu_seqlens[0, 200, 512, 1200, 2048]-torch.float16] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.003906 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.000977 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.000977 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.007812 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dg diff: 0.000977 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 43%]
+tests/ops/test_gla.py::test_chunk[B1-T63-H1-D64-gate_logit_normalizer1-torch.float16] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.003906 ratio: 0.000255
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000002 ratio: 0.000001
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.000488 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.000244 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.003906 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dg diff: 0.000244 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 45%]
+tests/ops/test_gla.py::test_chunk[B2-T1024-H4-D60-gate_logit_normalizer1-torch.float16] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.003906 ratio: 0.000260
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000002 ratio: 0.000001
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.001953 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.001953 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.003906 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dg diff: 0.000977 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 47%]
+tests/ops/test_gla.py::test_chunk[B2-T1024-H8-D128-gate_logit_normalizer0.1-torch.float16] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.001953 ratio: 0.000362
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000001 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.000977 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.001953 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.007812 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dg diff: 0.000122 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 50%]
+tests/ops/test_gla.py::test_chunk[B2-T1024-H8-D128-gate_logit_normalizer1-torch.float16] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.003906 ratio: 0.000253
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000003 ratio: 0.000001
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.001953 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.003906 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.007812 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dg diff: 0.003906 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 52%]
+tests/ops/test_gla.py::test_chunk[B2-T1024-H8-D128-gate_logit_normalizer10-torch.float16] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.031250 ratio: 0.000141
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000005 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.007812 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.003906 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.015625 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dg diff: 0.062500 ratio: 0.000030
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 54%]
+tests/ops/test_gla.py::test_chunk[B4-T2048-H8-D64-gate_logit_normalizer1-torch.float16] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.003906 ratio: 0.000252
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000002 ratio: 0.000001
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.001953 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.007812 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.007812 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dg diff: 0.001953 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 56%]
+tests/ops/test_gla.py::test_chunk[B1-T128-H4-D256-gate_logit_normalizer1-torch.float16] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.007812 ratio: 0.000250
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000002 ratio: 0.000001
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.000977 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.000977 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.007812 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dg diff: 0.000977 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 59%]
+tests/ops/test_gla.py::test_chunk[B1-T64-H2-D320-gate_logit_normalizer1-torch.float16] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.007812 ratio: 0.000259
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000002 ratio: 0.000001
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.000977 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.001953 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.007812 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dg diff: 0.003906 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 61%]
+tests/ops/test_gla.py::test_chunk[B1-T128-H4-D512-gate_logit_normalizer1-torch.bfloat16] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.062500 ratio: 0.002049
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000002 ratio: 0.000001
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.003906 ratio: 0.000021
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.015625 ratio: 0.000025
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.062500 ratio: 0.000040
+INFO     fla.utils.testing:testing.py:32               dg diff: 0.015625 ratio: 0.000042
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 63%]
+tests/ops/test_gla.py::test_chunk[B1-T64-H2-D32-gate_logit_normalizer1-torch.float32] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.000001 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000004 ratio: 0.000001
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.000003 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.000022 ratio: 0.000001
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000011 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dg diff: 0.000024 ratio: 0.000002
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 65%]
+tests/ops/test_gla.py::test_chunk_state_v_first[B2-T256-H4-K64-V64-torch.float32] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dg diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 68%]
+tests/ops/test_gla.py::test_chunk_state_v_first[B2-T1024-H4-K128-V128-torch.float16] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dg diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 70%]
+tests/ops/test_gla.py::test_chunk_state_v_first[B2-T256-H4-K32-V64-torch.float32] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dg diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 72%]
+tests/ops/test_gla.py::test_chunk_state_v_first[B4-T1024-H4-K32-V64-torch.float16] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dg diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 75%]
+tests/ops/test_gla.py::test_chunk_state_v_first[B4-T1024-H4-K32-V64-torch.bfloat16] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dg diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 77%]
+tests/ops/test_gla.py::test_chunk_state_v_first[B2-T256-H4-K128-V256-torch.bfloat16] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dg diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 79%]
+tests/ops/test_gla.py::test_chunk_varlen[H4-K64-V64-cu_seqlens[0, 15]-torch.float16-state_v_firstFalse] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.003906 ratio: 0.000260
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000001 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.000031 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.000488 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.001953 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dg diff: 0.000488 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 81%]
+tests/ops/test_gla.py::test_chunk_varlen[H4-K64-V64-cu_seqlens[0, 0, 16]-torch.float16-state_v_firstFalse] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.003906 ratio: 0.000275
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.000061 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.000008 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000488 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dg diff: 0.000977 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 84%]
+tests/ops/test_gla.py::test_chunk_varlen[H4-K64-V64-cu_seqlens[0, 256, 500, 1000]-torch.float16-state_v_firstFalse] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.003906 ratio: 0.000252
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000002 ratio: 0.000001
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.001953 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.007812 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.003906 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dg diff: 0.003906 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 86%]
+tests/ops/test_gla.py::test_chunk_varlen[H4-K100-V100-cu_seqlens[0, 15, 100, 300, 1200, 2000]-torch.float16-state_v_firstFalse] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.003906 ratio: 0.000258
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000001 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.001953 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.015625 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.015625 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dg diff: 0.015625 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 88%]
+tests/ops/test_gla.py::test_chunk_varlen[H4-K32-V64-cu_seqlens[0, 1024, 2048, 3072, 4096]-torch.bfloat16-state_v_firstTrue] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.031250 ratio: 0.002025
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000002 ratio: 0.000001
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.015625 ratio: 0.000049
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.015625 ratio: 0.000033
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.031250 ratio: 0.000039
+INFO     fla.utils.testing:testing.py:32               dg diff: 0.015625 ratio: 0.000085
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 90%]
+tests/ops/test_gla.py::test_chunk_varlen[H4-K32-V64-cu_seqlens[0, 1, 63, 128, 257]-torch.float16-state_v_firstTrue] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.001953 ratio: 0.000254
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000002 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.000977 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.001953 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.003906 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dg diff: 0.007812 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 93%]
+tests/ops/test_gla.py::test_gla_dv_packed_poisoned_tail[fp32-key-first] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000005 ratio: 0.000000
+PASSED                                                                   [ 95%]
+tests/ops/test_gla.py::test_gla_dv_packed_poisoned_tail[fp16-value-first] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000122 ratio: 0.000000
+PASSED                                                                   [ 97%]
+tests/ops/test_gla.py::test_gla_dv_packed_poisoned_tail[fp32-value-tail] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000006 ratio: 0.000000
+PASSED                                                                   [100%]
+
+=============================== warnings summary ===============================
+tests/ops/test_gla.py::test_fused_recurrent[B1-T63-H1-D64-gate_logit_normalizer1-torch.float32]
+  /workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/torch/autograd/graph.py:841: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:423.)
+    return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: /workspace/gsa-1808-20261203-r2/forward-allocation-20261211-legacy/final-records/gla.xml -
+======================== 44 passed, 1 warning in 22.99s ========================

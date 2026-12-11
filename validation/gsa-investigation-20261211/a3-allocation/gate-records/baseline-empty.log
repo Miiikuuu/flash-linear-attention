@@ -1,0 +1,17 @@
+
+tests/ops/common/test_chunk_h.py::test_chunk_state_empty[empty-key-first-initial-and-final-grad] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.common.chunk_h.chunk_fwd_h -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.common.chunk_h.chunk_bwd_dh -> triton_ascend
+PASSED                                                                   [ 33%]
+tests/ops/common/test_chunk_h.py::test_chunk_state_empty[empty-value-first-zero-final-grad] PASSED [ 66%]
+tests/ops/common/test_chunk_h.py::test_chunk_state_empty[empty-no-initial-state] PASSED [100%]
+
+=============================== warnings summary ===============================
+tests/ops/common/test_chunk_h.py::test_chunk_state_empty[empty-key-first-initial-and-final-grad]
+  /workspace/gsa-1808-a3-20261204-v6/optimization-20261211/alloc/baseline/fla/ops/common/backends/triton_ascend/chunk_h.py:497: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at build/CMakeFiles/torch_npu.dir/compiler_depend.ts:338.)
+    dh0 = torch.zeros_like(h0, dtype=torch.float) if h0 is not None else None
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: /workspace/gsa-1808-a3-20261204-v6/optimization-20261211/alloc/gate-records/baseline-empty.xml -
+================= 3 passed, 8 deselected, 1 warning in 14.50s ==================

@@ -1,0 +1,1 @@
+/workspace/gsa-1986-review-20261210/env-task/bin/python -m pytest tests/ops/test_gsa.py -k \(bfloat16\ or\ bf16\)\ and\ \(test_chunk\ or\ test_additive_gate\) -q -ra --junitxml=/workspace/gsa-1986-review-20261210/rounding-20261211/records/bf16-control.xml 

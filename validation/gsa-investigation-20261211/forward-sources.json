@@ -1,0 +1,9 @@
+{
+  "candidate": "ee50febd1d4d11bbb7bea7557c77a2437be47be7",
+  "integration": "417a1c81c7bd1bc15179c8a538cd1cfdbcded27d",
+  "pr1985": "8354b1f24f78b19d44116d2a1cd8a67398fbf7ae",
+  "archives": {
+    "forward-allocation.tar": "76cd4e8f9c4c7efb3daa6c7e1faec670fbbed1a4f8dcdbaa93165b6fcf0eb731",
+    "forward-integration.tar": "6fb9e1c9c250896fed8de5dd49475db6c98040eedb14a73e432490c41130263b"
+  }
+}

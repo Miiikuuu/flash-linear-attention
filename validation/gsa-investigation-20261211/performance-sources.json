@@ -1,0 +1,7 @@
+{
+  "baseline": "b6ed1da8b070817bcae3841a46a6513218116465",
+  "candidate": "3466d90a2116ff93535599fc7fae95c6ec84ee29",
+  "candidate_archive_sha256": "c57f980b89085fa936289aa911421c705056f137eade07a57683c05c2f363342",
+  "harness_sha256": "db4103422de08478144e31061f9bfdcef97a55282ca204ba122d7792d16f7f20",
+  "method": "10 warmups; 100 synchronized eager samples; ABBA; NaN poisoning enabled; references before each workload; exploratory until complete gate"
+}

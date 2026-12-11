@@ -1,0 +1,6 @@
+[2026-12-11 02:19:47] [INFO] [97997] profiler.py: Start parsing profiling data: /workspace/gsa-1808-a3-20261204-v6/optimization-20261211/profile/gla-fp32-baseline_profiling_1796955413.2000933/45841c1b06ee_97821_20261211021653201_ascend_pt
+|/-[2026-12-11 02:19:49] [INFO] [98006] profiler.py: CANN profiling data parsed in a total time of 0:00:02.029264
+[2026-12-11 02:19:49] [WARNING] [97997] profiler.py: Failed to get api data from db.
+[2026-12-11 02:19:49] [WARNING] [97997] profiler.py: Failed to get task data from db.
+\[2026-12-11 02:19:50] [INFO] [97997] profiler.py: All profiling data parsed in a total time of 0:00:03.184305
+Verified native kernel and operation CSV export.

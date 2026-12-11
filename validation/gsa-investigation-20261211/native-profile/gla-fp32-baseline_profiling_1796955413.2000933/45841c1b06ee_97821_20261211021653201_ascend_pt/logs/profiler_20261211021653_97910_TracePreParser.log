@@ -1,0 +1,3 @@
+[2026-12-11-02:16:53.848] [INFO] [AscendProfiler_TracePreParser:97] Profiler logger initialized at: /workspace/gsa-1808-a3-20261204-v6/optimization-20261211/profile/gla-fp32-baseline_profiling_1796955413.2000933/45841c1b06ee_97821_20261211021653201_ascend_pt/logs/profiler_20261211021653_97910_TracePreParser.log
+[2026-12-11-02:16:53.848] [INFO] [AscendProfiler_TracePreParser:36] TracePreParser start.
+[2026-12-11-02:16:53.917] [INFO] [AscendProfiler_TracePreParser:50] TracePreParser finish.

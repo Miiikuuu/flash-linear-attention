@@ -1,0 +1,10 @@
+{
+  "reason": "Eight paired rounds show mixed performance; candidate not promoted. Remaining validation intentionally stopped.",
+  "stopped": [
+    {
+      "pid": 434326,
+      "kind": "own rejected experiment pytest timeout group"
+    }
+  ],
+  "cancelled_groups_are_not_counted_as_passes": true
+}

@@ -1,0 +1,22 @@
+Current Triton version 3.2.0 is below the recommended 3.3.0 version. Errors may occur and these issues will not be fixed. Please consider upgrading Triton.
+/workspace/gsa-1808-a3-20261204-v6/review-1986-20261210/current/final/tests/ops/test_gla.py:137: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at build/CMakeFiles/torch_npu.dir/compiler_depend.ts:338.)
+  do = torch.randn_like(v)
+[2026-12-11 02:16:53] [WARNING] [97821] profiler.py: Invalid parameter export_type: None, reset it to text.
+[2026-12-11 02:16:53] [INFO] [97900] profiler.py: Start parsing profiling data: /workspace/gsa-1808-a3-20261204-v6/optimization-20261211/profile/gla-fp32-baseline_profiling_1796955413.2000933/45841c1b06ee_97821_20261211021653201_ascend_pt
+|[2026-12-11 02:16:53] [ERROR] [97907] profiler.py: Failed to export CANN Profiling data. Error msg: stat: path should be string, bytes, os.PathLike or integer, not NoneType
+[2026-12-11 02:16:54] [ERROR] [97900] profiler.py: Task [CANNExportParser] run failed.
+[2026-12-11 02:16:54] [ERROR] [97900] profiler.py: Task [CANNTimelineParser] run failed.
+[2026-12-11 02:16:54] [ERROR] [97900] profiler.py: Task [RelationParser] run failed.
+[2026-12-11 02:16:54] [ERROR] [97900] profiler.py: Task [CANNAnalyzeParser] run failed.
+[2026-12-11 02:16:54] [ERROR] [97900] profiler.py: Task [OperatorViewParser] run failed.
+[2026-12-11 02:16:54] [ERROR] [97900] profiler.py: Task [TraceViewParser] run failed.
+[2026-12-11 02:16:54] [ERROR] [97900] profiler.py: Task [KernelViewParser] run failed.
+[2026-12-11 02:16:54] [ERROR] [97900] profiler.py: Task [TraceStepTimeParser] run failed.
+[2026-12-11 02:16:54] [ERROR] [97900] profiler.py: Task [MemoryViewParser] run failed.
+[2026-12-11 02:16:54] [ERROR] [97900] profiler.py: Task [IntegrateParser] run failed.
+[2026-12-11 02:16:54] [ERROR] [97900] profiler.py: Task [CommunicationParser] run failed.
+[2026-12-11 02:16:54] [INFO] [97900] profiler.py: All profiling data parsed in a total time of 0:00:00.707680
+[profile_npu] trace written to /workspace/gsa-1808-a3-20261204-v6/optimization-20261211/profile/gla-fp32-baseline_profiling_1796955413.2000933
+[profile_npu] aic_metrics=PipeUtilization level=Level1 steps=2
+[analyze] no op_statistic.csv under /workspace/gsa-1808-a3-20261204-v6/optimization-20261211/profile/gla-fp32-baseline_profiling_1796955413.2000933
+[analyze] no kernel_details.csv under /workspace/gsa-1808-a3-20261204-v6/optimization-20261211/profile/gla-fp32-baseline_profiling_1796955413.2000933

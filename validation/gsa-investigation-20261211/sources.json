@@ -1,0 +1,18 @@
+{
+  "baseline": {
+    "revision": "b6ed1da8b070817bcae3841a46a6513218116465",
+    "archive_sha256": "b78046922760327c13ce3975439b35f979b1f4a3dd8495528462134a916ed282"
+  },
+  "bf16-control": {
+    "revision": "a2f0d881be1b4d4323a19e25ebbcceaef82d4856",
+    "archive_sha256": "a91603cb155c0b495aaf8f31e8c72f4bf9f9144044c8e111a84cdcdff7d42ea3"
+  },
+  "full-chunk": {
+    "revision": "7fe3ec928b4761b161085eeff18166d9b28bd8d1",
+    "archive_sha256": "a19290f4e6516b93d2e1e6002e1571916510ac84a6febfede4d2ffc239daf662"
+  },
+  "smaller-reduction": {
+    "revision": "11b21c6a9d9e7cda8f6b2eff4cdca070dc9731b0",
+    "archive_sha256": "d0830dd05f902b43cac877e6cbf1bf7e900533efa7e1698678beda754ee65912"
+  }
+}
