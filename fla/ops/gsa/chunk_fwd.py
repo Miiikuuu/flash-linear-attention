@@ -93,7 +93,8 @@ def chunk_gsa_fwd_kernel_inter(
 
         # [BT, BK]
         b_q = tl.load(p_q, mask=m_qk, other=0.0)
-        b_q = (b_q * scale).to(b_q.dtype)
+        if not GSA_ASCEND or q.dtype.element_ty != tl.bfloat16:
+            b_q = (b_q * scale).to(b_q.dtype)
         # [BK, BT]
         b_k = tl.load(p_k, mask=m_kt, other=0.0)
         # [BK, BV]
@@ -108,6 +109,9 @@ def chunk_gsa_fwd_kernel_inter(
             b_A = tl.dot(b_q_A, b_k, b_A)
         else:
             b_A = tl.dot(b_q, b_k, b_A)
+    if GSA_ASCEND and q.dtype.element_ty == tl.bfloat16:
+        b_o *= scale
+        b_A *= scale
     m_A = m_t[:, None] & (o_i[None, :] < BT)
     p_g = g + (bos * H + i_h) * V + o_t[:, None] * (H*V) + o_v[None, :]
     p_o = o + (bos * H + i_h) * V + o_t[:, None] * (H*V) + o_v[None, :]

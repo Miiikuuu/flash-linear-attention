@@ -212,7 +212,9 @@ def chunk_gsa_bwd_kernel_dqkvg(
     if GSA_ASCEND:
         b_q_A = b_q + 0.0
     # [BT, BT]
-    if GSA_ASCEND:
+    if GSA_ASCEND and q.dtype.element_ty == tl.bfloat16:
+        b_A = tl.dot(b_q_A, tl.trans(b_k)) * scale
+    elif GSA_ASCEND:
         b_A = tl.dot((b_q_A * scale).to(b_q.dtype), tl.trans(b_k))
     else:
         b_A = tl.dot((b_q * scale).to(b_q.dtype), tl.trans(b_k))
