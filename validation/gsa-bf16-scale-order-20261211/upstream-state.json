@@ -1,0 +1,19 @@
+{
+  "checked_at": "2026-12-11 04:33:34 UTC",
+  "pr_1986": {
+    "head_sha": "b6ed1da8b070817bcae3841a46a6513218116465",
+    "draft": true,
+    "merged": false
+  },
+  "pr_1985": {
+    "head_sha": "8354b1f24f78b19d44116d2a1cd8a67398fbf7ae",
+    "merged": false
+  },
+  "rfc_1984": {
+    "state": "open",
+    "comments": 0,
+    "updated_at": "2026-12-04T07:52:09Z"
+  },
+  "review_requests_sent": false,
+  "candidate_selected_as_PR_head": false
+}

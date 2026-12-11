@@ -1,0 +1,1 @@
+/workspace/gsa-1808-20261203-r2/env-task/bin/python -m pytest tests/ops/common/test_chunk_o.py tests/ops/test_gsa.py -k chunk_bwd_dv\ or\ chunk_stages\ or\ \(test_chunk\ and\ bfloat16\) -q -ra -o faulthandler_timeout=120 --junitxml=/workspace/gsa-1808-20261203-r2/bf16-scale-order-20261211/legacy/integration-records/check.xml 

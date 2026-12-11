@@ -1,0 +1,1 @@
+/workspace/gsa-1808-20261203-r2/env-task/bin/python -m pytest tests/ops/test_gsa.py -k \(bfloat16\ or\ bf16\)\ and\ \(test_chunk\ or\ test_additive_gate\) -q -ra -o faulthandler_timeout=120 --junitxml=/workspace/gsa-1808-20261203-r2/bf16-scale-order-20261211/legacy/records/bf16-control.xml 

@@ -1,0 +1,12 @@
+{
+  "baseline": "b6ed1da8b070817bcae3841a46a6513218116465",
+  "bf16-control": "a2f0d881be1b4d4323a19e25ebbcceaef82d4856",
+  "scale-order": "c78a16cf1872a450e6e37c6f82ed19e40bdb9b50",
+  "archives": {
+    "bf16-control.tar": "a91603cb155c0b495aaf8f31e8c72f4bf9f9144044c8e111a84cdcdff7d42ea3",
+    "scale-order.tar": "e9308bd98186040e205261c7b2a1347223ef73f1686c6fe2457badd65a06a2f4",
+    "integration.tar": "82db359be79cb16315f998de43dbb8729d1f30d2e676fee7f49e8d7125813acd",
+    "baseline.tar": "b78046922760327c13ce3975439b35f979b1f4a3dd8495528462134a916ed282"
+  },
+  "integration": "be09d8f234a93acb94da4ece12abe03650c6873e"
+}

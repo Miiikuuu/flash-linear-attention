@@ -1,0 +1,10 @@
+{
+  "snapshot": "ablation-fwd-only",
+  "device": "Ascend910B4",
+  "source_sha256": {
+    "fla/ops/gsa/chunk_fwd.py": "9e88d774fb32f1287c92df33ed4f49873410e09f6b98487d786c851c730af68c",
+    "fla/ops/gsa/chunk_bwd.py": "37539d36e6682dbe83375998b0bb6b515a2af3a07a02dd04a1f3e93e148710ee",
+    "tests/ops/test_gsa.py": "5ffe50717a5675251c393e7c5bd5e1eb52853654e16edbf88fbe6dfa729755e3",
+    "tests/conftest.py": "2d673bcc707babf7fe97644e71f1d08b05037115252a2b762fc74aff15fd5cac"
+  }
+}

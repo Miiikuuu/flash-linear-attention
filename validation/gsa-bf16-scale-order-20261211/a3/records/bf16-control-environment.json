@@ -1,0 +1,23 @@
+{
+  "snapshot": "bf16-control",
+  "device": "Ascend910_9382",
+  "fla": "/workspace/gsa-1808-a3-20261204-v6/bf16-scale-order-20261211/bf16-control/fla/__init__.py",
+  "versions": {
+    "torch": "2.9.0+cpu",
+    "torch-npu": "2.9.0",
+    "triton-ascend": "3.2.2"
+  },
+  "flags": {
+    "FLA_CI_ENV": "0",
+    "TRITON_F32_DEFAULT": "ieee",
+    "TRITON_INTERPRET": null,
+    "FLA_DISABLE_BACKEND_DISPATCH": null,
+    "SKIP_TEST_CHUNK_VARLEN": null
+  },
+  "source_sha256": {
+    "fla/ops/gsa/chunk_fwd.py": "ccd6aafd8a8f0517fad1066ace78a83633eb691be1666967afb4afb562592230",
+    "fla/ops/gsa/chunk_bwd.py": "37539d36e6682dbe83375998b0bb6b515a2af3a07a02dd04a1f3e93e148710ee",
+    "tests/ops/test_gsa.py": "5ffe50717a5675251c393e7c5bd5e1eb52853654e16edbf88fbe6dfa729755e3",
+    "tests/conftest.py": "2d673bcc707babf7fe97644e71f1d08b05037115252a2b762fc74aff15fd5cac"
+  }
+}

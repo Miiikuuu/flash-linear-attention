@@ -1,0 +1,132 @@
+
+tests/utils/test_env.py::TritonAscendDynamicCVVersionTest::test_characterized_legacy_interval 
+-------------------------------- live log call ---------------------------------
+WARNING  fla_env:env.py:74 Current Triton version 3.2.0 is below the recommended 3.3.0 version. Errors may occur and these issues will not be fixed. Please consider upgrading Triton.
+WARNING  fla_env:env.py:74 Current Triton version 3.2.0 is below the recommended 3.3.0 version. Errors may occur and these issues will not be fixed. Please consider upgrading Triton.
+WARNING  fla_env:env.py:74 Current Triton version 3.2.0 is below the recommended 3.3.0 version. Errors may occur and these issues will not be fixed. Please consider upgrading Triton.
+WARNING  fla_env:env.py:74 Current Triton version 3.2.0 is below the recommended 3.3.0 version. Errors may occur and these issues will not be fixed. Please consider upgrading Triton.
+WARNING  fla_env:env.py:74 Current Triton version 3.2.0 is below the recommended 3.3.0 version. Errors may occur and these issues will not be fixed. Please consider upgrading Triton.
+PASSED                                                                   [  2%]
+tests/utils/test_env.py::TritonAscendDynamicCVVersionTest::test_missing_distribution_keeps_default PASSED [  4%]
+tests/utils/test_env.py::TritonVersionWarningTest::test_3_9_0_does_not_warn_on_hopper_or_blackwell PASSED [  6%]
+tests/utils/test_env.py::TritonVersionWarningTest::test_below_3_3_keeps_existing_floor_warning 
+-------------------------------- live log call ---------------------------------
+WARNING  fla_env:env.py:74 Current Triton version 3.2.0 is below the recommended 3.3.0 version. Errors may occur and these issues will not be fixed. Please consider upgrading Triton.
+PASSED                                                                   [  8%]
+tests/utils/test_env.py::TritonVersionWarningTest::test_blackwell_below_3_7_1_warns_illegal_memory_access 
+-------------------------------- live log call ---------------------------------
+WARNING  fla_env:env.py:90 Detected NVIDIA Blackwell (sm100) with Triton 3.3.1. Blackwell requires Triton >= 3.7.1 (3.9.0 recommended); older versions can hit CUDA illegal memory accesses in kernels such as GDN2. Please upgrade Triton.
+WARNING  fla_env:env.py:90 Detected NVIDIA Blackwell (sm100f) with Triton 3.3.1. Blackwell requires Triton >= 3.7.1 (3.9.0 recommended); older versions can hit CUDA illegal memory accesses in kernels such as GDN2. Please upgrade Triton.
+WARNING  fla_env:env.py:90 Detected NVIDIA Blackwell (sm120) with Triton 3.3.1. Blackwell requires Triton >= 3.7.1 (3.9.0 recommended); older versions can hit CUDA illegal memory accesses in kernels such as GDN2. Please upgrade Triton.
+PASSED                                                                   [ 10%]
+tests/utils/test_env.py::TritonVersionWarningTest::test_blackwell_below_3_9_0_recommends_upgrade 
+-------------------------------- live log call ---------------------------------
+WARNING  fla_env:env.py:96 Detected NVIDIA Blackwell (sm100) with Triton 3.7.1. Triton 3.9.0 or newer is recommended for Hopper and Blackwell. Please consider upgrading Triton.
+PASSED                                                                   [ 12%]
+tests/utils/test_env.py::TritonVersionWarningTest::test_hopper_below_3_9_0_recommends_upgrade 
+-------------------------------- live log call ---------------------------------
+WARNING  fla_env:env.py:96 Detected NVIDIA Hopper (sm90) with Triton 3.5.1. Triton 3.9.0 or newer is recommended for Hopper and Blackwell. Please consider upgrading Triton.
+PASSED                                                                   [ 14%]
+tests/utils/test_env.py::TritonVersionWarningTest::test_non_nvidia_does_not_get_nvidia_warning PASSED [ 16%]
+tests/utils/test_env.py::TritonAscendVersionTest::test_distribution_version_boundaries 
+-------------------------------- live log call ---------------------------------
+WARNING  fla_env:env.py:74 Current Triton version 3.2.0 is below the recommended 3.3.0 version. Errors may occur and these issues will not be fixed. Please consider upgrading Triton.
+WARNING  fla_env:env.py:74 Current Triton version 3.2.0 is below the recommended 3.3.0 version. Errors may occur and these issues will not be fixed. Please consider upgrading Triton.
+WARNING  fla_env:env.py:74 Current Triton version 3.2.0 is below the recommended 3.3.0 version. Errors may occur and these issues will not be fixed. Please consider upgrading Triton.
+WARNING  fla_env:env.py:74 Current Triton version 3.2.0 is below the recommended 3.3.0 version. Errors may occur and these issues will not be fixed. Please consider upgrading Triton.
+WARNING  fla_env:env.py:74 Current Triton version 3.2.0 is below the recommended 3.3.0 version. Errors may occur and these issues will not be fixed. Please consider upgrading Triton.
+PASSED                                                                   [ 18%]
+tests/utils/test_env.py::TritonAscendVersionTest::test_missing_distribution_does_not_use_module_version 
+-------------------------------- live log call ---------------------------------
+WARNING  fla_env:env.py:74 Current Triton version 3.2.2 is below the recommended 3.3.0 version. Errors may occur and these issues will not be fixed. Please consider upgrading Triton.
+PASSED                                                                   [ 20%]
+tests/utils/test_hardware.py::test_ascend_dynamic_cv_option[supported-opt-out] PASSED [ 22%]
+tests/utils/test_hardware.py::test_ascend_dynamic_cv_option[default-unchanged] PASSED [ 24%]
+tests/utils/test_hardware.py::test_ascend_dynamic_cv_option[missing-field] PASSED [ 26%]
+tests/utils/test_hardware.py::test_ascend_dynamic_cv_option[non-launch-field] PASSED [ 28%]
+tests/utils/test_hardware.py::test_cpu_fallback_does_not_remap_to_cuda_without_cuda PASSED [ 30%]
+tests/utils/test_hardware.py::test_cpu_fallback_picks_available_accelerator[xpu-only] PASSED [ 32%]
+tests/utils/test_hardware.py::test_cpu_fallback_picks_available_accelerator[cuda-and-xpu] PASSED [ 34%]
+tests/test_dispatch.py::test_backend_enabled[None-None-False-False] PASSED [ 36%]
+tests/test_dispatch.py::test_backend_enabled[None-None-True-True] PASSED [ 38%]
+tests/test_dispatch.py::test_backend_enabled[0-1-False-True] PASSED      [ 40%]
+tests/test_dispatch.py::test_backend_enabled[1-0-False-True] PASSED      [ 42%]
+tests/test_dispatch.py::test_backend_enabled[0-0-True-False] PASSED      [ 44%]
+tests/test_dispatch.py::test_backend_without_switch PASSED               [ 46%]
+tests/test_dispatch.py::test_registered_backend_switches 
+-------------------------------- live log call ---------------------------------
+INFO     fla.backends:backends.py:198 [FLA Backend] tests.test_dispatch.local_entry -> gluon
+INFO     fla.backends:backends.py:198 [FLA Backend] tests.test_dispatch.global_entry -> gluon
+PASSED                                                                   [ 48%]
+tests/test_dispatch.py::test_ascend_available PASSED                     [ 50%]
+tests/test_dispatch.py::test_gluon_requires_triton_3_5 PASSED            [ 52%]
+tests/test_dispatch.py::test_registry_priority 
+-------------------------------- live log call ---------------------------------
+INFO     fla.backends:backends.py:198 [FLA Backend] same-name.compute -> first
+INFO     fla.backends:backends.py:198 [FLA Backend] same-name.compute -> priority
+PASSED                                                                   [ 54%]
+tests/test_dispatch.py::test_register_operation[dispatch-enabled] PASSED [ 56%]
+tests/test_dispatch.py::test_register_operation[dispatch-disabled] PASSED [ 58%]
+tests/test_dispatch.py::test_dispatch_owner PASSED                       [ 60%]
+tests/test_dispatch.py::test_dispatch_unknown_owner[unknown_dispatch_test] PASSED [ 62%]
+tests/test_dispatch.py::test_dispatch_unknown_owner[modules.unknown_dispatch_test] PASSED [ 64%]
+tests/test_dispatch.py::test_dispatch_unknown_owner[modules] PASSED      [ 66%]
+tests/test_dispatch.py::test_dispatch_import_error[missing_optional_dependency] PASSED [ 68%]
+tests/test_dispatch.py::test_dispatch_import_error[fla.ops.attn.backends.required] PASSED [ 70%]
+tests/test_dispatch.py::test_dispatch[accepted] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.backends:backends.py:198 [FLA Backend] test.compute -> base
+PASSED                                                                   [ 72%]
+tests/test_dispatch.py::test_dispatch[rejected] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.backends:backends.py:183 [FLA Backend] test.compute -> base rejected: None
+PASSED                                                                   [ 74%]
+tests/test_dispatch.py::test_dispatch[unavailable] PASSED                [ 76%]
+tests/test_dispatch.py::test_dispatch[disabled] PASSED                   [ 78%]
+tests/test_dispatch.py::test_dispatch[missing] PASSED                    [ 80%]
+tests/test_dispatch.py::test_dispatch[verifier-error] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.backends:backends.py:183 [FLA Backend] test.compute -> base rejected: unsupported call
+PASSED                                                                   [ 82%]
+tests/test_dispatch.py::test_dispatch_runtime 
+-------------------------------- live log call ---------------------------------
+INFO     fla.backends:backends.py:198 [FLA Backend] test.compute -> test_primary
+INFO     fla.backends:backends.py:183 [FLA Backend] test.compute -> test_primary rejected: None
+INFO     fla.backends:backends.py:198 [FLA Backend] test.compute -> test_secondary
+PASSED                                                                   [ 84%]
+tests/test_dispatch.py::test_dispatch_error PASSED                       [ 86%]
+tests/test_dispatch.py::test_register 
+-------------------------------- live log call ---------------------------------
+INFO     fla.backends:backends.py:198 [FLA Backend] tests.test_dispatch.compute -> primary
+INFO     fla.backends:backends.py:183 [FLA Backend] tests.test_dispatch.compute -> primary rejected: None
+INFO     fla.backends:backends.py:198 [FLA Backend] tests.test_dispatch.compute -> base
+INFO     fla.backends:backends.py:183 [FLA Backend] tests.test_dispatch.compute -> base rejected: None
+PASSED                                                                   [ 88%]
+tests/test_dispatch.py::test_register_arguments 
+-------------------------------- live log call ---------------------------------
+INFO     fla.backends:backends.py:198 [FLA Backend] tests.test_dispatch.compute -> base
+PASSED                                                                   [ 90%]
+tests/test_dispatch.py::test_dispatch_disabled[dispatch-enabled] PASSED  [ 92%]
+tests/test_dispatch.py::test_dispatch_disabled[dispatch-disabled] PASSED [ 94%]
+tests/test_dispatch.py::test_register_default_enable_override[False] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.backends:backends.py:198 [FLA Backend] tests.test_dispatch.inherited -> test_policy
+PASSED                                                                   [ 96%]
+tests/test_dispatch.py::test_register_default_enable_override[True] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.backends:backends.py:198 [FLA Backend] tests.test_dispatch.overridden -> test_policy
+PASSED                                                                   [ 98%]
+tests/test_dispatch.py::test_register_priority_override 
+-------------------------------- live log call ---------------------------------
+INFO     fla.backends:backends.py:198 [FLA Backend] tests.test_dispatch.overridden -> primary
+INFO     fla.backends:backends.py:198 [FLA Backend] tests.test_dispatch.inherited -> secondary
+PASSED                                                                   [100%]
+
+=============================== warnings summary ===============================
+../../../../../.local/opt/miniforge3/envs/sdpa-211/lib/python3.11/site-packages/torch/jit/_script.py:365: 14 warnings
+  /home/xiaozhouchao/.local/opt/miniforge3/envs/sdpa-211/lib/python3.11/site-packages/torch/jit/_script.py:365: DeprecationWarning: `torch.jit.script_method` is deprecated. Please switch to `torch.compile` or `torch.export`.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: /home/xiaozhouchao/Workspace/CANN/task/gsa-local-codex-handoff/submission/gsa-bf16-scale-order-20261211/integration-host.xml -
+======================= 50 passed, 14 warnings in 23.86s =======================

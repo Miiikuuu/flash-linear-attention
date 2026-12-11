@@ -1,0 +1,34 @@
+{
+  "revision": "be09d8f234a93acb94da4ece12abe03650c6873e",
+  "parents": [
+    "c78a16cf1872a450e6e37c6f82ed19e40bdb9b50",
+    "8354b1f24f78b19d44116d2a1cd8a67398fbf7ae"
+  ],
+  "device": "Ascend950PR_9579",
+  "packages": {
+    "torch": "2.10.0+cpu",
+    "torch-npu": "2.10.0.post7",
+    "triton-ascend": "3.6.0"
+  },
+  "source_sha256": {
+    "fla/utils/hardware.py": "4a693d44f07d5dadad93edd65a84905b0cb95e899feff1fd6aab735c23c4f89a",
+    "fla/utils/env.py": "903bd4dbafe83aff24956e294e1e9cc4dcbe7a92c97b93a01e405f1d31ebd096",
+    "fla/ops/common/backends/triton_ascend/chunk_o.py": "e97059d7a96f185a0f4756ec2cfeaaad9840f86c5669707c05283190a0254f03",
+    "fla/ops/gsa/chunk_fwd.py": "9e88d774fb32f1287c92df33ed4f49873410e09f6b98487d786c851c730af68c",
+    "fla/ops/gsa/chunk_bwd.py": "7a329e5fc928bb09cd4e1473190960f6e29de2bfdcc7d0ffed523dcc183267ac",
+    "tests/ops/test_gsa.py": "5ffe50717a5675251c393e7c5bd5e1eb52853654e16edbf88fbe6dfa729755e3",
+    "tests/ops/common/test_chunk_o.py": "d60559c8ebc5626399d21dd6409812fc4bcb2b094f769676854742e9f7b202d6",
+    "tests/conftest.py": "2d673bcc707babf7fe97644e71f1d08b05037115252a2b762fc74aff15fd5cac"
+  },
+  "flags": {
+    "FLA_CI_ENV": "0",
+    "TRITON_F32_DEFAULT": "ieee",
+    "TRITON_INTERPRET": null,
+    "FLA_DISABLE_BACKEND_DISPATCH": null,
+    "SKIP_TEST_CHUNK_VARLEN": null
+  },
+  "intra_dqk_compile_kwargs": {
+    "multibuffer": false,
+    "set_workspace_multibuffer": 1
+  }
+}

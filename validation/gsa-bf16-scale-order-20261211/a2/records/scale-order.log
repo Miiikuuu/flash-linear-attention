@@ -1,0 +1,44 @@
+
+tests/ops/test_gsa.py::test_chunk[B2-T65-H2-HQ2-D32-V48-M32-gateNone-torch.bfloat16-checkpoint2-chunk64-state_v_firstTrue] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.utils.cumsum.chunk_local_cumsum -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.common.chunk_h.chunk_fwd_h -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.gla.chunk.chunk_gla_fwd_intra_gk -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.gla.chunk.chunk_gla_fwd_o_gk -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.common.chunk_h.chunk_bwd_dh -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.gla.chunk.chunk_gla_bwd_dv -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.gla.chunk.chunk_gla_bwd_dA -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.gla.chunk.chunk_gla_bwd_dqk_intra -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.gla.chunk.chunk_gla_bwd_dqkg -> triton_ascend
+INFO     fla.utils.testing:testing.py:32                o diff: 0.007812 ratio: 0.002458
+INFO     fla.utils.testing:testing.py:32              hkt diff: 0.000001 ratio: 0.000001
+INFO     fla.utils.testing:testing.py:32              hvt diff: 0.000001 ratio: 0.000001
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.003906 ratio: 0.004299
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.003906 ratio: 0.003206
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.015625 ratio: 0.001327
+INFO     fla.utils.testing:testing.py:32               ds diff: 0.015625 ratio: 0.004149
+INFO     fla.utils.testing:testing.py:32             dhk0 diff: 0.002230 ratio: 0.002889
+INFO     fla.utils.testing:testing.py:32             dhv0 diff: 0.003264 ratio: 0.004080
+PASSED                                                                   [ 33%]
+tests/ops/test_gsa.py::test_chunk_varlen[H2-HQ2-D32-V48-M32-cu_seqlens[0, 1, 17, 65]-gateNone-torch.bfloat16-checkpoint2-state_v_firstTrue] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.015625 ratio: 0.002687
+INFO     fla.utils.testing:testing.py:32              hkt diff: 0.000001 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32              hvt diff: 0.000001 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.003906 ratio: 0.004082
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.031250 ratio: 0.002073
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.015625 ratio: 0.000667
+INFO     fla.utils.testing:testing.py:32               ds diff: 0.031250 ratio: 0.003540
+INFO     fla.utils.testing:testing.py:32             dhk0 diff: 0.003451 ratio: 0.000383
+INFO     fla.utils.testing:testing.py:32             dhv0 diff: 0.005840 ratio: 0.000540
+PASSED                                                                   [ 66%]
+tests/ops/test_gsa.py::test_additive_gate_state_and_gradients[dense-bf16-tail] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32       normalized diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            gates diff: 0.000061 ratio: 0.000005
+INFO     fla.utils.testing:testing.py:32      final_state diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dx diff: 0.005180 ratio: 0.001786
+PASSED                                                                   [100%]
+
+- generated xml file: /workspace/gsa-1986-review-20261210/bf16-scale-order-20261211/records/scale-order.xml -
+================= 3 passed, 69 deselected in 63.11s (0:01:03) ==================

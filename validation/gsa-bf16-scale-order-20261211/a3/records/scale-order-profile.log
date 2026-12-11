@@ -1,0 +1,72 @@
+Current Triton version 3.2.0 is below the recommended 3.3.0 version. Errors may occur and these issues will not be fixed. Please consider upgrading Triton.
+/workspace/gsa-1808-a3-20261204-v6/bf16-scale-order-20261211/scale-order/tests/ops/test_gsa.py:322: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at build/CMakeFiles/torch_npu.dir/compiler_depend.ts:338.)
+  dhkt = torch.randn_like(hk0)
+[W1211 04:21:23.461206400 compiler_depend.ts:250] Warning: CAUTION: The operator 'aten::_logcumsumexp' is not currently supported on the NPU backend and will fall back to run on the CPU. This may have performance implications. (function npu_cpu_fallback)
+[2026-12-11 04:21:28] [WARNING] [128259] profiler.py: Invalid parameter export_type: None, reset it to text.
+[2026-12-11 04:21:29] [INFO] [128325] profiler.py: Start parsing profiling data: /workspace/gsa-1808-a3-20261204-v6/bf16-scale-order-20261211/profile/scale-order-scale-order_profiling_1796962888.5537355/45841c1b06ee_128259_20261211042128555_ascend_pt
+|/-[2026-12-11 04:21:31] [INFO] [128334] profiler.py: CANN profiling data parsed in a total time of 0:00:02.023271
+[2026-12-11 04:21:31] [WARNING] [128325] profiler.py: Failed to get api data from db.
+[2026-12-11 04:21:31] [WARNING] [128325] profiler.py: Failed to get task data from db.
+\[2026-12-11 04:21:32] [INFO] [128325] profiler.py: All profiling data parsed in a total time of 0:00:03.165505
+[profile_npu] trace written to /workspace/gsa-1808-a3-20261204-v6/bf16-scale-order-20261211/profile/scale-order-scale-order_profiling_1796962888.5537355
+[profile_npu] aic_metrics=PipeUtilization level=Level1 steps=2
+
+=== op_statistic top 15 (/workspace/gsa-1808-a3-20261204-v6/bf16-scale-order-20261211/profile/scale-order-scale-order_profiling_1796962888.5537355/45841c1b06ee_128259_20261211042128555_ascend_pt/ASCEND_PROFILER_OUTPUT/op_statistic.csv) ===
+OP Type                                          Core              Count    Total(us)   Ratio%
+chunk_h_fwd_kernel                               MIX_AIC               1        26.82   54.094
+chunk_gsa_fwd_kernel_intra                       MIX_AIC               1        15.84   31.948
+chunk_gsa_fwd_kernel_inter                       MIX_AIC               1         4.48    9.036
+ZerosLike                                        AI_VECTOR_CORE        2         2.44    4.921
+
+=== kernel_details (/workspace/gsa-1808-a3-20261204-v6/bf16-scale-order-20261211/profile/scale-order-scale-order_profiling_1796962888.5537355/45841c1b06ee_128259_20261211042128555_ascend_pt/ASCEND_PROFILER_OUTPUT/kernel_details.csv) ===
+columns present: ['aic_fixpipe_ratio', 'aic_fixpipe_time(us)', 'aic_icache_miss_rate', 'aic_mac_ratio', 'aic_mte1_ratio', 'aic_mte1_time(us)', 'aic_mte2_ratio', 'aic_mte2_time(us)', 'aic_scalar_ratio', 'aic_scalar_time(us)', 'aiv_icache_miss_rate', 'aiv_mte2_ratio', 'aiv_mte2_time(us)', 'aiv_mte3_ratio', 'aiv_mte3_time(us)', 'aiv_scalar_ratio', 'aiv_scalar_time(us)', 'aiv_vec_ratio', 'cube_utilization(%)']
+
+  chunk_h_fwd_kernel  Duration=26.82 us  core=MIX_AIC
+    Cube(MAC): {'aic_mac_ratio': '0.005', 'cube_utilization(%)': '16.065'}
+    Vector: {'aiv_vec_ratio': '0.052'}
+    Scalar: {'aic_scalar_time(us)': '2.637', 'aic_scalar_ratio': '0.102', 'aiv_scalar_time(us)': '23.037', 'aiv_scalar_ratio': '0.895'}
+    MTE1: {'aic_mte1_time(us)': '0.206', 'aic_mte1_ratio': '0.008'}
+    MTE2: {'aic_mte2_time(us)': '0.586', 'aic_mte2_ratio': '0.023', 'aiv_mte2_time(us)': '2.185', 'aiv_mte2_ratio': '0.085'}
+    MTE3: {'aiv_mte3_time(us)': '0.511', 'aiv_mte3_ratio': '0.02'}
+    Fixpipe: {'aic_fixpipe_time(us)': '0.322', 'aic_fixpipe_ratio': '0.012'}
+    L2/cache: {'aic_icache_miss_rate': '0.0', 'aiv_icache_miss_rate': '0.0'}
+
+  chunk_gsa_fwd_kernel_intra  Duration=15.84 us  core=MIX_AIC
+    Cube(MAC): {'aic_mac_ratio': '0.006', 'cube_utilization(%)': '39.748'}
+    Vector: {'aiv_vec_ratio': '0.217'}
+    Scalar: {'aic_scalar_time(us)': '4.819', 'aic_scalar_ratio': '0.765', 'aiv_scalar_time(us)': '3.895', 'aiv_scalar_ratio': '0.412'}
+    MTE1: {'aic_mte1_time(us)': '0.044', 'aic_mte1_ratio': '0.007'}
+    MTE2: {'aic_mte2_time(us)': '0.21', 'aic_mte2_ratio': '0.033', 'aiv_mte2_time(us)': '4.8', 'aiv_mte2_ratio': '0.507'}
+    MTE3: {'aiv_mte3_time(us)': '0.232', 'aiv_mte3_ratio': '0.024'}
+    Fixpipe: {'aic_fixpipe_time(us)': '0.076', 'aic_fixpipe_ratio': '0.012'}
+    L2/cache: {'aic_icache_miss_rate': '0.0', 'aiv_icache_miss_rate': '0.0'}
+
+  chunk_gsa_fwd_kernel_inter  Duration=4.48 us  core=MIX_AIC
+    Cube(MAC): {'aic_mac_ratio': '0.029', 'cube_utilization(%)': '23.487'}
+    Vector: {'aiv_vec_ratio': '0.129'}
+    Scalar: {'aic_scalar_time(us)': '2.061', 'aic_scalar_ratio': '0.652', 'aiv_scalar_time(us)': '1.727', 'aiv_scalar_ratio': '0.533'}
+    MTE1: {'aic_mte1_time(us)': '0.103', 'aic_mte1_ratio': '0.033'}
+    MTE2: {'aic_mte2_time(us)': '0.402', 'aic_mte2_ratio': '0.127', 'aiv_mte2_time(us)': '0.326', 'aiv_mte2_ratio': '0.101'}
+    MTE3: {'aiv_mte3_time(us)': '0.241', 'aiv_mte3_ratio': '0.074'}
+    Fixpipe: {'aic_fixpipe_time(us)': '0.337', 'aic_fixpipe_ratio': '0.107'}
+    L2/cache: {'aic_icache_miss_rate': '0.0', 'aiv_icache_miss_rate': '0.0'}
+
+  aclnnInplaceZero_ZerosLikeAiCore_ZerosLike  Duration=1.36 us  core=AI_VECTOR_CORE
+    Cube(MAC): {'aic_mac_ratio': '0.0', 'cube_utilization(%)': '0'}
+    Vector: {'aiv_vec_ratio': '0.092'}
+    Scalar: {'aic_scalar_time(us)': '0.0', 'aic_scalar_ratio': '0.0', 'aiv_scalar_time(us)': '0.373', 'aiv_scalar_ratio': '0.632'}
+    MTE1: {'aic_mte1_time(us)': '0.0', 'aic_mte1_ratio': '0.0'}
+    MTE2: {'aic_mte2_time(us)': '0.0', 'aic_mte2_ratio': '0.0', 'aiv_mte2_time(us)': '0.001', 'aiv_mte2_ratio': '0.002'}
+    MTE3: {'aiv_mte3_time(us)': '0.132', 'aiv_mte3_ratio': '0.224'}
+    Fixpipe: {'aic_fixpipe_time(us)': '0.0', 'aic_fixpipe_ratio': '0.0'}
+    L2/cache: {'aic_icache_miss_rate': '0.0', 'aiv_icache_miss_rate': '0.0'}
+
+  aclnnInplaceZero_ZerosLikeAiCore_ZerosLike  Duration=1.08 us  core=AI_VECTOR_CORE
+    Cube(MAC): {'aic_mac_ratio': '0.0', 'cube_utilization(%)': '0'}
+    Vector: {'aiv_vec_ratio': '0.074'}
+    Scalar: {'aic_scalar_time(us)': '0.0', 'aic_scalar_ratio': '0.0', 'aiv_scalar_time(us)': '0.28', 'aiv_scalar_ratio': '0.571'}
+    MTE1: {'aic_mte1_time(us)': '0.0', 'aic_mte1_ratio': '0.0'}
+    MTE2: {'aic_mte2_time(us)': '0.0', 'aic_mte2_ratio': '0.0', 'aiv_mte2_time(us)': '0.001', 'aiv_mte2_ratio': '0.002'}
+    MTE3: {'aiv_mte3_time(us)': '0.143', 'aiv_mte3_ratio': '0.293'}
+    Fixpipe: {'aic_fixpipe_time(us)': '0.0', 'aic_fixpipe_ratio': '0.0'}
+    L2/cache: {'aic_icache_miss_rate': '0.0', 'aiv_icache_miss_rate': '0.0'}

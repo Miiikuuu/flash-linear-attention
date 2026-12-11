@@ -1,0 +1,5 @@
+Device_id,OP Type,Core Type,Count,Total Time(us),Min Time(us),Avg Time(us),Max Time(us),Ratio(%)
+0,chunk_h_fwd_kernel,MIX_AIC,1,26.58,26.58,26.58,26.58,51.234
+0,chunk_gsa_fwd_kernel_intra,MIX_AIC,1,17.28,17.28,17.28,17.28,33.308
+0,chunk_gsa_fwd_kernel_inter,MIX_AIC,1,5.6,5.6,5.6,5.6,10.794
+0,ZerosLike,AI_VECTOR_CORE,2,2.42,1.1,1.21,1.32,4.665

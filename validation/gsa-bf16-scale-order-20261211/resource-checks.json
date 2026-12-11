@@ -1,0 +1,26 @@
+{
+  "a2": {
+    "cgroup_limit_bytes": 34359738368,
+    "observed_usage_bytes": 12889272320,
+    "filesystem": "overlay",
+    "disk_free_gib": 289.39
+  },
+  "a3": {
+    "cgroup_limit_bytes": 137438953472,
+    "observed_usage_bytes": 4479909888,
+    "filesystem": "xfs",
+    "disk_free_gib": 272.54
+  },
+  "950": {
+    "cgroup_limit_bytes": 34359738368,
+    "observed_usage_bytes": 3775754240,
+    "filesystem": "xfs",
+    "disk_free_display": "197G"
+  },
+  "policy": {
+    "MAX_JOBS": 2,
+    "OMP_NUM_THREADS": 1,
+    "temporary_and_cache_on_workspace_disk": true,
+    "user_other_compilation_left_intact": true
+  }
+}

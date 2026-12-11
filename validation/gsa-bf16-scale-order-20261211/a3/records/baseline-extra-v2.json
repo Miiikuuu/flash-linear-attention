@@ -1,0 +1,41 @@
+{
+  "snapshot": "baseline",
+  "device": "Ascend910_9382",
+  "cases": [
+    {
+      "name": "dense-bt16-small-slots",
+      "passed": true
+    },
+    {
+      "name": "dense-bt32-odd-implicit",
+      "passed": true
+    },
+    {
+      "name": "dense-bt64-multi-value-tiles",
+      "passed": false,
+      "skipped": true,
+      "reason": "Current CI do not support this config"
+    },
+    {
+      "name": "dense-bt64-supported-multi-value-tiles",
+      "passed": false,
+      "error": "              dg diff: 0.250000 ratio: 0.013862"
+    },
+    {
+      "name": "dense-gqa-explicit",
+      "passed": false,
+      "error": "              dg diff: 0.125000 ratio: 0.011349"
+    },
+    {
+      "name": "packed-empty-explicit",
+      "passed": false,
+      "error": "              dg diff: 0.250000 ratio: 0.010442"
+    }
+  ],
+  "source_sha256": {
+    "fla/ops/gsa/chunk_fwd.py": "7df82f7738e99bb180c7675d983e834cce68fe5e7f93f73ce5d5065c98aa1553",
+    "fla/ops/gsa/chunk_bwd.py": "37539d36e6682dbe83375998b0bb6b515a2af3a07a02dd04a1f3e93e148710ee",
+    "tests/ops/test_gsa.py": "5ffe50717a5675251c393e7c5bd5e1eb52853654e16edbf88fbe6dfa729755e3",
+    "tests/conftest.py": "2d673bcc707babf7fe97644e71f1d08b05037115252a2b762fc74aff15fd5cac"
+  }
+}

@@ -1,0 +1,53 @@
+
+tests/ops/test_gsa.py::test_chunk[B2-T65-H2-HQ2-D32-V48-M32-gateNone-torch.bfloat16-checkpoint2-chunk64-state_v_firstTrue] 
+-------------------------------- live log call ---------------------------------
+INFO     torch_npu.env:patch_getenv.py:15 get env LD_LIBRARY_PATH = /workspace/gsa-1808-20261203-r2/cann-sdk-9.1.0/x86_64-linux/lib64:/workspace/gsa-1808-20261203-r2/cann-sdk-9.1.0/lib64:/workspace/gsa-1808-20261203-r2/cann-sdk-9.1.0/lib64/plugin/opskernel:/workspace/gsa-1808-20261203-r2/cann-sdk-9.1.0/lib64/plugin/nnengine:/workspace/gsa-1808-20261203-r2/cann-sdk-9.1.0/opp/built-in/op_impl/ai_core/tbe/op_tiling/lib/linux/x86_64:/usr/local/Ascend/driver/lib64:/usr/local/Ascend/driver/lib64/common:/usr/local/Ascend/driver/lib64/driver
+INFO     torch_npu.env:patch_getenv.py:15 get env ASCEND_OPP_PATH = /workspace/gsa-1808-20261203-r2/cann-sdk-9.1.0/opp
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.utils.cumsum.chunk_local_cumsum -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.common.chunk_h.chunk_fwd_h -> triton_ascend
+INFO     torch_npu.env:patch_getenv.py:15 get env TRITON_F32_DEFAULT = ieee
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.gla.chunk.chunk_gla_fwd_intra_gk -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.gla.chunk.chunk_gla_fwd_o_gk -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.common.chunk_h.chunk_bwd_dh -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.gla.chunk.chunk_gla_bwd_dv -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.gla.chunk.chunk_gla_bwd_dA -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.gla.chunk.chunk_gla_bwd_dqk_intra -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.gla.chunk.chunk_gla_bwd_dqkg -> triton_ascend
+INFO     fla.utils.testing:testing.py:32                o diff: 0.007812 ratio: 0.002529
+INFO     fla.utils.testing:testing.py:32              hkt diff: 0.000208 ratio: 0.000050
+INFO     fla.utils.testing:testing.py:32              hvt diff: 0.000214 ratio: 0.000043
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.003906 ratio: 0.003530
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.003906 ratio: 0.003242
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.007812 ratio: 0.001318
+INFO     fla.utils.testing:testing.py:32               ds diff: 0.015625 ratio: 0.004193
+INFO     fla.utils.testing:testing.py:32             dhk0 diff: 0.001408 ratio: 0.001984
+INFO     fla.utils.testing:testing.py:32             dhv0 diff: 0.001450 ratio: 0.002589
+PASSED                                                                   [ 33%]
+tests/ops/test_gsa.py::test_chunk_varlen[H2-HQ2-D32-V48-M32-cu_seqlens[0, 1, 17, 65]-gateNone-torch.bfloat16-checkpoint2-state_v_firstTrue] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.015625 ratio: 0.002631
+INFO     fla.utils.testing:testing.py:32              hkt diff: 0.000001 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32              hvt diff: 0.000001 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.003906 ratio: 0.004247
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.031250 ratio: 0.002103
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.015625 ratio: 0.000634
+INFO     fla.utils.testing:testing.py:32               ds diff: 0.031250 ratio: 0.004542
+INFO     fla.utils.testing:testing.py:32             dhk0 diff: 0.002097 ratio: 0.000256
+INFO     fla.utils.testing:testing.py:32             dhv0 diff: 0.002972 ratio: 0.000337
+PASSED                                                                   [ 66%]
+tests/ops/test_gsa.py::test_additive_gate_state_and_gradients[dense-bf16-tail] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32       normalized diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            gates diff: 0.000031 ratio: 0.000003
+INFO     fla.utils.testing:testing.py:32      final_state diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dx diff: 0.004889 ratio: 0.001708
+PASSED                                                                   [100%]
+
+=============================== warnings summary ===============================
+tests/ops/test_gsa.py::test_chunk[B2-T65-H2-HQ2-D32-V48-M32-gateNone-torch.bfloat16-checkpoint2-chunk64-state_v_firstTrue]
+  /workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/torch/autograd/graph.py:841: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:423.)
+    return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: /workspace/gsa-1808-20261203-r2/bf16-scale-order-20261211/legacy/records/bf16-control.xml -
+================= 3 passed, 69 deselected, 1 warning in 13.96s =================

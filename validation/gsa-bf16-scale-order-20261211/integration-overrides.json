@@ -1,0 +1,5 @@
+{
+  "fla/ops/common/backends/triton_ascend/chunk_o.py": "source/integration-fla__ops__common__backends__triton_ascend__chunk_o.py",
+  "fla/utils/env.py": "source/integration-fla__utils__env.py",
+  "tests/ops/common/test_chunk_o.py": "source/integration-tests__ops__common__test_chunk_o.py"
+}

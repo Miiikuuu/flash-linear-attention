@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="3" time="21.838" timestamp="2026-12-11T04:11:04.873200+00:00" hostname="45841c1b06ee"><testcase classname="tests.ops.test_gsa" name="test_chunk[B2-T65-H2-HQ2-D32-V48-M32-gateNone-torch.bfloat16-checkpoint2-chunk64-state_v_firstTrue]" time="12.233"><failure message="AssertionError:               dq diff: 0.009277 ratio: 0.005810">B = 2, T = 65, H = 2, HQ = 2, D = 32, V = 48, M = 32
+gate_logit_normalizer = None, dtype = torch.bfloat16, checkpoint_level = 2
+chunk_size = 64, state_v_first = True
+
+    @pytest.mark.parametrize(
+        ('B', 'T', 'H', 'HQ', 'D', 'V', 'M', 'gate_logit_normalizer', 'dtype', 'checkpoint_level', 'chunk_size', 'state_v_first'),
+        [
+            pytest.param(*test, id="B{}-T{}-H{}-HQ{}-D{}-V{}-M{}-gate{}-{}-checkpoint{}-chunk{}-state_v_first{}".format(*test))
+            for test in [
+                (1, 63, 1, 1, 64, 64, 32, 1, torch.float16, 2, 64, True),
+                (2, 1024, 4, 4, 60, 60, 64, 1, torch.float16, 2, 64, True),
+                (2, 1024, 4, 4, 256, 256, 64, 1, torch.float16, 2, 64, False),
+                (2, 1024, 4, 4, 128, 128, 64, 0.1, torch.float, 2, 64, True),
+                (2, 1024, 4, 4, 128, 128, 128, 1, torch.float16, 2, 64, True),
+                (2, 1024, 4, 4, 128, 128, 64, 10, torch.float16, 2, 64, False),
+                (2, 65, 2, 2, 32, 48, 32, None, torch.float32, 2, 64, False),
+                (2, 65, 2, 2, 32, 48, 32, None, torch.float16, 2, 64, True),
+                (2, 65, 2, 2, 32, 48, 32, None, torch.bfloat16, 2, 64, True),
+                (1, 65, 2, 4, 32, 48, 32, 1, torch.float16, 0, 64, True),
+                (1, 65, 2, 4, 32, 48, 32, 1, torch.float16, 1, 64, True),
+                (1, 65, 2, 4, 32, 48, 32, 1, torch.float16, 2, 64, True),
+                (1, 64, 2, 2, 32, 32, 32, 1, torch.float32, 0, 16, True),
+                (1, 64, 2, 2, 32, 32, 32, 1, torch.float32, 1, 16, False),
+                (1, 64, 2, 2, 32, 32, 32, 1, torch.float32, 2, 16, False),
+                (1, 64, 2, 2, 32, 32, 32, 1, torch.float32, 0, 32, False),
+                (1, 64, 2, 2, 32, 32, 32, 1, torch.float32, 1, 32, True),
+                (1, 64, 2, 2, 32, 32, 32, 1, torch.float32, 2, 32, False),
+                (1, 64, 2, 2, 32, 32, 32, 1, torch.float32, 0, 64, False),
+                (1, 64, 2, 2, 32, 32, 32, 1, torch.float32, 1, 64, False),
+                (1, 64, 2, 2, 32, 32, 32, 1, torch.float32, 2, 64, True),
+            ]
+        ],
+    )
+    @pytest.mark.skipif(
+        device_platform == 'intel',
+        reason='Intel Triton Failure',
+    )
+    def test_chunk(
+        B: int,
+        T: int,
+        H: int,
+        HQ: int,
+        D: int,
+        V: int,
+        M: int,
+        gate_logit_normalizer: float | None,
+        dtype: torch.dtype,
+        checkpoint_level: int,
+        chunk_size: int,
+        state_v_first: bool,
+    ):
+        if (D &gt; 64 or M &gt; 64) and check_shared_mem('hopper') is False:
+            pytest.skip(reason='Current CI do not support this config')
+        torch.manual_seed(42)
+        os.environ['TRITON_F32_DEFAULT'] = 'ieee'
+    
+        q = torch.randn((B, T, HQ, D), dtype=dtype, device=device).requires_grad_()
+        k = torch.randn((B, T, H, D), dtype=dtype, device=device).requires_grad_()
+        v = torch.randn((B, T, H, V), dtype=dtype, device=device).requires_grad_()
+        s = torch.randn((B, T, H, M), dtype=dtype, device=device).requires_grad_()
+        g = None
+        if gate_logit_normalizer is not None:
+            g = (F.logsigmoid(torch.randn((B, T, H, M), dtype=dtype, device=device)) / gate_logit_normalizer).requires_grad_()
+        hk0 = torch.randn(B, H, D, M, device=device).requires_grad_()
+        hv0 = torch.randn(B, H, M, V, device=device).requires_grad_()
+        dhkt = torch.randn_like(hk0)
+        dhvt = torch.randn_like(hv0)
+    
+        do = torch.randn(*q.shape[:3], V, dtype=dtype, device=device)
+        ref_s, ref_g = s, g
+        if g is None:
+            z = s.float().logcumsumexp(1)
+            ref_s = (s.float() - z).exp().to(dtype)
+            ref_g = torch.cat((z[:, :1], z[:, :-1]), dim=1) - z
+        ref, (ref_hkt, ref_hvt) = naive_recurrent_gsa(
+            q=q,
+            k=k,
+            v=v,
+            s=ref_s,
+            g=ref_g,
+            scale=D**-0.5,
+            initial_state=(hk0, hv0),
+            output_final_state=True,
+        )
+        ((ref * do).sum() + (ref_hkt * dhkt).sum() + (ref_hvt * dhvt).sum()).backward()
+        ref_dq, q.grad = q.grad.clone(), None
+        ref_dk, k.grad = k.grad.clone(), None
+        ref_dv, v.grad = v.grad.clone(), None
+        ref_ds, s.grad = s.grad.clone(), None
+        if g is not None:
+            ref_dg, g.grad = g.grad.clone(), None
+        ref_dhk0, hk0.grad = hk0.grad.clone(), None
+        ref_dhv0, hv0.grad = hv0.grad.clone(), None
+    
+        initial_state = (hk0, hv0)
+        if state_v_first:
+            initial_state = tuple(h.transpose(-1, -2).contiguous() for h in initial_state)
+        tri, (tri_hkt, tri_hvt) = chunk_gsa(
+            q=q,
+            k=k,
+            v=v,
+            s=s,
+            g=g,
+            scale=D**-0.5,
+            initial_state=initial_state,
+            output_final_state=True,
+            state_v_first=state_v_first,
+            checkpoint_level=checkpoint_level,
+            chunk_size=chunk_size,
+        )
+        if state_v_first:
+            tri_hkt, tri_hvt = tri_hkt.transpose(-1, -2), tri_hvt.transpose(-1, -2)
+        ((tri * do).sum() + (tri_hkt * dhkt).sum() + (tri_hvt * dhvt).sum()).backward()
+        tri_dq, q.grad = q.grad.clone(), None
+        tri_dk, k.grad = k.grad.clone(), None
+        tri_dv, v.grad = v.grad.clone(), None
+        tri_ds, s.grad = s.grad.clone(), None
+        if g is not None:
+            tri_dg, g.grad = g.grad.clone(), None
+        tri_dhk0, hk0.grad = hk0.grad.clone(), None
+        tri_dhv0, hv0.grad = hv0.grad.clone(), None
+    
+        assert_close('o', ref, tri, 0.005)
+        assert_close('hkt', ref_hkt, tri_hkt, 0.005)
+        assert_close('hvt', ref_hvt, tri_hvt, 0.005)
+&gt;       assert_close('dq', ref_dq, tri_dq, 0.005)
+
+tests/ops/test_gsa.py:382: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+prefix = 'dq'
+ref = tensor([[[[ 1.9629e-01, -2.4658e-02, -1.1780e-02,  ...,  1.6699e-01,
+            9.5703e-02, -9.2285e-02],
+          [...945e-03, -2.3041e-03,  ..., -3.0212e-03,
+            4.6082e-03,  1.1597e-03]]]], device='npu:0', dtype=torch.bfloat16)
+tri = tensor([[[[ 1.9531e-01, -2.4902e-02, -1.0803e-02,  ...,  1.6504e-01,
+            9.5703e-02, -9.1309e-02],
+          [...945e-03, -2.3041e-03,  ..., -3.0060e-03,
+            4.5776e-03,  1.1673e-03]]]], device='npu:0', dtype=torch.bfloat16)
+ratio = 0.005, warning = False, err_atol = 1e-06
+
+    def assert_close(prefix, ref, tri, ratio, warning=False, err_atol=1e-6):
+        abs_atol = get_abs_err(ref, tri)
+        error_rate = get_err_ratio(ref, tri)
+        msg = f"{prefix:&gt;16} diff: {abs_atol:.6f} ratio: {error_rate:.6f}"
+        logger.info(msg)
+        if abs_atol &lt;= err_atol:
+            return
+        assert not torch.isnan(ref).any(), f"{prefix}: NaN detected in ref"
+        assert not torch.isnan(tri).any(), f"{prefix}: NaN detected in tri"
+        if warning or (FLA_CI_ENV and (error_rate &lt; 0.01 or abs_atol &lt;= 0.3)):
+            if error_rate &gt; ratio:
+                warnings.warn(msg)
+        else:
+&gt;           assert error_rate &lt; ratio, msg
+E           AssertionError:               dq diff: 0.009277 ratio: 0.005810
+
+fla/utils/testing.py:41: AssertionError</failure></testcase><testcase classname="tests.ops.test_gsa" name="test_chunk_varlen[H2-HQ2-D32-V48-M32-cu_seqlens[0, 1, 17, 65]-gateNone-torch.bfloat16-checkpoint2-state_v_firstTrue]" time="8.299" /><testcase classname="tests.ops.test_gsa" name="test_additive_gate_state_and_gradients[dense-bf16-tail]" time="1.146" /></testsuite></testsuites>

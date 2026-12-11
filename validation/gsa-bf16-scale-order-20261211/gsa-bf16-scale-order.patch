@@ -1,0 +1,49 @@
+diff --git a/fla/ops/gsa/chunk_bwd.py b/fla/ops/gsa/chunk_bwd.py
+index e952cef1..94ee451f 100644
+--- a/fla/ops/gsa/chunk_bwd.py
++++ b/fla/ops/gsa/chunk_bwd.py
+@@ -212,7 +212,9 @@ def chunk_gsa_bwd_kernel_dqkvg(
+     if GSA_ASCEND:
+         b_q_A = b_q + 0.0
+     # [BT, BT]
+-    if GSA_ASCEND:
++    if GSA_ASCEND and q.dtype.element_ty == tl.bfloat16:
++        b_A = tl.dot(b_q_A, tl.trans(b_k)) * scale
++    elif GSA_ASCEND:
+         b_A = tl.dot((b_q_A * scale).to(b_q.dtype), tl.trans(b_k))
+     else:
+         b_A = tl.dot((b_q * scale).to(b_q.dtype), tl.trans(b_k))
+diff --git a/fla/ops/gsa/chunk_fwd.py b/fla/ops/gsa/chunk_fwd.py
+index d62f3c46..f891be21 100644
+--- a/fla/ops/gsa/chunk_fwd.py
++++ b/fla/ops/gsa/chunk_fwd.py
+@@ -93,7 +93,8 @@ def chunk_gsa_fwd_kernel_inter(
+ 
+         # [BT, BK]
+         b_q = tl.load(p_q, mask=m_qk, other=0.0)
+-        b_q = (b_q * scale).to(b_q.dtype)
++        if not GSA_ASCEND or q.dtype.element_ty != tl.bfloat16:
++            b_q = (b_q * scale).to(b_q.dtype)
+         # [BK, BT]
+         b_k = tl.load(p_k, mask=m_kt, other=0.0)
+         # [BK, BV]
+@@ -108,6 +109,9 @@ def chunk_gsa_fwd_kernel_inter(
+             b_A = tl.dot(b_q_A, b_k, b_A)
+         else:
+             b_A = tl.dot(b_q, b_k, b_A)
++    if GSA_ASCEND and q.dtype.element_ty == tl.bfloat16:
++        b_o *= scale
++        b_A *= scale
+     m_A = m_t[:, None] & (o_i[None, :] < BT)
+     p_g = g + (bos * H + i_h) * V + o_t[:, None] * (H*V) + o_v[None, :]
+     p_o = o + (bos * H + i_h) * V + o_t[:, None] * (H*V) + o_v[None, :]
+@@ -250,8 +254,7 @@ def chunk_gsa_fwd_k(
+         chunk_indices=chunk_indices,
+     )
+     o = v.new_empty(B, T, H, V)
+-    # preserve fp32 accumulation across launches until the final BF16 store.
+-    inter_o = torch.empty_like(o, dtype=torch.float32) if IS_NPU and v.dtype == torch.bfloat16 else o
++    inter_o = o
+     A = q.new_empty(B, T, H, BT)
+     def grid(meta): return (triton.cdiv(V, meta['BV']) * NT, B * H)
+     chunk_gsa_fwd_kernel_inter[grid](

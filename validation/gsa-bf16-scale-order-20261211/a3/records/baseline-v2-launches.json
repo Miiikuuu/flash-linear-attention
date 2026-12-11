@@ -1,0 +1,33 @@
+[
+  {
+    "name": "chunk_h_fwd_kernel",
+    "grid": [
+      1,
+      1,
+      4
+    ],
+    "workspace_bytes_per_program": 20480,
+    "workspace_bytes_total": 81920,
+    "shared_mem_dynamic_size": 221184
+  },
+  {
+    "name": "chunk_gsa_fwd_kernel_inter",
+    "grid": [
+      2,
+      4
+    ],
+    "workspace_bytes_per_program": 32768,
+    "workspace_bytes_total": 262144,
+    "shared_mem_dynamic_size": 221184
+  },
+  {
+    "name": "chunk_gsa_fwd_kernel_intra",
+    "grid": [
+      8,
+      4
+    ],
+    "workspace_bytes_per_program": 3072,
+    "workspace_bytes_total": 98304,
+    "shared_mem_dynamic_size": 221184
+  }
+]

@@ -1,0 +1,19 @@
+{
+  "device": "Ascend950PR_9579",
+  "versions": {
+    "torch": "2.10.0+cpu",
+    "torch-npu": "2.10.0.post7",
+    "triton-ascend": "3.6.0"
+  },
+  "triton_module": "/workspace/gsa-1808-20261203-r2/review-1986-20261210/current/compiler-3.6.0/triton/__init__.py",
+  "torch_npu_module": "/workspace/gsa-1808-20261203-r2/review-1986-completion-20261210/env-ci/lib/python3.12/site-packages/torch_npu/__init__.py",
+  "sdk": "/workspace/gsa-1808-20261203-r2/cann-sdk-9.1.0",
+  "version_files": {},
+  "loaded_libraries": [
+    "/workspace/gsa-1808-20261203-r2/cann-sdk-9.1.0/x86_64-linux/lib64/libascendcl.so",
+    "/workspace/gsa-1808-20261203-r2/cann-sdk-9.1.0/x86_64-linux/lib64/libnnopbase.so",
+    "/workspace/gsa-1808-20261203-r2/cann-sdk-9.1.0/x86_64-linux/lib64/libruntime.so",
+    "/workspace/gsa-1808-20261203-r2/review-1986-completion-20261210/env-ci/lib/python3.12/site-packages/torch_npu/lib/libtorch_npu.so"
+  ],
+  "environment_script_sha256": "e39529d3fca581ce328eacfc7e6b8af1da4845d952b76db9145366e9bbad6916"
+}

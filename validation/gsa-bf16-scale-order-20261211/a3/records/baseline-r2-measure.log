@@ -1,0 +1,18 @@
+Current Triton version 3.2.0 is below the recommended 3.3.0 version. Errors may occur and these issues will not be fixed. Please consider upgrading Triton.
+REFERENCE_START baseline-r2 dense
+/workspace/gsa-1808-a3-20261204-v6/bf16-scale-order-20261211/baseline/tests/ops/test_gsa.py:322: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at build/CMakeFiles/torch_npu.dir/compiler_depend.ts:338.)
+  dhkt = torch.randn_like(hk0)
+[W1211 04:20:38.813447530 compiler_depend.ts:250] Warning: CAUTION: The operator 'aten::_logcumsumexp' is not currently supported on the NPU backend and will fall back to run on the CPU. This may have performance implications. (function npu_cpu_fallback)
+REFERENCE_DONE baseline-r2 dense
+STAGE_TIMING_START baseline-r2 dense
+STAGE_TIMING_DONE baseline-r2 dense
+PUBLIC_TIMING_START baseline-r2 dense
+BACKWARD_TIMING_START baseline-r2 dense
+MEASURED baseline-r2 dense
+REFERENCE_START baseline-r2 packed
+REFERENCE_DONE baseline-r2 packed
+STAGE_TIMING_START baseline-r2 packed
+STAGE_TIMING_DONE baseline-r2 packed
+PUBLIC_TIMING_START baseline-r2 packed
+BACKWARD_TIMING_START baseline-r2 packed
+MEASURED baseline-r2 packed
