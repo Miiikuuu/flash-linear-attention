@@ -22,6 +22,9 @@ from fla.ops.utils.cache import fla_cache_autotune
 from fla.ops.utils.op import exp2, unflatten_program_id
 from fla.utils import IS_NPU, ascend_compile_kwargs, autotune_cache_kwargs
 
+if IS_NPU:
+    from fla.ops.utils.triton_ascend.cumsum import _get_vector_bs, _launch_local_cumsum_vector
+
 GSA_ASCEND = tl.constexpr(IS_NPU)
 
 
@@ -374,8 +377,8 @@ def chunk_gsa_bwd_kernel_reduce_dv(
     b_rounded = b_dv.to(tl.bfloat16)
     b_rounding += b_v * (b_rounded.to(tl.float32) - b_dv)
     tl.store(dv + offset, b_rounded, mask=mask)
-    b_dg += tl.cumsum(tl.where(mask, b_rounding, 0.), axis=0, reverse=True)
-    tl.store(dg + offset, b_dg, mask=mask)
+    tl.store(dg_input + offset, b_dg, mask=mask)
+    tl.store(dg + offset, b_rounding, mask=mask)
 
 
 @triton.heuristics({
@@ -618,6 +621,12 @@ def chunk_gsa_bwd_k(
             STATE_V_FIRST=state_v_first, **ascend_compile_kwargs(),
         )
         dv, dgv = reduced_dv, reduced_dgv
+        _launch_local_cumsum_vector(
+            g_org=dgv, g=dgv, scale=None, cu_seqlens=cu_seqlens,
+            chunk_indices=chunk_indices, T=T, B=B, H=H, S=V, BT=BT,
+            BS=_get_vector_bs(BT, V, fallback=32), NT=NT, reverse=True,
+        )
+        dgv.add_(dg)
     else:
         dv = dv.sum(0, dtype=dv.dtype) if NK > 1 else dv.squeeze(0)
         dgv = dgv.sum(0, dtype=dgv.dtype) if NK > 1 else dgv.squeeze(0)
