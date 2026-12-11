@@ -250,8 +250,7 @@ def chunk_gsa_fwd_k(
         chunk_indices=chunk_indices,
     )
     o = v.new_empty(B, T, H, V)
-    # preserve fp32 accumulation across launches until the final BF16 store.
-    inter_o = torch.empty_like(o, dtype=torch.float32) if IS_NPU and v.dtype == torch.bfloat16 else o
+    inter_o = o
     A = q.new_empty(B, T, H, BT)
     def grid(meta): return (triton.cdiv(V, meta['BV']) * NT, B * H)
     chunk_gsa_fwd_kernel_inter[grid](
