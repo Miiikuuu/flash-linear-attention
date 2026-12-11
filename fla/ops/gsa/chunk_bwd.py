@@ -702,8 +702,15 @@ def chunk_gsa_bwd(
         cu_seqlens=cu_seqlens,
         chunk_size=chunk_size,
         chunk_indices=chunk_indices,
-        q_states=p if IS_NPU and q.dtype == torch.bfloat16 else None,
     )
+
+    if IS_NPU and q.dtype == torch.bfloat16 and hv0 is not None:
+        _, dhv0 = chunk_bwd_dh(
+            q=p, k=s, v=v, do=do, h0=hv0, dht=dhvt, scale=1.,
+            g=None, gk=g, gv=None, state_v_first=state_v_first,
+            cu_seqlens=cu_seqlens, chunk_size=chunk_size,
+            states_in_fp32=True, chunk_indices=chunk_indices,
+        )
 
     dok = softmax_bwd(p, dqv, dtype=ok.dtype)
 
