@@ -1,0 +1,36 @@
+{
+  "command": [
+    "/workspace/gsa-1986-review-20261210/env-task/bin/python",
+    "-m",
+    "pytest",
+    "tests/ops/test_gsa.py",
+    "tests/ops/test_gla.py",
+    "tests/ops/common/test_chunk_h.py",
+    "-q",
+    "-ra",
+    "-o",
+    "faulthandler_timeout=120",
+    "--junitxml=/workspace/gsa-1986-review-20261210/bf16-vector-scan-20261211/shared-A2-records/full.xml"
+  ],
+  "child_returncode": 0,
+  "reason": null,
+  "compiler_peak_rss_bytes": 296198144,
+  "last_compiler_command": [
+    "/workspace/gsa-1986-review-20261210/cann-sdk-9.1.0/aarch64-linux/bin/bisheng",
+    "/workspace/gsa-1986-review-20261210/bf16-vector-scan-20261211/tmp/shared-A2/tmpgejhxfk5/kernel.mix_aiv.ll",
+    "-o",
+    "/workspace/gsa-1986-review-20261210/bf16-vector-scan-20261211/tmp/shared-A2/tmpgejhxfk5/kernel.mix_aiv.o",
+    "--cce-aicore-arch=dav-c220-vec",
+    "--cce-aicore-only",
+    "-O2",
+    "-cce-bitcode-is-aicore",
+    "-Wno-override-module",
+    "-cce-link-aicore-ll-module",
+    "/workspace/gsa-1986-review-20261210/env-task/lib/python3.12/site-packages/triton/backends/ascend/bishengir/lib/meta_op.aiv.bc",
+    "-mllvm",
+    "-cce-aicore-dcci-insert-for-scalar=false",
+    "--cce-aicore-input-parameter-size=1536"
+  ],
+  "compiler_rss_budget_gib": 12.0,
+  "elapsed_seconds": 552.8640577401966
+}

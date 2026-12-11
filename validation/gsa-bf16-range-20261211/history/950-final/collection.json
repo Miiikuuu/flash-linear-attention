@@ -1,0 +1,25 @@
+{
+  "completed_directories": [
+    "vector-950-legacy-records",
+    "production-diagnostic-records",
+    "production-payload-records",
+    "masked-950-legacy-records",
+    "products-950-legacy-records",
+    "products-950-legacy-integration-records",
+    "pinned-dk-diagnostic-records",
+    "query-reload-production-records",
+    "query-reload-sub16-records",
+    "vector-width-sub16-records",
+    "shared-scan-sub16-records",
+    "shared-950-pinned-records",
+    "shared-950-pinned-integration-records",
+    "shared-950-pinned-heads-records",
+    "shared-950-legacy-records",
+    "shared-950-legacy-integration-records",
+    "shared-950-legacy-heads-records"
+  ],
+  "cancelled_directories": [
+    "products-950-pinned-records"
+  ],
+  "incomplete_not_collected": []
+}

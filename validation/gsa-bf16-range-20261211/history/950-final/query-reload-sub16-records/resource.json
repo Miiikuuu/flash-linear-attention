@@ -1,0 +1,36 @@
+{
+  "command": [
+    "/workspace/gsa-1808-20261203-r2/review-1986-completion-20261210/env-ci/bin/python",
+    "/workspace/gsa-1808-20261203-r2/bf16-vector-scan-20261211/probe_sub16_compile.py"
+  ],
+  "child_returncode": -15,
+  "reason": "compiler RSS budget exceeded",
+  "compiler_peak_rss_bytes": 13352665088,
+  "last_compiler_command": [
+    "/workspace/gsa-1808-20261203-r2/cann-sdk-9.1.0/tools/bisheng_compiler/bin/bisheng",
+    "/workspace/gsa-1808-20261203-r2/bf16-vector-scan-20261211/tmp/vector-diagnostic/tmpmhzrsqia/kernel.ll",
+    "-o",
+    "/workspace/gsa-1808-20261203-r2/bf16-vector-scan-20261211/tmp/vector-diagnostic/tmpmhzrsqia/kernel.o",
+    "--cce-aicore-arch=dav-c310-vec",
+    "--cce-aicore-only",
+    "-O2",
+    "-cce-bitcode-is-aicore",
+    "-Wno-override-module",
+    "-mllvm",
+    "--cce-vf-auto-sync=global",
+    "-mllvm",
+    "-cce-aicore-dcci-insert-for-scalar=false",
+    "-mllvm",
+    "-cce-vf-aa-between-iters=true",
+    "-mllvm",
+    "-cce-vf-enable-loop-fusion=false",
+    "-cce-link-aicore-ll-module",
+    "/workspace/gsa-1808-20261203-r2/review-1986-20261210/current/compiler-3.6.0/triton/backends/ascend/lib/libdevice.10.bc",
+    "--cce-long-scbz=true",
+    "--cce-aicore-input-parameter-size=1536",
+    "-cce-link-aicore-ll-module",
+    "/workspace/gsa-1808-20261203-r2/review-1986-20261210/current/compiler-3.6.0/triton/backends/ascend/bishengir/lib/meta_op.aiv.c310.O0.bc"
+  ],
+  "compiler_rss_budget_gib": 12.0,
+  "elapsed_seconds": 64.30444379290566
+}

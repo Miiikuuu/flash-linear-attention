@@ -1,0 +1,8 @@
+Current Triton version 3.2.0 is below the recommended 3.3.0 version. Errors may occur and these issues will not be fixed. Please consider upgrading Triton.
+CASE vector-950-legacy normal
+CASE vector-950-legacy zero-scale-large
+CASE vector-950-legacy default-scale-large
+CASE vector-950-legacy power-two-scale-large
+CASE vector-950-legacy negative-scale-large
+CASE vector-950-legacy subnormal-query
+CASE vector-950-legacy zero-query-large-key

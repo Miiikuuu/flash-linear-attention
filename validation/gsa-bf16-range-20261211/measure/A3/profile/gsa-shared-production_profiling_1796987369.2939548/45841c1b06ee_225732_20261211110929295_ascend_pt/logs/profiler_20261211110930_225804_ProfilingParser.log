@@ -1,0 +1,56 @@
+[2026-12-11-11:09:30.076] [INFO] [AscendProfiler_ProfilingParser:97] Profiler logger initialized at: /workspace/gsa-1808-a3-20261204-v6/bf16-bounded-v2-20261211/shared-measure-records/profile/gsa-shared-production_profiling_1796987369.2939548/45841c1b06ee_225732_20261211110929295_ascend_pt/logs/profiler_20261211110930_225804_ProfilingParser.log
+[2026-12-11-11:09:30.117] [INFO] [AscendProfiler_ProfilingParser:100] TorchOpParser start.
+[2026-12-11-11:09:30.117] [INFO] [AscendProfiler_ProfilingParser:82] TaskQueueParser start.
+[2026-12-11-11:09:30.134] [INFO] [AscendProfiler_ProfilingParser:106] TorchOpParser finish.
+[2026-12-11-11:09:30.134] [INFO] [AscendProfiler_ProfilingParser:163] CANNTimelineParser start.
+[2026-12-11-11:09:30.136] [INFO] [AscendProfiler_ProfilingParser:88] TaskQueueParser finish.
+[2026-12-11-11:09:30.137] [INFO] [AscendProfiler_ProfilingParser:62] TreeBuildParser start.
+[2026-12-11-11:09:30.151] [INFO] [AscendProfiler_ProfilingParser:118] DbPreParser start.
+[2026-12-11-11:09:30.153] [INFO] [AscendProfiler_ProfilingParser:70] TreeBuildParser finish.
+[2026-12-11-11:09:30.155] [INFO] [AscendProfiler_ProfilingParser:62] MemoryPrepareParser start.
+[2026-12-11-11:09:30.244] [INFO] [AscendProfiler_ProfilingParser:129] DbPreParser finish.
+[2026-12-11-11:09:30.245] [INFO] [AscendProfiler_ProfilingParser:75] MemoryPrepareParser finish.
+[2026-12-11-11:09:31.499] [INFO] [AscendProfiler_ProfilingParser:173] CANNTimelineParser finish.
+[2026-12-11-11:09:31.505] [INFO] [AscendProfiler_ProfilingParser:175] Read timeline data finish.
+[2026-12-11-11:09:31.520] [INFO] [AscendProfiler_ProfilingParser:32] RelationParser start.
+[2026-12-11-11:09:31.523] [INFO] [AscendProfiler_ProfilingParser:41] RelationParser finish.
+[2026-12-11-11:09:32.545] [INFO] [AscendProfiler_ProfilingParser:40] DbParser start.
+[2026-12-11-11:09:32.562] [INFO] [AscendProfiler_ProfilingParser:27] BasicDbParser start.
+[2026-12-11-11:09:32.569] [INFO] [AscendProfiler_ProfilingParser:40] BasicDbParser finish.
+[2026-12-11-11:09:32.570] [INFO] [AscendProfiler_ProfilingParser:27] FwkApiDbParser start.
+[2026-12-11-11:09:32.570] [INFO] [AscendProfiler_ProfilingParser:32] FwkApiDbParser get fwk api data finish.
+[2026-12-11-11:09:32.570] [INFO] [AscendProfiler_ProfilingParser:34] FwkApiDbParser get api data for db finish.
+[2026-12-11-11:09:32.599] [INFO] [AscendProfiler_ProfilingParser:36] FwkApiDbParser save api data to db finish.
+[2026-12-11-11:09:32.599] [INFO] [AscendProfiler_ProfilingParser:40] FwkApiDbParser finish.
+[2026-12-11-11:09:32.599] [INFO] [AscendProfiler_ProfilingParser:82] MemoryDbParser start.
+[2026-12-11-11:09:32.600] [INFO] [AscendProfiler_ProfilingParser:95] MemoryDbParser finish.
+[2026-12-11-11:09:32.600] [INFO] [AscendProfiler_ProfilingParser:33] GCRecordDbParser start.
+[2026-12-11-11:09:32.600] [INFO] [AscendProfiler_ProfilingParser:41] GCRecordDbParser finish.
+[2026-12-11-11:09:32.600] [INFO] [AscendProfiler_ProfilingParser:36] StepInfoDbParser start.
+[2026-12-11-11:09:32.601] [INFO] [AscendProfiler_ProfilingParser:43] StepInfoDbParser finish.
+[2026-12-11-11:09:32.601] [INFO] [AscendProfiler_ProfilingParser:80] CommunicationDbParser start.
+[2026-12-11-11:09:32.602] [INFO] [AscendProfiler_ProfilingParser:88] CommunicationDbParser finish.
+[2026-12-11-11:09:32.602] [INFO] [AscendProfiler_ProfilingParser:74] TraceStepTimeDbParser start.
+[2026-12-11-11:09:32.603] [INFO] [AscendProfiler_ProfilingParser:83] TraceStepTimeDbParser finish.
+[2026-12-11-11:09:32.603] [INFO] [AscendProfiler_ProfilingParser:64] DbParser finish.
+[2026-12-11-11:09:33.136] [INFO] [AscendProfiler_ProfilingParser:473] ============================================================
+[2026-12-11-11:09:33.136] [INFO] [AscendProfiler_ProfilingParser:474] Task execution completed
+[2026-12-11-11:09:33.136] [INFO] [AscendProfiler_ProfilingParser:475] ============================================================
+[2026-12-11-11:09:33.136] [INFO] [AscendProfiler_ProfilingParser:478] torch_op                  | PTHREAD         | Succeed    | 0.018s | deps: None
+[2026-12-11-11:09:33.136] [INFO] [AscendProfiler_ProfilingParser:478] task_queue                | PTHREAD         | Succeed    | 0.019s | deps: None
+[2026-12-11-11:09:33.136] [INFO] [AscendProfiler_ProfilingParser:478] trace_prepare             | SUB_PROCESS     | Succeed    | 0.147s | deps: torch_op, task_queue
+[2026-12-11-11:09:33.136] [INFO] [AscendProfiler_ProfilingParser:478] build_tree                | PTHREAD         | Succeed    | 0.017s | deps: torch_op, task_queue
+[2026-12-11-11:09:33.136] [INFO] [AscendProfiler_ProfilingParser:478] export                    | SUB_PROCESS     | Succeed    | 2.041s | deps: None
+[2026-12-11-11:09:33.136] [INFO] [AscendProfiler_ProfilingParser:478] timeline                  | PTHREAD|NON_BLOCKING | Succeed    | 1.373s | deps: None
+[2026-12-11-11:09:33.136] [INFO] [AscendProfiler_ProfilingParser:478] relation                  | PTHREAD         | Succeed    | 0.004s | deps: task_queue, timeline
+[2026-12-11-11:09:33.136] [INFO] [AscendProfiler_ProfilingParser:478] memory_prepare            | PTHREAD         | Succeed    | 0.092s | deps: build_tree, task_queue, torch_op
+[2026-12-11-11:09:33.136] [INFO] [AscendProfiler_ProfilingParser:478] analyze                   | SUB_PROCESS     | Succeed    | 1.039s | deps: timeline
+[2026-12-11-11:09:33.136] [INFO] [AscendProfiler_ProfilingParser:478] operator                  | SUB_PROCESS     | Succeed    | 0.038s | deps: build_tree, relation, torch_op
+[2026-12-11-11:09:33.136] [INFO] [AscendProfiler_ProfilingParser:478] trace                     | SUB_PROCESS     | Succeed    | 0.028s | deps: build_tree, trace_prepare, relation, timeline, task_queue
+[2026-12-11-11:09:33.136] [INFO] [AscendProfiler_ProfilingParser:478] kernel                    | SUB_PROCESS     | Succeed    | 0.027s | deps: build_tree, export, relation
+[2026-12-11-11:09:33.136] [INFO] [AscendProfiler_ProfilingParser:478] step_time                 | SUB_PROCESS     | Succeed    | 0.052s | deps: build_tree, timeline, relation, torch_op
+[2026-12-11-11:09:33.136] [INFO] [AscendProfiler_ProfilingParser:478] memory                    | SUB_PROCESS     | Succeed    | 0.033s | deps: export, memory_prepare
+[2026-12-11-11:09:33.136] [INFO] [AscendProfiler_ProfilingParser:478] integrate                 | SUB_PROCESS     | Succeed    | 0.048s | deps: export
+[2026-12-11-11:09:33.136] [INFO] [AscendProfiler_ProfilingParser:478] communication             | SUB_PROCESS     | Succeed    | 0.022s | deps: build_tree, analyze, relation
+[2026-12-11-11:09:33.136] [INFO] [AscendProfiler_ProfilingParser:478] db_prepare                | PTHREAD         | Succeed    | 0.094s | deps: torch_op, task_queue
+[2026-12-11-11:09:33.136] [INFO] [AscendProfiler_ProfilingParser:478] torch_db                  | PTHREAD         | Succeed    | 0.059s | deps: export, memory_prepare, build_tree, analyze, db_prepare

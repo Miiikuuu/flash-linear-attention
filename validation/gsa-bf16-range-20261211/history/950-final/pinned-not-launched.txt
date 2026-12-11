@@ -1,0 +1,1 @@
+Stopped only own sequence controller after legacy production DG nonfinite result. Legacy child continues to preserve complete early/integration records. Pinned stack not yet launched for this candidate; diagnosis takes priority. No correctness failure is waived.

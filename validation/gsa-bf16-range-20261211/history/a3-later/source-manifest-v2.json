@@ -1,0 +1,50 @@
+{
+  "baseline": {
+    "revision": "b6ed1da8b070817bcae3841a46a6513218116465",
+    "files": {
+      "fla/ops/gsa/chunk_fwd.py": "7df82f7738e99bb180c7675d983e834cce68fe5e7f93f73ce5d5065c98aa1553",
+      "fla/ops/gsa/chunk_bwd.py": "37539d36e6682dbe83375998b0bb6b515a2af3a07a02dd04a1f3e93e148710ee",
+      "fla/ops/gsa/chunk.py": "fc5631a957407b7129b81f213e2381a4a8abe6c58fd5983e65b125ee77f1b393",
+      "fla/ops/gsa/naive.py": "f04096f35ca503c80bb11decbc9b0f61dea90335bc10b99232ec19ce408999e3",
+      "fla/ops/common/backends/triton_ascend/chunk_h.py": "7d3e2f3bc9f9c1d6d1e640f7b8794b6d18dada19ebc51bfd08a67cd51eaeba4c",
+      "fla/ops/common/backends/triton_ascend/chunk_o.py": "48be31b6b81cb2b0259e5439fa93168c2c8575f7d3e373be11ae570b29b35fa4",
+      "fla/utils/hardware.py": "4a693d44f07d5dadad93edd65a84905b0cb95e899feff1fd6aab735c23c4f89a",
+      "tests/ops/test_gsa.py": "5ffe50717a5675251c393e7c5bd5e1eb52853654e16edbf88fbe6dfa729755e3",
+      "tests/conftest.py": "2d673bcc707babf7fe97644e71f1d08b05037115252a2b762fc74aff15fd5cac",
+      "benchmarks/ops/registry.py": "829670232e8aa2a344c3e6092a3f7928fd26408df698dc920cadde290582c159",
+      "fla/layers/gsa.py": "9df387e506ca010f5fa9c35599642c7cf6d3026cbc87d74f5e0daf8887aa3d55"
+    }
+  },
+  "bounded-scale-v2": {
+    "revision": "baf7b5cbf8c60d5010021658a9d0f4fb36e919c9",
+    "files": {
+      "fla/ops/gsa/chunk_fwd.py": "c5f5a7a55f1b1f31516a04cf53d73c1554866410f061947309b0f68b53fbff31",
+      "fla/ops/gsa/chunk_bwd.py": "8189d40b84377db9e32a5ae9aa28840dd2bdca07a4b34c34e48e60e264da9b9b",
+      "fla/ops/gsa/chunk.py": "fc5631a957407b7129b81f213e2381a4a8abe6c58fd5983e65b125ee77f1b393",
+      "fla/ops/gsa/naive.py": "f04096f35ca503c80bb11decbc9b0f61dea90335bc10b99232ec19ce408999e3",
+      "fla/ops/common/backends/triton_ascend/chunk_h.py": "7d3e2f3bc9f9c1d6d1e640f7b8794b6d18dada19ebc51bfd08a67cd51eaeba4c",
+      "fla/ops/common/backends/triton_ascend/chunk_o.py": "48be31b6b81cb2b0259e5439fa93168c2c8575f7d3e373be11ae570b29b35fa4",
+      "fla/utils/hardware.py": "4a693d44f07d5dadad93edd65a84905b0cb95e899feff1fd6aab735c23c4f89a",
+      "tests/ops/test_gsa.py": "5ffe50717a5675251c393e7c5bd5e1eb52853654e16edbf88fbe6dfa729755e3",
+      "tests/conftest.py": "2d673bcc707babf7fe97644e71f1d08b05037115252a2b762fc74aff15fd5cac",
+      "benchmarks/ops/registry.py": "829670232e8aa2a344c3e6092a3f7928fd26408df698dc920cadde290582c159",
+      "fla/layers/gsa.py": "9df387e506ca010f5fa9c35599642c7cf6d3026cbc87d74f5e0daf8887aa3d55"
+    }
+  },
+  "integration-v2": {
+    "revision": "c5fa57e5bd107fe205d7140a4ceb7bb4c0abab3c",
+    "files": {
+      "fla/ops/gsa/chunk_fwd.py": "c5f5a7a55f1b1f31516a04cf53d73c1554866410f061947309b0f68b53fbff31",
+      "fla/ops/gsa/chunk_bwd.py": "8189d40b84377db9e32a5ae9aa28840dd2bdca07a4b34c34e48e60e264da9b9b",
+      "fla/ops/gsa/chunk.py": "fc5631a957407b7129b81f213e2381a4a8abe6c58fd5983e65b125ee77f1b393",
+      "fla/ops/gsa/naive.py": "f04096f35ca503c80bb11decbc9b0f61dea90335bc10b99232ec19ce408999e3",
+      "fla/ops/common/backends/triton_ascend/chunk_h.py": "7d3e2f3bc9f9c1d6d1e640f7b8794b6d18dada19ebc51bfd08a67cd51eaeba4c",
+      "fla/ops/common/backends/triton_ascend/chunk_o.py": "e97059d7a96f185a0f4756ec2cfeaaad9840f86c5669707c05283190a0254f03",
+      "fla/utils/hardware.py": "4a693d44f07d5dadad93edd65a84905b0cb95e899feff1fd6aab735c23c4f89a",
+      "tests/ops/test_gsa.py": "5ffe50717a5675251c393e7c5bd5e1eb52853654e16edbf88fbe6dfa729755e3",
+      "tests/conftest.py": "2d673bcc707babf7fe97644e71f1d08b05037115252a2b762fc74aff15fd5cac",
+      "benchmarks/ops/registry.py": "829670232e8aa2a344c3e6092a3f7928fd26408df698dc920cadde290582c159",
+      "fla/layers/gsa.py": "9df387e506ca010f5fa9c35599642c7cf6d3026cbc87d74f5e0daf8887aa3d55"
+    }
+  }
+}

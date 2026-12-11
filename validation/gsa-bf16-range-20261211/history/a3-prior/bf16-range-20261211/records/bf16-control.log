@@ -1,0 +1,10 @@
+Current Triton version 3.2.0 is below the recommended 3.3.0 version. Errors may occur and these issues will not be fixed. Please consider upgrading Triton.
+CASE bf16-control normal
+/workspace/gsa-1808-a3-20261204-v6/bf16-range-20261211/probe_range.py:44: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at build/CMakeFiles/torch_npu.dir/compiler_depend.ts:338.)
+  k = torch.full_like(q, kvalue)
+CASE bf16-control zero-scale-large
+CASE bf16-control default-scale-large
+CASE bf16-control power-two-scale-large
+CASE bf16-control negative-scale-large
+CASE bf16-control subnormal-query
+CASE bf16-control zero-query-large-key

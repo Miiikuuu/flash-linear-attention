@@ -1,0 +1,22 @@
+{
+  "label": "shared-950-pinned",
+  "cases": [
+    {
+      "name": "H2-K16-V16-M8-BT16-state_v_firstFalse",
+      "passed": true
+    },
+    {
+      "name": "H2-K16-V16-M8-BT16-state_v_firstTrue",
+      "passed": true
+    }
+  ],
+  "device": "Ascend950PR_9579",
+  "purpose": "Existing public reference test unchanged, two head/state layouts at sub16 slots and partial chunks. NaN poisoning retained.",
+  "method_sha256": "5f2e47ee28f63ce1c36f0d5579a678b2bcd958af078846e917a9b80da1e39fab",
+  "source_sha256": {
+    "fla/ops/gsa/chunk_fwd.py": "469bd00a5e97ee5fcaa8db125543a45e5a964bb62ca9b1151e5ac03b68d0f6f6",
+    "fla/ops/gsa/chunk_bwd.py": "6f9a7b6009cdd64177a15067b50416d6e9e8a4db0319587647a42e52a3efece3",
+    "tests/ops/test_gsa.py": "5ffe50717a5675251c393e7c5bd5e1eb52853654e16edbf88fbe6dfa729755e3",
+    "tests/conftest.py": "2d673bcc707babf7fe97644e71f1d08b05037115252a2b762fc74aff15fd5cac"
+  }
+}

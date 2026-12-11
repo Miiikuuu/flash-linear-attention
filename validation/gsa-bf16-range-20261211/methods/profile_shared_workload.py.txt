@@ -1,0 +1,67 @@
+# Copyright (c) 2023-2026, Songlin Yang, Yu Zhang, Zhiyuan Li
+#
+# This source code is licensed under the MIT license found in the
+# LICENSE file in the root directory of this source tree.
+# For a list of all contributors, visit:
+#   https://github.com/fla-org/flash-linear-attention/graphs/contributors
+
+import hashlib
+import json
+import math
+import os
+from pathlib import Path
+from unittest.mock import patch
+
+import torch
+from triton.compiler.compiler import CompiledKernel
+
+from benchmarks.ops.registry import generate_inputs, get_op
+from fla.ops.gsa import chunk_gsa
+from fla.utils import IS_NPU
+
+assert IS_NPU and os.environ['FLA_CI_ENV'] == '0'
+assert os.environ['TRITON_F32_DEFAULT'] == 'ieee' and not os.environ.get('TRITON_INTERPRET')
+root = Path(os.environ['GSA_PROFILE_ROOT'])
+config = get_op('chunk_gsa')
+shape_name = 'B2_T1024_H8_D64_M64'
+shape = config.default_shapes[shape_name]
+torch.manual_seed(42)
+inputs = generate_inputs(config, **shape, dtype=torch.bfloat16, device='npu')
+values = tuple(inputs.values())
+options = dict(config.extra_kwargs, state_v_first=True)
+do = torch.randn_like(inputs['v'])
+
+
+def workload():
+    output, _ = chunk_gsa(**inputs, **options)
+    result = torch.autograd.grad(output, values, do)
+    torch.npu.synchronize()
+    return result
+
+
+for _ in range(10):
+    result = workload()
+    del result
+
+launches = []
+original = CompiledKernel.launch_metadata
+
+
+def record_metadata(kernel, grid, stream, *args):
+    workspace = getattr(kernel.metadata, 'workspace_size', None)
+    launches.append({'name': kernel.name, 'grid': list(grid), 'workspace_size_metadata': workspace,
+                     'workspace_times_grid': workspace * math.prod(grid) if workspace is not None else None,
+                     'shared_mem_dynamic_size': getattr(kernel.metadata, 'shared_mem_dynamic_size', None)})
+    return original(kernel, grid, stream, *args)
+
+
+with patch.object(CompiledKernel, 'launch_metadata', record_metadata):
+    result = workload()
+    del result
+report = {'shape_name': shape_name, 'shape': shape, 'seed': 42, 'options': options, 'launches': launches,
+          'method_sha256': hashlib.sha256((root / 'profile_shared_workload.py').read_bytes()).hexdigest(),
+          'note': 'Metadata observation only; workspace_times_grid is derived, not a whole-operator live peak.',
+          'source_sha256': {f: hashlib.sha256(Path(f).read_bytes()).hexdigest() for f in [
+              'fla/ops/gsa/chunk_fwd.py', 'fla/ops/gsa/chunk_bwd.py', 'fla/ops/gla/chunk.py',
+              'fla/ops/utils/triton_ascend/cumsum.py']}}
+(root / 'shared-measure-records' / 'launches.json').write_text(json.dumps(report, indent=2) + '\n')

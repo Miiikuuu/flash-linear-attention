@@ -1,0 +1,9 @@
+Current Triton version 3.2.0 is below the recommended 3.3.0 version. Errors may occur and these issues will not be fixed. Please consider upgrading Triton.
+CASE store-order-1 dense-sign1
+/workspace/gsa-1808-a3-20261204-v6/bf16-bounded-v2-20261211/probe_range_backward_diagnose.py:42: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at build/CMakeFiles/torch_npu.dir/compiler_depend.ts:338.)
+  k = torch.zeros_like(q)
+CASE store-order-1 dense-sign-1
+CASE store-order-1 dense-sign0
+CASE store-order-1 packed-sign1
+CASE store-order-1 packed-sign-1
+CASE store-order-1 packed-sign0

@@ -1,0 +1,19 @@
+Current Triton version 3.2.0 is below the recommended 3.3.0 version. Errors may occur and these issues will not be fixed. Please consider upgrading Triton.
+CASE masked-950-legacy dense-bt16-small-slots
+/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/torch/autograd/graph.py:841: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:423.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+CASE masked-950-legacy dense-bt32-odd-implicit
+[W1211 10:02:33.075482888 VariableFallbackKernel.cpp:250] Warning: CAUTION: The operator 'aten::_logcumsumexp' is not currently supported on the NPU backend and will fall back to run on the CPU. This may have performance implications. (function npu_cpu_fallback)
+CASE masked-950-legacy dense-bt64-multi-value-tiles
+CASE masked-950-legacy dense-bt64-supported-multi-value-tiles
+CASE masked-950-legacy dense-gqa-explicit
+CASE masked-950-legacy packed-empty-explicit
+Traceback (most recent call last):
+  File "/workspace/gsa-1808-20261203-r2/bf16-vector-scan-20261211/extra_bf16_cases_v2.py", line 53, in <module>
+    function(*args)
+  File "/workspace/gsa-1808-20261203-r2/bf16-vector-scan-20261211/masked-constant/tests/ops/test_gsa.py", line 520, in test_chunk_varlen
+    assert_close('dg', ref_dg, tri_dg, 0.008 if HQ != H else 0.005)
+  File "/workspace/gsa-1808-20261203-r2/bf16-vector-scan-20261211/masked-constant/fla/utils/testing.py", line 41, in assert_close
+    assert error_rate < ratio, msg
+           ^^^^^^^^^^^^^^^^^^
+AssertionError:               dg diff: 0.250000 ratio: 0.007294

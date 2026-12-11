@@ -1,0 +1,116 @@
+[
+  {
+    "case": "B2_T65_H8_D64_M64",
+    "forward": {
+      "vector-products": {
+        "median_ms": 3.0752349994145334,
+        "run_medians_ms": [
+          3.0715999891981483,
+          3.0774649931117892
+        ],
+        "peaks_bytes": [
+          5787648,
+          5787648
+        ],
+        "samples": 200
+      },
+      "shared-scan": {
+        "median_ms": 3.0905400635674596,
+        "run_medians_ms": [
+          3.131164994556457,
+          3.052990010473877
+        ],
+        "peaks_bytes": [
+          5787648,
+          5787648
+        ],
+        "samples": 200
+      },
+      "percent_change": 0.49768762894022434
+    },
+    "training": {
+      "vector-products": {
+        "median_ms": 7.919419964309782,
+        "run_medians_ms": [
+          7.911715016234666,
+          7.929700019303709
+        ],
+        "peaks_bytes": [
+          8194048,
+          8194048
+        ],
+        "samples": 200
+      },
+      "shared-scan": {
+        "median_ms": 7.890655018854886,
+        "run_medians_ms": [
+          7.935555011499673,
+          7.862800033763051
+        ],
+        "peaks_bytes": [
+          8194048,
+          8194048
+        ],
+        "samples": 200
+      },
+      "percent_change": -0.36322035685100174
+    }
+  },
+  {
+    "case": "B2_T1024_H8_D64_M64",
+    "forward": {
+      "vector-products": {
+        "median_ms": 36.04585997527465,
+        "run_medians_ms": [
+          35.982344998046756,
+          36.19579499354586
+        ],
+        "peaks_bytes": [
+          54530048,
+          54530048
+        ],
+        "samples": 200
+      },
+      "shared-scan": {
+        "median_ms": 36.08429996529594,
+        "run_medians_ms": [
+          35.99518002010882,
+          36.21304000262171
+        ],
+        "peaks_bytes": [
+          54530048,
+          54530048
+        ],
+        "samples": 200
+      },
+      "percent_change": 0.10664190020062136
+    },
+    "training": {
+      "vector-products": {
+        "median_ms": 102.43836499284953,
+        "run_medians_ms": [
+          102.23685001255944,
+          102.46980004012585
+        ],
+        "peaks_bytes": [
+          94382080,
+          94382080
+        ],
+        "samples": 200
+      },
+      "shared-scan": {
+        "median_ms": 102.20600495813414,
+        "run_medians_ms": [
+          102.21301496494561,
+          102.19772497657686
+        ],
+        "peaks_bytes": [
+          94382080,
+          94382080
+        ],
+        "samples": 200
+      },
+      "percent_change": -0.22682911302968067
+    }
+  }
+]

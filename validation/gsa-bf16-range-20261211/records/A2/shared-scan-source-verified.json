@@ -1,0 +1,12 @@
+{
+  "revision": "311fbb22f63f7afefc8a8ce8a9a71178ea887a18",
+  "files": {
+    "fla/ops/gsa/chunk_fwd.py": "469bd00a5e97ee5fcaa8db125543a45e5a964bb62ca9b1151e5ac03b68d0f6f6",
+    "fla/ops/gsa/chunk_bwd.py": "6f9a7b6009cdd64177a15067b50416d6e9e8a4db0319587647a42e52a3efece3",
+    "fla/ops/gla/chunk.py": "a79c1378bcfafbb624070f3e17103819e64b88e475ce729b26da05b5c5cb4b62",
+    "tests/ops/test_gsa.py": "5ffe50717a5675251c393e7c5bd5e1eb52853654e16edbf88fbe6dfa729755e3",
+    "tests/conftest.py": "2d673bcc707babf7fe97644e71f1d08b05037115252a2b762fc74aff15fd5cac",
+    "fla/ops/utils/triton_ascend/cumsum.py": "a3996153b3e0e48a14d536ee4e63ead00848a786d67dc2ce514f592ba4d06082"
+  },
+  "patch_sha256": "6ca4b2715b904b09ee7c4c60079dbbb82a6b6637ec154ea535383cee8cac8ddd"
+}

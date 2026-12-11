@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -euo pipefail
+r=$1
+p=$2
+tag=$3
+py=${4:-"$r/env-task/bin/python"}
+compiler=${5:-}
+cache=${6:-"$r/triton-cache"}
+for attempt in $(seq 1 900); do
+    if [ -f "$p/$tag-records/finished" ]; then break; fi
+    sleep 5
+done
+test -f "$p/$tag-records/finished"
+source "$r/task-cann-env-v5.sh" "$r"
+export LC_ALL=C.UTF-8 FLA_CI_ENV=0 TRITON_F32_DEFAULT=ieee ASCEND_RT_VISIBLE_DEVICES=0
+export MAX_JOBS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+export TMPDIR="$p/tmp/shared-integration" TRITON_CACHE_DIR="$cache" GSA_PROFILE_ROOT="$p"
+unset TRITON_INTERPRET FLA_DISABLE_BACKEND_DISPATCH SKIP_TEST_CHUNK_VARLEN
+mkdir -p "$TMPDIR"
+cd "$p/shared-integration"
+export PYTHONPATH="$PWD${compiler:+:$compiler}:$task_sdk/python/site-packages:$task_sdk/$task_arch-linux/python/site-packages:$TBE_IMPL_PATH"
+mkdir -p "$p/production-diagnostic-records"
+records="$p/$tag-integration-records"
+mkdir -p "$records"
+set +e
+python3 "$p/run_with_compiler_budget.py" --report "$records/resource.json" --timeout 1800 --compiler-rss-gib 12 -- "$py" -m pytest tests/ops/common/test_chunk_o.py tests/ops/test_gsa.py -k 'chunk_bwd_dv or chunk_stages or (test_chunk and bfloat16)' -q -ra -o faulthandler_timeout=120 --junitxml="$records/integration.xml" > "$records/integration.log" 2>&1
+result=$?
+printf '%s\n' "$result" > "$records/integration.exit"
+printf 'finished\n' > "$records/finished"

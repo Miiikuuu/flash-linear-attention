@@ -1,0 +1,68 @@
+# Copyright (c) 2023-2026, Songlin Yang, Yu Zhang, Zhiyuan Li
+#
+# This source code is licensed under the MIT license found in the
+# LICENSE file in the root directory of this source tree.
+# For a list of all contributors, visit:
+#   https://github.com/fla-org/flash-linear-attention/graphs/contributors
+
+import hashlib
+import importlib.metadata
+import importlib.util
+import json
+import os
+import sys
+from pathlib import Path
+
+import pytest
+import torch
+
+from fla.ops.gsa.chunk_fwd import chunk_gsa_fwd_k
+from fla.utils import IS_NPU
+
+assert IS_NPU and torch.npu.is_available() and os.environ['FLA_CI_ENV'] == '0'
+root, out, label = Path.cwd(), Path(sys.argv[1]), sys.argv[2]
+spec = importlib.util.spec_from_file_location('range_guard', root / 'tests/conftest.py')
+guard = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(guard)
+cases = [
+    ('normal', 1., 0.25, 32**-0.5),
+    ('zero-scale-large', 4e18, 4e18, 0.),
+    ('default-scale-large', 4e18, 4e18, 32**-0.5),
+    ('power-two-scale-large', 4e18, 4e18, 0.03125),
+    ('negative-scale-large', 4e18, 4e18, -(32**-0.5)),
+    ('subnormal-query', 2.**-130, 1., 32**-0.5),
+    ('zero-query-large-key', 0., 4e18, 32**-0.5),
+]
+rows = []
+with pytest.MonkeyPatch.context() as patch:
+    patch.setattr(torch, 'empty', guard._guarded_empty)
+    patch.setattr(torch, 'empty_like', guard._guarded_empty_like)
+    patch.setattr(torch.Tensor, 'new_empty', guard._guarded_new_empty)
+    for name, qvalue, kvalue, scale in cases:
+        print('CASE', label, name, flush=True)
+        q = torch.full((1, 1, 1, 32), qvalue, dtype=torch.bfloat16, device='npu')
+        k = torch.full_like(q, kvalue)
+        v = torch.ones(1, 1, 1, 16, dtype=torch.bfloat16, device='npu')
+        g = torch.zeros_like(v, dtype=torch.float32)
+        h0 = torch.zeros(1, 1, 32, 16, device='npu', dtype=torch.float32)
+        _, state, actual = chunk_gsa_fwd_k(q, k, v, g, scale, h0, True, False, chunk_size=16)
+        torch.npu.synchronize()
+        expected = (q.cpu().double() * k.cpu().double()).sum(-1, keepdim=True) * scale
+        expected = expected.expand_as(actual.cpu())
+        result = actual.cpu().double()
+        finite = torch.isfinite(result).all().item()
+        max_abs = (result - expected).abs().max().item()
+        relative = ((result - expected).square().mean().sqrt() / (expected.square().mean().sqrt() + 1e-8)).item()
+        passed = finite and (relative < 0.005 or max_abs <= 1e-6)
+        rows.append({'name': name, 'scale': scale, 'q_bf16': q.cpu().flatten()[0].item(),
+                     'k_bf16': k.cpu().flatten()[0].item(), 'expected_finite': torch.isfinite(expected).all().item(),
+                     'actual_finite': finite, 'actual_first': result.flatten()[0].item() if finite else None,
+                     'max_abs': max_abs if finite else None, 'relative_rms_float64': relative if finite else None,
+                     'passed': passed, 'state_finite': torch.isfinite(state).all().item()})
+report = {'label': label, 'purpose': 'Native first-stage finite-range diagnostic, not complete public GSA acceptance.',
+          'device': torch.npu.get_device_name(0), 'cases': rows,
+          'versions': {n: importlib.metadata.version(n) for n in ['torch', 'torch-npu', 'triton-ascend']},
+          'flags': {n: os.environ.get(n) for n in ['FLA_CI_ENV', 'TRITON_F32_DEFAULT', 'TRITON_INTERPRET', 'FLA_DISABLE_BACKEND_DISPATCH', 'SKIP_TEST_CHUNK_VARLEN']},
+          'source_sha256': {f: hashlib.sha256((root/f).read_bytes()).hexdigest() for f in ['fla/ops/gsa/chunk_fwd.py', 'tests/conftest.py']}}
+(out / f'{label}.json').write_text(json.dumps(report, indent=2) + '\n')
+sys.exit(0 if all(row['passed'] for row in rows) else 1)

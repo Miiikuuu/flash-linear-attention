@@ -1,0 +1,116 @@
+{
+  "purpose": "CPU exhaustive operand-scaling algebra check only; not dot/reduction, backward or NPU acceptance.",
+  "torch": "2.11.0+cu130",
+  "cases": [
+    {
+      "scale": 0.12909944487358058,
+      "query_factor": 0.125,
+      "finite_bf16_inputs": 65280,
+      "safe_inputs": 64258,
+      "safe_nonexact_products": 0,
+      "old_rounded_predicate_false_safe_count": 2,
+      "old_rounded_predicate_counterexamples": [
+        {
+          "query": 9.367220608115104e-38,
+          "exact_product": 1.170902576014388e-38,
+          "stored": 1.1754943508222875e-38
+        },
+        {
+          "query": -9.367220608115104e-38,
+          "exact_product": -1.170902576014388e-38,
+          "stored": -1.1754943508222875e-38
+        }
+      ]
+    },
+    {
+      "scale": -0.12909944487358058,
+      "query_factor": -0.125,
+      "finite_bf16_inputs": 65280,
+      "safe_inputs": 64258,
+      "safe_nonexact_products": 0,
+      "old_rounded_predicate_false_safe_count": 2,
+      "old_rounded_predicate_counterexamples": [
+        {
+          "query": 9.367220608115104e-38,
+          "exact_product": -1.170902576014388e-38,
+          "stored": -1.1754943508222875e-38
+        },
+        {
+          "query": -9.367220608115104e-38,
+          "exact_product": 1.170902576014388e-38,
+          "stored": 1.1754943508222875e-38
+        }
+      ]
+    },
+    {
+      "scale": 0.1,
+      "query_factor": 0.0625,
+      "finite_bf16_inputs": 65280,
+      "safe_inputs": 64002,
+      "safe_nonexact_products": 0,
+      "old_rounded_predicate_false_safe_count": 2,
+      "old_rounded_predicate_counterexamples": [
+        {
+          "query": 1.8734441216230207e-37,
+          "exact_product": 1.170902576014388e-38,
+          "stored": 1.1754943508222875e-38
+        },
+        {
+          "query": -1.8734441216230207e-37,
+          "exact_product": -1.170902576014388e-38,
+          "stored": -1.1754943508222875e-38
+        }
+      ]
+    },
+    {
+      "scale": 1.5,
+      "query_factor": 1.0,
+      "finite_bf16_inputs": 65280,
+      "safe_inputs": 65026,
+      "safe_nonexact_products": 0,
+      "old_rounded_predicate_false_safe_count": 0,
+      "old_rounded_predicate_counterexamples": []
+    },
+    {
+      "scale": 3.0,
+      "query_factor": 2.0,
+      "finite_bf16_inputs": 65280,
+      "safe_inputs": 64898,
+      "safe_nonexact_products": 0,
+      "old_rounded_predicate_false_safe_count": 0,
+      "old_rounded_predicate_counterexamples": []
+    },
+    {
+      "scale": 2.0571151139390031e-38,
+      "query_factor": 1.1754943508222875e-38,
+      "finite_bf16_inputs": 65280,
+      "safe_inputs": 32770,
+      "safe_nonexact_products": 0,
+      "old_rounded_predicate_false_safe_count": 2,
+      "old_rounded_predicate_counterexamples": [
+        {
+          "query": 0.99609375,
+          "exact_product": 1.170902576014388e-38,
+          "stored": 1.1754943508222875e-38
+        },
+        {
+          "query": -0.99609375,
+          "exact_product": -1.170902576014388e-38,
+          "stored": -1.1754943508222875e-38
+        }
+      ]
+    },
+    {
+      "scale": 2.5521177519070385e+38,
+      "query_factor": 1.7014118346046923e+38,
+      "finite_bf16_inputs": 65280,
+      "safe_inputs": 32768,
+      "safe_nonexact_products": 0,
+      "old_rounded_predicate_false_safe_count": 0,
+      "old_rounded_predicate_counterexamples": []
+    }
+  ],
+  "fallback_cases": 9,
+  "source_sha256": "c5f5a7a55f1b1f31516a04cf53d73c1554866410f061947309b0f68b53fbff31",
+  "method_sha256": "60b6e04eaaf8f14c89158bfe8e75f6c115c31ad43f55c1eb0e20e60aa5a7bae6"
+}

@@ -1,0 +1,15 @@
+{
+  "revision": "26bdbec962ab896dc72cb29ced0da422c9d8a5fa",
+  "files": {
+    "fla/ops/gsa/chunk_fwd.py": "469bd00a5e97ee5fcaa8db125543a45e5a964bb62ca9b1151e5ac03b68d0f6f6",
+    "fla/ops/gsa/chunk_bwd.py": "3dccffa9e55973feacd8d32921d8e44b5a4f8f333a725b91ab5e14ccc73fb0f6",
+    "fla/ops/gla/chunk.py": "a79c1378bcfafbb624070f3e17103819e64b88e475ce729b26da05b5c5cb4b62",
+    "fla/ops/common/backends/triton_ascend/chunk_o.py": "e97059d7a96f185a0f4756ec2cfeaaad9840f86c5669707c05283190a0254f03",
+    "fla/utils/env.py": "903bd4dbafe83aff24956e294e1e9cc4dcbe7a92c97b93a01e405f1d31ebd096",
+    "tests/utils/test_env.py": "c82c80183d6112a042563a7c179eeb20ddb01bb7d7a398a63bdb5c7228a780d3",
+    "tests/ops/common/test_chunk_o.py": "d60559c8ebc5626399d21dd6409812fc4bcb2b094f769676854742e9f7b202d6",
+    "tests/ops/test_gsa.py": "5ffe50717a5675251c393e7c5bd5e1eb52853654e16edbf88fbe6dfa729755e3",
+    "tests/conftest.py": "2d673bcc707babf7fe97644e71f1d08b05037115252a2b762fc74aff15fd5cac"
+  },
+  "patch_sha256": "53071a4bde8ee30b6fe8ecb9d3397787e377b2352bd3d7f7af791348d96fc8ad"
+}

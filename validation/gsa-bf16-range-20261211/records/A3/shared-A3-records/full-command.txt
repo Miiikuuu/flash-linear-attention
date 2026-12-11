@@ -1,0 +1,1 @@
+/workspace/gsa-1808-a3-20261204-v6/env-task/bin/python -m pytest tests/ops/test_gsa.py tests/ops/test_gla.py tests/ops/common/test_chunk_h.py -q -ra -o faulthandler_timeout=120 --junitxml=/workspace/gsa-1808-a3-20261204-v6/bf16-bounded-v2-20261211/shared-A3-records/full.xml 

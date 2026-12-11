@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+set -euo pipefail
+r=$1
+p=$2
+for attempt in $(seq 1 900); do
+    if [ -f "$p/shared-A3-heads-records/finished" ]; then break; fi
+    sleep 5
+done
+records="$p/shared-measure-records"
+mkdir -p "$records"
+for gate in range mixed backward production extra repeat full; do
+    if [ ! -f "$p/shared-A3-records/$gate.exit" ] || [ "$(cat "$p/shared-A3-records/$gate.exit")" != 0 ]; then
+        printf 'Measurement not run: %s gate did not pass.\n' "$gate" > "$records/not-run.txt"
+        exit 1
+    fi
+done
+test "$(cat "$p/shared-A3-integration-records/integration.exit")" = 0
+test "$(cat "$p/shared-A3-heads-records/heads.exit")" = 0
+source "$r/task-cann-env-v5.sh" "$r"
+export LC_ALL=C.UTF-8 FLA_CI_ENV=0 TRITON_F32_DEFAULT=ieee ASCEND_RT_VISIBLE_DEVICES=0
+export MAX_JOBS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+export TMPDIR="$p/tmp/shared-measure" TRITON_CACHE_DIR="$r/triton-cache" GSA_PROFILE_ROOT="$p"
+export PATH="$task_sdk/tools/profiler/bin:$PATH"
+unset TRITON_INTERPRET FLA_DISABLE_BACKEND_DISPATCH SKIP_TEST_CHUNK_VARLEN
+mkdir -p "$TMPDIR"
+set +e
+index=0
+qualified=true
+cd "$p/vector-products"
+export PYTHONPATH="$PWD:$task_sdk/python/site-packages:$task_sdk/$task_arch-linux/python/site-packages:$TBE_IMPL_PATH"
+python3 "$p/run_with_compiler_budget.py" --report "$records/baseline-heads.resource.json" --timeout 1200 --compiler-rss-gib 12 -- "$r/env-task/bin/python" "$p/probe_sub16_heads.py" "$records" baseline-products > "$records/baseline-heads.log" 2>&1
+baseline_result=$?
+printf '%s\n' "$baseline_result" > "$records/baseline-heads.exit"
+if [ "$baseline_result" = 0 ]; then
+    source_sequence="vector-products shared-scan shared-scan vector-products"
+else
+    source_sequence="shared-scan shared-scan"
+    printf 'No comparison: additional baseline heads gate failed. Candidate absolute measurements only.\n' > "$records/baseline-not-qualified.txt"
+fi
+for source_tree in $source_sequence; do
+    index=$((index + 1))
+    cd "$p/$source_tree"
+    export PYTHONPATH="$PWD:$task_sdk/python/site-packages:$task_sdk/$task_arch-linux/python/site-packages:$TBE_IMPL_PATH"
+    timeout --signal=TERM --kill-after=20s 1200 "$r/env-task/bin/python" "$p/probe_production.py" "$records" "$source_tree-$index" --measure > "$records/$index.log" 2>&1
+    result=$?
+    printf '%s\n' "$result" > "$records/$index.exit"
+    if [ "$result" != 0 ]; then qualified=false; fi
+done
+if "$qualified"; then
+    cd "$p/shared-scan"
+    export PYTHONPATH="$PWD:$task_sdk/python/site-packages:$task_sdk/$task_arch-linux/python/site-packages:$TBE_IMPL_PATH"
+    timeout --signal=TERM --kill-after=20s 1200 "$r/env-task/bin/python" .agents/skills/fla-ascend-performance/scripts/profile_npu.py --name gsa-shared-production --out-dir "$records/profile" --metrics PipeUtilization --analyze --kernel-filter chunk_gsa --exec-file "$p/profile_shared_workload.py" > "$records/profile.log" 2>&1
+    result=$?
+    printf '%s\n' "$result" > "$records/profile.exit"
+fi
+printf 'finished\n' > "$records/finished"

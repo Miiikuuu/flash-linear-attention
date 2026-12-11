@@ -1,0 +1,20 @@
+/workspace/gsa-1808-20261203-r2/review-1986-20261210/current/compiler-3.6.0/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/workspace/gsa-1808-20261203-r2/review-1986-20261210/current/compiler-3.6.0/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/workspace/gsa-1808-20261203-r2/review-1986-20261210/current/compiler-3.6.0/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+[W1211 10:48:33.869519353 Module.cpp:235] Warning: AclrtGetDeviceInfo failed to get total global memory, error code is 507899. The possible cause is that the driver version is too old or does not match CANN. Fall back to aclrtGetMemInfo. Please upgrade the driver to the matching version. (function operator())
+CASE shared-950-pinned dense-bt16-small-slots
+/workspace/gsa-1808-20261203-r2/review-1986-completion-20261210/env-ci/lib/python3.12/site-packages/torch/autograd/graph.py:865: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:437.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+CASE shared-950-pinned dense-bt32-odd-implicit
+[W1211 10:48:38.369692734 VariableFallbackKernel.cpp:257] Warning: CAUTION: The operator 'aten::_logcumsumexp' is not currently supported on the NPU backend and will fall back to run on the CPU. This may have performance implications. (function npu_cpu_fallback)
+[WARNING] AutoBlockify disabled for kernel 'chunk_gsa_bwd_kernel_dqkvg'. Unsafe ops: loads with volatile. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+CASE shared-950-pinned dense-bt64-multi-value-tiles
+CASE shared-950-pinned dense-bt64-supported-multi-value-tiles
+[WARNING] AutoBlockify disabled for kernel 'chunk_gsa_bwd_kernel_dqkvg'. Unsafe ops: loads with volatile. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+CASE shared-950-pinned dense-gqa-explicit
+[WARNING] AutoBlockify disabled for kernel 'chunk_gsa_bwd_kernel_dqkvg'. Unsafe ops: loads with volatile. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+CASE shared-950-pinned packed-empty-explicit
+[WARNING] AutoBlockify disabled for kernel 'chunk_gsa_bwd_kernel_dqkvg'. Unsafe ops: loads with volatile. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.

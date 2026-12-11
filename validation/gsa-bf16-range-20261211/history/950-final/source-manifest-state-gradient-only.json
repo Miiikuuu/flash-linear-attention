@@ -1,0 +1,11 @@
+{
+  "revision": "f2ba8ccfc9ed41ff166dafd56a6eb651999e9779",
+  "files": {
+    "fla/ops/gsa/chunk_fwd.py": "469bd00a5e97ee5fcaa8db125543a45e5a964bb62ca9b1151e5ac03b68d0f6f6",
+    "fla/ops/gsa/chunk_bwd.py": "cf895fe38a3f8f18815f0f814644f7d3d78fc3a5760677a64e9b81c54a636b88",
+    "fla/ops/gla/chunk.py": "a79c1378bcfafbb624070f3e17103819e64b88e475ce729b26da05b5c5cb4b62",
+    "tests/ops/test_gsa.py": "5ffe50717a5675251c393e7c5bd5e1eb52853654e16edbf88fbe6dfa729755e3",
+    "tests/conftest.py": "2d673bcc707babf7fe97644e71f1d08b05037115252a2b762fc74aff15fd5cac"
+  },
+  "archive_sha256": "8baffe5b29fab65b0345a96923332d20a97024d3e8cf7b3a27be52fe2dad0b9b"
+}

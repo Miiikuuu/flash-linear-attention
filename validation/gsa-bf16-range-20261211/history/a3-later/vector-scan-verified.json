@@ -1,0 +1,34 @@
+{
+  "checked_files": 16,
+  "archives": 2,
+  "manifest": {
+    "vector-scan": {
+      "revision": "e2e1315e8ed48db65ab93a3c13a938616df88103",
+      "files": {
+        "fla/ops/gsa/chunk_fwd.py": "469bd00a5e97ee5fcaa8db125543a45e5a964bb62ca9b1151e5ac03b68d0f6f6",
+        "fla/ops/gsa/chunk_bwd.py": "2e36724a32bba87385a46510d34bc804046c540df22322ef16b581abcbfa2b78",
+        "fla/ops/gla/chunk.py": "ed563dacc12ea6593e9d8c0d52ede81d944b12f4504cbacc0593c577df904c9f",
+        "fla/ops/common/backends/triton_ascend/chunk_o.py": "48be31b6b81cb2b0259e5439fa93168c2c8575f7d3e373be11ae570b29b35fa4",
+        "fla/utils/env.py": "0bb3a8da050975b0fbd86bee9b8e722d63bbbe9a605b6ad9816dd28533f9874d",
+        "fla/utils/hardware.py": "4a693d44f07d5dadad93edd65a84905b0cb95e899feff1fd6aab735c23c4f89a",
+        "tests/ops/test_gsa.py": "5ffe50717a5675251c393e7c5bd5e1eb52853654e16edbf88fbe6dfa729755e3",
+        "tests/conftest.py": "2d673bcc707babf7fe97644e71f1d08b05037115252a2b762fc74aff15fd5cac"
+      },
+      "archive_sha256": "c066faffdb8e8dbb396ee7f924a572ecce7737f00f74eee28b717ad274eb34af"
+    },
+    "vector-scan-integration": {
+      "revision": "7fb26a89ca41606d306944e9155f403d50a05850",
+      "files": {
+        "fla/ops/gsa/chunk_fwd.py": "469bd00a5e97ee5fcaa8db125543a45e5a964bb62ca9b1151e5ac03b68d0f6f6",
+        "fla/ops/gsa/chunk_bwd.py": "2e36724a32bba87385a46510d34bc804046c540df22322ef16b581abcbfa2b78",
+        "fla/ops/gla/chunk.py": "ed563dacc12ea6593e9d8c0d52ede81d944b12f4504cbacc0593c577df904c9f",
+        "fla/ops/common/backends/triton_ascend/chunk_o.py": "e97059d7a96f185a0f4756ec2cfeaaad9840f86c5669707c05283190a0254f03",
+        "fla/utils/env.py": "903bd4dbafe83aff24956e294e1e9cc4dcbe7a92c97b93a01e405f1d31ebd096",
+        "fla/utils/hardware.py": "4a693d44f07d5dadad93edd65a84905b0cb95e899feff1fd6aab735c23c4f89a",
+        "tests/ops/test_gsa.py": "5ffe50717a5675251c393e7c5bd5e1eb52853654e16edbf88fbe6dfa729755e3",
+        "tests/conftest.py": "2d673bcc707babf7fe97644e71f1d08b05037115252a2b762fc74aff15fd5cac"
+      },
+      "archive_sha256": "870a0f2491691f7d6fcd977e013c4404d2b2ae5e85cbcd673b87d72a2b11f9aa"
+    }
+  }
+}

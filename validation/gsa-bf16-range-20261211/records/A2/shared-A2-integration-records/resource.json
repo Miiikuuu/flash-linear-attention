@@ -1,0 +1,22 @@
+{
+  "command": [
+    "/workspace/gsa-1986-review-20261210/env-task/bin/python",
+    "-m",
+    "pytest",
+    "tests/ops/common/test_chunk_o.py",
+    "tests/ops/test_gsa.py",
+    "-k",
+    "chunk_bwd_dv or chunk_stages or (test_chunk and bfloat16)",
+    "-q",
+    "-ra",
+    "-o",
+    "faulthandler_timeout=120",
+    "--junitxml=/workspace/gsa-1986-review-20261210/bf16-vector-scan-20261211/shared-A2-integration-records/integration.xml"
+  ],
+  "child_returncode": 0,
+  "reason": null,
+  "compiler_peak_rss_bytes": 0,
+  "last_compiler_command": null,
+  "compiler_rss_budget_gib": 12.0,
+  "elapsed_seconds": 39.138545179739594
+}

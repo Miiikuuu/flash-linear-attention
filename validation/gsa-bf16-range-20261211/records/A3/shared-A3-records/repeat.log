@@ -1,0 +1,5 @@
+Current Triton version 3.2.0 is below the recommended 3.3.0 version. Errors may occur and these issues will not be fixed. Please consider upgrading Triton.
+/workspace/gsa-1808-a3-20261204-v6/bf16-bounded-v2-20261211/shared-scan/tests/ops/test_gsa.py:322: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at build/CMakeFiles/torch_npu.dir/compiler_depend.ts:338.)
+  dhkt = torch.randn_like(hk0)
+[W1211 10:50:04.616892200 compiler_depend.ts:250] Warning: CAUTION: The operator 'aten::_logcumsumexp' is not currently supported on the NPU backend and will fall back to run on the CPU. This may have performance implications. (function npu_cpu_fallback)
+[WARNING] AutoBlockify disabled for kernel 'chunk_gsa_bwd_kernel_dqkvg'. Unsafe ops: loads with volatile. Enabling may cause correctness issues. To force enable: set has_auto_blockify_blacklist_op=False.

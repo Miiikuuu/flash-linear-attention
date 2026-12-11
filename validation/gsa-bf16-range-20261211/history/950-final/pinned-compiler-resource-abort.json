@@ -1,0 +1,37 @@
+{
+  "reason": "Own pinned3.6 extra small-slots compilation exceeded 7 minutes and bisheng RSS33,434,944KiB on32GiB container; stop before OOM. Not a correctness pass or skip.",
+  "processes": {
+    "290580": {
+      "ppid": 1,
+      "comm": "bash",
+      "rss_bytes": 1601536
+    },
+    "296591": {
+      "ppid": 290580,
+      "comm": "bash",
+      "rss_bytes": 1740800
+    },
+    "299685": {
+      "ppid": 296591,
+      "comm": "timeout",
+      "rss_bytes": 335872
+    },
+    "299686": {
+      "ppid": 299685,
+      "comm": "python",
+      "rss_bytes": 611098624
+    },
+    "301802": {
+      "ppid": 299686,
+      "comm": "bishengir-compi",
+      "rss_bytes": 385024
+    },
+    "301823": {
+      "ppid": 301802,
+      "comm": "bisheng",
+      "rss_bytes": 34084892672
+    }
+  },
+  "cgroup_usage": "34206961664",
+  "cgroup_limit": "34359738368"
+}

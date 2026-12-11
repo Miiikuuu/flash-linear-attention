@@ -1,0 +1,106 @@
+{
+  "shared-A3": {
+    "full": {
+      "tests": "124",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "5",
+      "time": "311.959"
+    },
+    "integration": {
+      "tests": "21",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "10.500"
+    },
+    "heads": [
+      {
+        "name": "H2-K16-V16-M8-BT16-state_v_firstFalse",
+        "passed": true
+      },
+      {
+        "name": "H2-K16-V16-M8-BT16-state_v_firstTrue",
+        "passed": true
+      }
+    ]
+  },
+  "shared-A2": {
+    "full": {
+      "tests": "124",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "5",
+      "time": "529.414"
+    },
+    "integration": {
+      "tests": "21",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "14.955"
+    },
+    "heads": [
+      {
+        "name": "H2-K16-V16-M8-BT16-state_v_firstFalse",
+        "passed": true
+      },
+      {
+        "name": "H2-K16-V16-M8-BT16-state_v_firstTrue",
+        "passed": true
+      }
+    ]
+  },
+  "shared-950-pinned": {
+    "full": {
+      "tests": "124",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "5",
+      "time": "1286.421"
+    },
+    "integration": {
+      "tests": "21",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "2.611"
+    },
+    "heads": [
+      {
+        "name": "H2-K16-V16-M8-BT16-state_v_firstFalse",
+        "passed": true
+      },
+      {
+        "name": "H2-K16-V16-M8-BT16-state_v_firstTrue",
+        "passed": true
+      }
+    ]
+  },
+  "shared-950-legacy": {
+    "full": {
+      "tests": "124",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "5",
+      "time": "231.449"
+    },
+    "integration": {
+      "tests": "21",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "7.800"
+    },
+    "heads": [
+      {
+        "name": "H2-K16-V16-M8-BT16-state_v_firstFalse",
+        "passed": true
+      },
+      {
+        "name": "H2-K16-V16-M8-BT16-state_v_firstTrue",
+        "passed": true
+      }
+    ]
+  }
+}

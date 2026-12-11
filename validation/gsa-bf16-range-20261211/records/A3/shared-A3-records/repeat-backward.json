@@ -1,0 +1,435 @@
+{
+  "purpose": "Original reference gate, repeated backward on one retained graph, input immutability and Python allocation dtypes. Compiler workspace and whole-operator peak are not inferred.",
+  "device": "Ascend910_9382",
+  "cases": [
+    {
+      "name": "dense",
+      "reference_passed": true,
+      "repeat_gradients_bitwise_equal": true,
+      "inputs_unchanged": true,
+      "allocations": [
+        {
+          "factory": "new_empty",
+          "caller": "chunk_gsa_fwd_k",
+          "input_dtype": "torch.bfloat16",
+          "result_dtype": "torch.bfloat16",
+          "shape": [
+            2,
+            65,
+            2,
+            32
+          ]
+        },
+        {
+          "factory": "new_empty",
+          "caller": "chunk_gsa_fwd_k",
+          "input_dtype": "torch.bfloat16",
+          "result_dtype": "torch.bfloat16",
+          "shape": [
+            2,
+            65,
+            2,
+            64
+          ]
+        },
+        {
+          "factory": "new_empty",
+          "caller": "chunk_gsa_bwd_k",
+          "input_dtype": "torch.bfloat16",
+          "result_dtype": "torch.bfloat16",
+          "shape": [
+            1,
+            2,
+            65,
+            2,
+            64
+          ]
+        },
+        {
+          "factory": "new_empty",
+          "caller": "chunk_gsa_bwd_k",
+          "input_dtype": "torch.bfloat16",
+          "result_dtype": "torch.bfloat16",
+          "shape": [
+            1,
+            2,
+            65,
+            2,
+            64
+          ]
+        },
+        {
+          "factory": "empty_like",
+          "caller": "chunk_gsa_bwd_k",
+          "input_dtype": "torch.bfloat16",
+          "result_dtype": "torch.bfloat16",
+          "shape": [
+            2,
+            65,
+            2,
+            32
+          ]
+        },
+        {
+          "factory": "new_empty",
+          "caller": "chunk_gsa_bwd_k",
+          "input_dtype": "torch.bfloat16",
+          "result_dtype": "torch.bfloat16",
+          "shape": [
+            2,
+            65,
+            2,
+            32
+          ]
+        },
+        {
+          "factory": "new_empty",
+          "caller": "chunk_gsa_bwd_k",
+          "input_dtype": "torch.bfloat16",
+          "result_dtype": "torch.bfloat16",
+          "shape": [
+            1,
+            2,
+            65,
+            2,
+            32
+          ]
+        },
+        {
+          "factory": "new_empty",
+          "caller": "chunk_gsa_bwd_k",
+          "input_dtype": "torch.float32",
+          "result_dtype": "torch.float32",
+          "shape": [
+            1,
+            2,
+            65,
+            2,
+            32
+          ]
+        },
+        {
+          "factory": "empty_like",
+          "caller": "chunk_gsa_bwd_k",
+          "input_dtype": "torch.bfloat16",
+          "result_dtype": "torch.bfloat16",
+          "shape": [
+            2,
+            65,
+            2,
+            32
+          ]
+        },
+        {
+          "factory": "new_empty",
+          "caller": "chunk_gsa_bwd_k",
+          "input_dtype": "torch.bfloat16",
+          "result_dtype": "torch.bfloat16",
+          "shape": [
+            1,
+            2,
+            65,
+            2,
+            64
+          ]
+        },
+        {
+          "factory": "new_empty",
+          "caller": "chunk_gsa_bwd_k",
+          "input_dtype": "torch.bfloat16",
+          "result_dtype": "torch.bfloat16",
+          "shape": [
+            1,
+            2,
+            65,
+            2,
+            64
+          ]
+        },
+        {
+          "factory": "empty_like",
+          "caller": "chunk_gsa_bwd_k",
+          "input_dtype": "torch.bfloat16",
+          "result_dtype": "torch.bfloat16",
+          "shape": [
+            2,
+            65,
+            2,
+            32
+          ]
+        },
+        {
+          "factory": "new_empty",
+          "caller": "chunk_gsa_bwd_k",
+          "input_dtype": "torch.bfloat16",
+          "result_dtype": "torch.bfloat16",
+          "shape": [
+            2,
+            65,
+            2,
+            32
+          ]
+        },
+        {
+          "factory": "new_empty",
+          "caller": "chunk_gsa_bwd_k",
+          "input_dtype": "torch.bfloat16",
+          "result_dtype": "torch.bfloat16",
+          "shape": [
+            1,
+            2,
+            65,
+            2,
+            32
+          ]
+        },
+        {
+          "factory": "new_empty",
+          "caller": "chunk_gsa_bwd_k",
+          "input_dtype": "torch.float32",
+          "result_dtype": "torch.float32",
+          "shape": [
+            1,
+            2,
+            65,
+            2,
+            32
+          ]
+        },
+        {
+          "factory": "empty_like",
+          "caller": "chunk_gsa_bwd_k",
+          "input_dtype": "torch.bfloat16",
+          "result_dtype": "torch.bfloat16",
+          "shape": [
+            2,
+            65,
+            2,
+            32
+          ]
+        }
+      ]
+    },
+    {
+      "name": "packed",
+      "reference_passed": true,
+      "repeat_gradients_bitwise_equal": true,
+      "inputs_unchanged": true,
+      "allocations": [
+        {
+          "factory": "new_empty",
+          "caller": "chunk_gsa_fwd_k",
+          "input_dtype": "torch.bfloat16",
+          "result_dtype": "torch.bfloat16",
+          "shape": [
+            1,
+            65,
+            2,
+            32
+          ]
+        },
+        {
+          "factory": "new_empty",
+          "caller": "chunk_gsa_fwd_k",
+          "input_dtype": "torch.bfloat16",
+          "result_dtype": "torch.bfloat16",
+          "shape": [
+            1,
+            65,
+            2,
+            64
+          ]
+        },
+        {
+          "factory": "new_empty",
+          "caller": "chunk_gsa_bwd_k",
+          "input_dtype": "torch.bfloat16",
+          "result_dtype": "torch.bfloat16",
+          "shape": [
+            1,
+            1,
+            65,
+            2,
+            64
+          ]
+        },
+        {
+          "factory": "new_empty",
+          "caller": "chunk_gsa_bwd_k",
+          "input_dtype": "torch.bfloat16",
+          "result_dtype": "torch.bfloat16",
+          "shape": [
+            1,
+            1,
+            65,
+            2,
+            64
+          ]
+        },
+        {
+          "factory": "empty_like",
+          "caller": "chunk_gsa_bwd_k",
+          "input_dtype": "torch.bfloat16",
+          "result_dtype": "torch.bfloat16",
+          "shape": [
+            1,
+            65,
+            2,
+            32
+          ]
+        },
+        {
+          "factory": "new_empty",
+          "caller": "chunk_gsa_bwd_k",
+          "input_dtype": "torch.bfloat16",
+          "result_dtype": "torch.bfloat16",
+          "shape": [
+            1,
+            65,
+            2,
+            32
+          ]
+        },
+        {
+          "factory": "new_empty",
+          "caller": "chunk_gsa_bwd_k",
+          "input_dtype": "torch.bfloat16",
+          "result_dtype": "torch.bfloat16",
+          "shape": [
+            1,
+            1,
+            65,
+            2,
+            32
+          ]
+        },
+        {
+          "factory": "new_empty",
+          "caller": "chunk_gsa_bwd_k",
+          "input_dtype": "torch.float32",
+          "result_dtype": "torch.float32",
+          "shape": [
+            1,
+            1,
+            65,
+            2,
+            32
+          ]
+        },
+        {
+          "factory": "empty_like",
+          "caller": "chunk_gsa_bwd_k",
+          "input_dtype": "torch.bfloat16",
+          "result_dtype": "torch.bfloat16",
+          "shape": [
+            1,
+            65,
+            2,
+            32
+          ]
+        },
+        {
+          "factory": "new_empty",
+          "caller": "chunk_gsa_bwd_k",
+          "input_dtype": "torch.bfloat16",
+          "result_dtype": "torch.bfloat16",
+          "shape": [
+            1,
+            1,
+            65,
+            2,
+            64
+          ]
+        },
+        {
+          "factory": "new_empty",
+          "caller": "chunk_gsa_bwd_k",
+          "input_dtype": "torch.bfloat16",
+          "result_dtype": "torch.bfloat16",
+          "shape": [
+            1,
+            1,
+            65,
+            2,
+            64
+          ]
+        },
+        {
+          "factory": "empty_like",
+          "caller": "chunk_gsa_bwd_k",
+          "input_dtype": "torch.bfloat16",
+          "result_dtype": "torch.bfloat16",
+          "shape": [
+            1,
+            65,
+            2,
+            32
+          ]
+        },
+        {
+          "factory": "new_empty",
+          "caller": "chunk_gsa_bwd_k",
+          "input_dtype": "torch.bfloat16",
+          "result_dtype": "torch.bfloat16",
+          "shape": [
+            1,
+            65,
+            2,
+            32
+          ]
+        },
+        {
+          "factory": "new_empty",
+          "caller": "chunk_gsa_bwd_k",
+          "input_dtype": "torch.bfloat16",
+          "result_dtype": "torch.bfloat16",
+          "shape": [
+            1,
+            1,
+            65,
+            2,
+            32
+          ]
+        },
+        {
+          "factory": "new_empty",
+          "caller": "chunk_gsa_bwd_k",
+          "input_dtype": "torch.float32",
+          "result_dtype": "torch.float32",
+          "shape": [
+            1,
+            1,
+            65,
+            2,
+            32
+          ]
+        },
+        {
+          "factory": "empty_like",
+          "caller": "chunk_gsa_bwd_k",
+          "input_dtype": "torch.bfloat16",
+          "result_dtype": "torch.bfloat16",
+          "shape": [
+            1,
+            65,
+            2,
+            32
+          ]
+        }
+      ]
+    }
+  ],
+  "flags": {
+    "FLA_CI_ENV": "0",
+    "TRITON_F32_DEFAULT": "ieee",
+    "TRITON_INTERPRET": null
+  },
+  "method_sha256": "c39be543f145921876cc1bd0ab79d6ef16aeaeb34877821313ef04c9fb4e25d3",
+  "source_sha256": {
+    "fla/ops/gsa/chunk_fwd.py": "469bd00a5e97ee5fcaa8db125543a45e5a964bb62ca9b1151e5ac03b68d0f6f6",
+    "fla/ops/gsa/chunk_bwd.py": "6f9a7b6009cdd64177a15067b50416d6e9e8a4db0319587647a42e52a3efece3",
+    "fla/ops/gla/chunk.py": "a79c1378bcfafbb624070f3e17103819e64b88e475ce729b26da05b5c5cb4b62",
+    "tests/ops/test_gsa.py": "5ffe50717a5675251c393e7c5bd5e1eb52853654e16edbf88fbe6dfa729755e3",
+    "tests/conftest.py": "2d673bcc707babf7fe97644e71f1d08b05037115252a2b762fc74aff15fd5cac"
+  }
+}

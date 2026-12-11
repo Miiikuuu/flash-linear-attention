@@ -1,0 +1,627 @@
+{
+  "label": "vector-950-legacy",
+  "device": "Ascend950PR_9579",
+  "cases": [
+    {
+      "name": "dense-sign1",
+      "checks": [
+        {
+          "name": "o",
+          "finite": true,
+          "reference_finite": true,
+          "actual_finite": true,
+          "reference_nan_count": 0,
+          "actual_nan_count": 0,
+          "rms_float64": 0.0,
+          "max_abs": 0.0,
+          "tolerance": 0.005,
+          "passed": true
+        },
+        {
+          "name": "hkt",
+          "finite": true,
+          "reference_finite": true,
+          "actual_finite": true,
+          "reference_nan_count": 0,
+          "actual_nan_count": 0,
+          "rms_float64": 0.0,
+          "max_abs": 0.0,
+          "tolerance": 0.005,
+          "passed": true
+        },
+        {
+          "name": "hvt",
+          "finite": true,
+          "reference_finite": true,
+          "actual_finite": true,
+          "reference_nan_count": 0,
+          "actual_nan_count": 0,
+          "rms_float64": 0.0,
+          "max_abs": 0.0,
+          "tolerance": 0.005,
+          "passed": true
+        },
+        {
+          "name": "dq",
+          "finite": true,
+          "reference_finite": true,
+          "actual_finite": true,
+          "reference_nan_count": 0,
+          "actual_nan_count": 0,
+          "rms_float64": 0.0,
+          "max_abs": 0.0,
+          "tolerance": 0.005,
+          "passed": true
+        },
+        {
+          "name": "dk",
+          "finite": true,
+          "reference_finite": true,
+          "actual_finite": true,
+          "reference_nan_count": 0,
+          "actual_nan_count": 0,
+          "rms_float64": 0.0,
+          "max_abs": 0.0,
+          "tolerance": 0.005,
+          "passed": true
+        },
+        {
+          "name": "dv",
+          "finite": true,
+          "reference_finite": true,
+          "actual_finite": true,
+          "reference_nan_count": 0,
+          "actual_nan_count": 0,
+          "rms_float64": 0.0,
+          "max_abs": 0.0,
+          "tolerance": 0.005,
+          "passed": true
+        },
+        {
+          "name": "ds",
+          "finite": true,
+          "reference_finite": true,
+          "actual_finite": true,
+          "reference_nan_count": 0,
+          "actual_nan_count": 0,
+          "rms_float64": 0.0,
+          "max_abs": 0.0,
+          "tolerance": 0.008,
+          "passed": true
+        },
+        {
+          "name": "dg",
+          "finite": true,
+          "reference_finite": true,
+          "actual_finite": true,
+          "reference_nan_count": 0,
+          "actual_nan_count": 0,
+          "rms_float64": 0.0020790020790020787,
+          "max_abs": 5.404319552844595e+17,
+          "tolerance": 0.008,
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "name": "dense-sign-1",
+      "checks": [
+        {
+          "name": "o",
+          "finite": true,
+          "reference_finite": true,
+          "actual_finite": true,
+          "reference_nan_count": 0,
+          "actual_nan_count": 0,
+          "rms_float64": 0.0,
+          "max_abs": 0.0,
+          "tolerance": 0.005,
+          "passed": true
+        },
+        {
+          "name": "hkt",
+          "finite": true,
+          "reference_finite": true,
+          "actual_finite": true,
+          "reference_nan_count": 0,
+          "actual_nan_count": 0,
+          "rms_float64": 0.0,
+          "max_abs": 0.0,
+          "tolerance": 0.005,
+          "passed": true
+        },
+        {
+          "name": "hvt",
+          "finite": true,
+          "reference_finite": true,
+          "actual_finite": true,
+          "reference_nan_count": 0,
+          "actual_nan_count": 0,
+          "rms_float64": 0.0,
+          "max_abs": 0.0,
+          "tolerance": 0.005,
+          "passed": true
+        },
+        {
+          "name": "dq",
+          "finite": true,
+          "reference_finite": true,
+          "actual_finite": true,
+          "reference_nan_count": 0,
+          "actual_nan_count": 0,
+          "rms_float64": 0.0,
+          "max_abs": 0.0,
+          "tolerance": 0.005,
+          "passed": true
+        },
+        {
+          "name": "dk",
+          "finite": true,
+          "reference_finite": true,
+          "actual_finite": true,
+          "reference_nan_count": 0,
+          "actual_nan_count": 0,
+          "rms_float64": 0.0,
+          "max_abs": 0.0,
+          "tolerance": 0.005,
+          "passed": true
+        },
+        {
+          "name": "dv",
+          "finite": true,
+          "reference_finite": true,
+          "actual_finite": true,
+          "reference_nan_count": 0,
+          "actual_nan_count": 0,
+          "rms_float64": 0.0,
+          "max_abs": 0.0,
+          "tolerance": 0.005,
+          "passed": true
+        },
+        {
+          "name": "ds",
+          "finite": true,
+          "reference_finite": true,
+          "actual_finite": true,
+          "reference_nan_count": 0,
+          "actual_nan_count": 0,
+          "rms_float64": 0.0,
+          "max_abs": 0.0,
+          "tolerance": 0.008,
+          "passed": true
+        },
+        {
+          "name": "dg",
+          "finite": true,
+          "reference_finite": true,
+          "actual_finite": true,
+          "reference_nan_count": 0,
+          "actual_nan_count": 0,
+          "rms_float64": 0.0020790020790020787,
+          "max_abs": 5.404319552844595e+17,
+          "tolerance": 0.008,
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "name": "dense-sign0",
+      "checks": [
+        {
+          "name": "o",
+          "finite": true,
+          "reference_finite": true,
+          "actual_finite": true,
+          "reference_nan_count": 0,
+          "actual_nan_count": 0,
+          "rms_float64": 0.0,
+          "max_abs": 0.0,
+          "tolerance": 0.005,
+          "passed": true
+        },
+        {
+          "name": "hkt",
+          "finite": true,
+          "reference_finite": true,
+          "actual_finite": true,
+          "reference_nan_count": 0,
+          "actual_nan_count": 0,
+          "rms_float64": 0.0,
+          "max_abs": 0.0,
+          "tolerance": 0.005,
+          "passed": true
+        },
+        {
+          "name": "hvt",
+          "finite": true,
+          "reference_finite": true,
+          "actual_finite": true,
+          "reference_nan_count": 0,
+          "actual_nan_count": 0,
+          "rms_float64": 0.0,
+          "max_abs": 0.0,
+          "tolerance": 0.005,
+          "passed": true
+        },
+        {
+          "name": "dq",
+          "finite": true,
+          "reference_finite": true,
+          "actual_finite": true,
+          "reference_nan_count": 0,
+          "actual_nan_count": 0,
+          "rms_float64": 0.0,
+          "max_abs": 0.0,
+          "tolerance": 0.005,
+          "passed": true
+        },
+        {
+          "name": "dk",
+          "finite": true,
+          "reference_finite": true,
+          "actual_finite": true,
+          "reference_nan_count": 0,
+          "actual_nan_count": 0,
+          "rms_float64": 0.0,
+          "max_abs": 0.0,
+          "tolerance": 0.005,
+          "passed": true
+        },
+        {
+          "name": "dv",
+          "finite": true,
+          "reference_finite": true,
+          "actual_finite": true,
+          "reference_nan_count": 0,
+          "actual_nan_count": 0,
+          "rms_float64": 0.0,
+          "max_abs": 0.0,
+          "tolerance": 0.005,
+          "passed": true
+        },
+        {
+          "name": "ds",
+          "finite": true,
+          "reference_finite": true,
+          "actual_finite": true,
+          "reference_nan_count": 0,
+          "actual_nan_count": 0,
+          "rms_float64": 0.0,
+          "max_abs": 0.0,
+          "tolerance": 0.008,
+          "passed": true
+        },
+        {
+          "name": "dg",
+          "finite": true,
+          "reference_finite": true,
+          "actual_finite": true,
+          "reference_nan_count": 0,
+          "actual_nan_count": 0,
+          "rms_float64": 0.0020790020790020787,
+          "max_abs": 5.404319552844595e+17,
+          "tolerance": 0.008,
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "name": "packed-sign1",
+      "checks": [
+        {
+          "name": "o",
+          "finite": true,
+          "reference_finite": true,
+          "actual_finite": true,
+          "reference_nan_count": 0,
+          "actual_nan_count": 0,
+          "rms_float64": 0.0,
+          "max_abs": 0.0,
+          "tolerance": 0.005,
+          "passed": true
+        },
+        {
+          "name": "hkt",
+          "finite": true,
+          "reference_finite": true,
+          "actual_finite": true,
+          "reference_nan_count": 0,
+          "actual_nan_count": 0,
+          "rms_float64": 0.0,
+          "max_abs": 0.0,
+          "tolerance": 0.005,
+          "passed": true
+        },
+        {
+          "name": "hvt",
+          "finite": true,
+          "reference_finite": true,
+          "actual_finite": true,
+          "reference_nan_count": 0,
+          "actual_nan_count": 0,
+          "rms_float64": 0.0,
+          "max_abs": 0.0,
+          "tolerance": 0.005,
+          "passed": true
+        },
+        {
+          "name": "dq",
+          "finite": true,
+          "reference_finite": true,
+          "actual_finite": true,
+          "reference_nan_count": 0,
+          "actual_nan_count": 0,
+          "rms_float64": 0.0,
+          "max_abs": 0.0,
+          "tolerance": 0.005,
+          "passed": true
+        },
+        {
+          "name": "dk",
+          "finite": true,
+          "reference_finite": true,
+          "actual_finite": true,
+          "reference_nan_count": 0,
+          "actual_nan_count": 0,
+          "rms_float64": 0.0,
+          "max_abs": 0.0,
+          "tolerance": 0.005,
+          "passed": true
+        },
+        {
+          "name": "dv",
+          "finite": true,
+          "reference_finite": true,
+          "actual_finite": true,
+          "reference_nan_count": 0,
+          "actual_nan_count": 0,
+          "rms_float64": 0.0,
+          "max_abs": 0.0,
+          "tolerance": 0.005,
+          "passed": true
+        },
+        {
+          "name": "ds",
+          "finite": true,
+          "reference_finite": true,
+          "actual_finite": true,
+          "reference_nan_count": 0,
+          "actual_nan_count": 0,
+          "rms_float64": 0.0,
+          "max_abs": 0.0,
+          "tolerance": 0.008,
+          "passed": true
+        },
+        {
+          "name": "dg",
+          "finite": true,
+          "reference_finite": true,
+          "actual_finite": true,
+          "reference_nan_count": 0,
+          "actual_nan_count": 0,
+          "rms_float64": 0.002079002079002079,
+          "max_abs": 5.404319552844595e+17,
+          "tolerance": 0.008,
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "name": "packed-sign-1",
+      "checks": [
+        {
+          "name": "o",
+          "finite": true,
+          "reference_finite": true,
+          "actual_finite": true,
+          "reference_nan_count": 0,
+          "actual_nan_count": 0,
+          "rms_float64": 0.0,
+          "max_abs": 0.0,
+          "tolerance": 0.005,
+          "passed": true
+        },
+        {
+          "name": "hkt",
+          "finite": true,
+          "reference_finite": true,
+          "actual_finite": true,
+          "reference_nan_count": 0,
+          "actual_nan_count": 0,
+          "rms_float64": 0.0,
+          "max_abs": 0.0,
+          "tolerance": 0.005,
+          "passed": true
+        },
+        {
+          "name": "hvt",
+          "finite": true,
+          "reference_finite": true,
+          "actual_finite": true,
+          "reference_nan_count": 0,
+          "actual_nan_count": 0,
+          "rms_float64": 0.0,
+          "max_abs": 0.0,
+          "tolerance": 0.005,
+          "passed": true
+        },
+        {
+          "name": "dq",
+          "finite": true,
+          "reference_finite": true,
+          "actual_finite": true,
+          "reference_nan_count": 0,
+          "actual_nan_count": 0,
+          "rms_float64": 0.0,
+          "max_abs": 0.0,
+          "tolerance": 0.005,
+          "passed": true
+        },
+        {
+          "name": "dk",
+          "finite": true,
+          "reference_finite": true,
+          "actual_finite": true,
+          "reference_nan_count": 0,
+          "actual_nan_count": 0,
+          "rms_float64": 0.0,
+          "max_abs": 0.0,
+          "tolerance": 0.005,
+          "passed": true
+        },
+        {
+          "name": "dv",
+          "finite": true,
+          "reference_finite": true,
+          "actual_finite": true,
+          "reference_nan_count": 0,
+          "actual_nan_count": 0,
+          "rms_float64": 0.0,
+          "max_abs": 0.0,
+          "tolerance": 0.005,
+          "passed": true
+        },
+        {
+          "name": "ds",
+          "finite": true,
+          "reference_finite": true,
+          "actual_finite": true,
+          "reference_nan_count": 0,
+          "actual_nan_count": 0,
+          "rms_float64": 0.0,
+          "max_abs": 0.0,
+          "tolerance": 0.008,
+          "passed": true
+        },
+        {
+          "name": "dg",
+          "finite": true,
+          "reference_finite": true,
+          "actual_finite": true,
+          "reference_nan_count": 0,
+          "actual_nan_count": 0,
+          "rms_float64": 0.002079002079002079,
+          "max_abs": 5.404319552844595e+17,
+          "tolerance": 0.008,
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "name": "packed-sign0",
+      "checks": [
+        {
+          "name": "o",
+          "finite": true,
+          "reference_finite": true,
+          "actual_finite": true,
+          "reference_nan_count": 0,
+          "actual_nan_count": 0,
+          "rms_float64": 0.0,
+          "max_abs": 0.0,
+          "tolerance": 0.005,
+          "passed": true
+        },
+        {
+          "name": "hkt",
+          "finite": true,
+          "reference_finite": true,
+          "actual_finite": true,
+          "reference_nan_count": 0,
+          "actual_nan_count": 0,
+          "rms_float64": 0.0,
+          "max_abs": 0.0,
+          "tolerance": 0.005,
+          "passed": true
+        },
+        {
+          "name": "hvt",
+          "finite": true,
+          "reference_finite": true,
+          "actual_finite": true,
+          "reference_nan_count": 0,
+          "actual_nan_count": 0,
+          "rms_float64": 0.0,
+          "max_abs": 0.0,
+          "tolerance": 0.005,
+          "passed": true
+        },
+        {
+          "name": "dq",
+          "finite": true,
+          "reference_finite": true,
+          "actual_finite": true,
+          "reference_nan_count": 0,
+          "actual_nan_count": 0,
+          "rms_float64": 0.0,
+          "max_abs": 0.0,
+          "tolerance": 0.005,
+          "passed": true
+        },
+        {
+          "name": "dk",
+          "finite": true,
+          "reference_finite": true,
+          "actual_finite": true,
+          "reference_nan_count": 0,
+          "actual_nan_count": 0,
+          "rms_float64": 0.0,
+          "max_abs": 0.0,
+          "tolerance": 0.005,
+          "passed": true
+        },
+        {
+          "name": "dv",
+          "finite": true,
+          "reference_finite": true,
+          "actual_finite": true,
+          "reference_nan_count": 0,
+          "actual_nan_count": 0,
+          "rms_float64": 0.0,
+          "max_abs": 0.0,
+          "tolerance": 0.005,
+          "passed": true
+        },
+        {
+          "name": "ds",
+          "finite": true,
+          "reference_finite": true,
+          "actual_finite": true,
+          "reference_nan_count": 0,
+          "actual_nan_count": 0,
+          "rms_float64": 0.0,
+          "max_abs": 0.0,
+          "tolerance": 0.008,
+          "passed": true
+        },
+        {
+          "name": "dg",
+          "finite": true,
+          "reference_finite": true,
+          "actual_finite": true,
+          "reference_nan_count": 0,
+          "actual_nan_count": 0,
+          "rms_float64": 0.002079002079002079,
+          "max_abs": 5.404319552844595e+17,
+          "tolerance": 0.008,
+          "passed": true
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "purpose": "Supplemental native finite-range forward/state/input-gradient comparison. Unchanged naive reference; float64 host error metrics avoid FP32 RMS overflow at extreme magnitudes. Does not replace original assertions or full gate.",
+  "method_sha256": "782da4da2f69f091c27b1c6eda5611a435adaf002a36370c07d6e4a6d4462b27",
+  "source_sha256": {
+    "fla/ops/gsa/chunk_fwd.py": "469bd00a5e97ee5fcaa8db125543a45e5a964bb62ca9b1151e5ac03b68d0f6f6",
+    "fla/ops/gsa/chunk_bwd.py": "2e36724a32bba87385a46510d34bc804046c540df22322ef16b581abcbfa2b78",
+    "fla/ops/gla/chunk.py": "ed563dacc12ea6593e9d8c0d52ede81d944b12f4504cbacc0593c577df904c9f",
+    "fla/ops/gsa/naive.py": "f04096f35ca503c80bb11decbc9b0f61dea90335bc10b99232ec19ce408999e3",
+    "tests/conftest.py": "2d673bcc707babf7fe97644e71f1d08b05037115252a2b762fc74aff15fd5cac"
+  }
+}

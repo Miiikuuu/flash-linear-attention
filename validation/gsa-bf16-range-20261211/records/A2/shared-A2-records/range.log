@@ -1,0 +1,8 @@
+Current Triton version 3.2.0 is below the recommended 3.3.0 version. Errors may occur and these issues will not be fixed. Please consider upgrading Triton.
+CASE shared-A2 normal
+CASE shared-A2 zero-scale-large
+CASE shared-A2 default-scale-large
+CASE shared-A2 power-two-scale-large
+CASE shared-A2 negative-scale-large
+CASE shared-A2 subnormal-query
+CASE shared-A2 zero-query-large-key

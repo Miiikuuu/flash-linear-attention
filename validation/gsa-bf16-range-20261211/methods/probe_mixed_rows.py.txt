@@ -1,0 +1,99 @@
+# Copyright (c) 2023-2026, Songlin Yang, Yu Zhang, Zhiyuan Li
+#
+# This source code is licensed under the MIT license found in the
+# LICENSE file in the root directory of this source tree.
+# For a list of all contributors, visit:
+#   https://github.com/fla-org/flash-linear-attention/graphs/contributors
+
+import hashlib
+import importlib.util
+import json
+import os
+import sys
+from pathlib import Path
+
+import pytest
+import torch
+
+from fla.ops.gsa import chunk_gsa
+from fla.ops.gsa.chunk_fwd import chunk_gsa_fwd_k
+from fla.ops.gsa.naive import naive_recurrent_gsa
+from fla.utils import IS_NPU, assert_close
+
+assert IS_NPU and torch.npu.is_available() and os.environ['FLA_CI_ENV'] == '0'
+assert os.environ['TRITON_F32_DEFAULT'] == 'ieee' and not os.environ.get('TRITON_INTERPRET')
+root, out, label = Path.cwd(), Path(sys.argv[1]), sys.argv[2]
+spec = importlib.util.spec_from_file_location('mixed_rows_guard', root / 'tests/conftest.py')
+guard = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(guard)
+rows = []
+with pytest.MonkeyPatch.context() as patch:
+    patch.setattr(torch, 'empty', guard._guarded_empty)
+    patch.setattr(torch, 'empty_like', guard._guarded_empty_like)
+    patch.setattr(torch.Tensor, 'new_empty', guard._guarded_new_empty)
+    for packed in [False, True]:
+        for sign in [1, -1]:
+            name = f'{"packed" if packed else "dense"}-sign{sign}'
+            print('CASE', label, name, flush=True)
+            q = torch.ones(1, 17, 1, 65, dtype=torch.bfloat16, device='npu')
+            q[:, 1::5] = 4e18
+            q[:, 2::5, :, -1] = 255 * 2.**-130
+            q[:, 3::5, :, -1] = 2.**-130
+            q[:, 4::5] = 0.
+            k = torch.zeros_like(q)
+            k[:, 0] = 4e18
+            if packed:
+                k[:, 1] = 4e18
+            s = torch.ones(1, 17, 1, 16, dtype=q.dtype, device='npu')
+            v = torch.ones_like(s)
+            g = torch.zeros_like(s, dtype=torch.float32)
+            bounds = [0, 0, 1, 17] if packed else [0, 17]
+            offsets = torch.tensor(bounds, dtype=torch.int32, device='npu') if packed else None
+            scale = sign * 65**-0.5
+            h0 = torch.zeros(len(bounds) - 1, 1, 65, 16, dtype=torch.float32, device='npu')
+            _, ht, actual = chunk_gsa_fwd_k(q, k, s, g, scale, h0, True, False,
+                                           cu_seqlens=offsets, chunk_size=16)
+            expected = torch.zeros_like(actual.cpu(), dtype=torch.float64)
+            for bos, eos in zip(bounds[:-1], bounds[1:]):
+                prefix = k[:, bos:eos].cpu().double().cumsum(1)
+                expected[:, bos:eos] = ((q[:, bos:eos].cpu().double() * prefix).sum(-1, keepdim=True)
+                                        * scale).expand(-1, -1, -1, 16)
+            checks = []
+
+            def check(key, reference, result):
+                error = None
+                try:
+                    assert torch.isfinite(reference).all() and torch.isfinite(result).all(), 'nonfinite value'
+                    assert_close(key, reference, result, 0.005)
+                except AssertionError as exc:
+                    error = str(exc)
+                checks.append({'name': key, 'passed': error is None, 'error': error})
+
+            # Normalize only this range diagnostic to avoid squaring 1e38 in assert_close's FP32 RMS.
+            magnitude = expected.abs().amax().clamp_min(1.)
+            check('stage_logits', (expected / magnitude).float(), (actual.cpu().double() / magnitude).float())
+            checks.append({'name': 'stage_state_finite', 'passed': torch.isfinite(ht).all().item()})
+            actual_o, actual_states = chunk_gsa(q, k, v, s, g, scale=scale,
+                                                output_final_state=True, cu_seqlens=offsets, chunk_size=16)
+            references, key_states, value_states = [], [], []
+            for bos, eos in zip(bounds[:-1], bounds[1:]):
+                ref, states = naive_recurrent_gsa(q[:, bos:eos], k[:, bos:eos], v[:, bos:eos],
+                                                 s[:, bos:eos], g[:, bos:eos], scale=scale,
+                                                 output_final_state=True)
+                references.append(ref)
+                key_states.append(states[0])
+                value_states.append(states[1])
+            check('public_output', torch.cat(references, 1), actual_o)
+            for key, reference, result in [('public_key_state', torch.cat(key_states), actual_states[0]),
+                                            ('public_value_state', torch.cat(value_states), actual_states[1])]:
+                magnitude = reference.abs().amax().clamp_min(1.)
+                check(key, reference / magnitude, result / magnitude)
+            rows.append({'name': name, 'checks': checks, 'passed': all(c['passed'] for c in checks)})
+report = {'label': label, 'device': torch.npu.get_device_name(0), 'cases': rows,
+          'purpose': 'Forward range only: mixed normal/large/zero/subnormal rows, K65 crosses reduction tiles, T17 tail and packed empty sequence. No backward acceptance.',
+          'method_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+          'source_sha256': {f: hashlib.sha256((root / f).read_bytes()).hexdigest() for f in [
+              'fla/ops/gsa/chunk_fwd.py', 'fla/ops/gsa/chunk_bwd.py', 'tests/conftest.py']}}
+out.mkdir(parents=True, exist_ok=True)
+(out / f'{label}-mixed-rows.json').write_text(json.dumps(report, indent=2) + '\n')
+raise SystemExit(0 if all(row['passed'] for row in rows) else 1)

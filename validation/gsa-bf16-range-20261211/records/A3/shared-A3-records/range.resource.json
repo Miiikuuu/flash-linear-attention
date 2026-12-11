@@ -1,0 +1,14 @@
+{
+  "command": [
+    "/workspace/gsa-1808-a3-20261204-v6/env-task/bin/python",
+    "/workspace/gsa-1808-a3-20261204-v6/bf16-bounded-v2-20261211/probe_range.py",
+    "/workspace/gsa-1808-a3-20261204-v6/bf16-bounded-v2-20261211/shared-A3-records",
+    "shared-A3"
+  ],
+  "child_returncode": 0,
+  "reason": null,
+  "compiler_peak_rss_bytes": 0,
+  "last_compiler_command": null,
+  "compiler_rss_budget_gib": 12.0,
+  "elapsed_seconds": 13.021698049968109
+}

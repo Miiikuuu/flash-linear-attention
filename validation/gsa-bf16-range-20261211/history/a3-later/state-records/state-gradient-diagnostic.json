@@ -1,0 +1,107 @@
+{
+  "purpose": "Causal diagnostic only. Original public backward result is returned unchanged. Original assertions are audited without relaxation and all failures remain failures.",
+  "device": "Ascend910_9382",
+  "original_assertions": [
+    {
+      "name": "o",
+      "passed": true,
+      "error": null
+    },
+    {
+      "name": "hkt",
+      "passed": true,
+      "error": null
+    },
+    {
+      "name": "hvt",
+      "passed": true,
+      "error": null
+    },
+    {
+      "name": "dq",
+      "passed": true,
+      "error": null
+    },
+    {
+      "name": "dk",
+      "passed": true,
+      "error": null
+    },
+    {
+      "name": "dv",
+      "passed": true,
+      "error": null
+    },
+    {
+      "name": "ds",
+      "passed": true,
+      "error": null
+    },
+    {
+      "name": "dg",
+      "passed": false,
+      "error": "              dg diff: 0.250000 ratio: 0.013462"
+    },
+    {
+      "name": "dhk0",
+      "passed": true,
+      "error": null
+    },
+    {
+      "name": "dhv0",
+      "passed": false,
+      "error": "            dhv0 diff: 0.001846 ratio: 0.005014"
+    }
+  ],
+  "dhv0_diagnostics": [
+    {
+      "name": "original_dhv0",
+      "rms": 0.005014287773519754,
+      "passed_unchanged_dhv0_assertion": false,
+      "error": "diagnostic_original_dhv0 diff: 0.001846 ratio: 0.005014"
+    },
+    {
+      "name": "recomputed_bf16_p",
+      "rms": 0.005014287773519754,
+      "passed_unchanged_dhv0_assertion": false,
+      "error": "diagnostic_recomputed_bf16_p diff: 0.001846 ratio: 0.005014"
+    },
+    {
+      "name": "saved_fp32_p",
+      "rms": 0.004405086860060692,
+      "passed_unchanged_dhv0_assertion": true,
+      "error": null
+    },
+    {
+      "name": "reference_fp32_p",
+      "rms": 8.636905590719834e-08,
+      "passed_unchanged_dhv0_assertion": true,
+      "error": null
+    }
+  ],
+  "roundtrip": {
+    "recomputed_bf16_matches_original_bitwise": true,
+    "saved_p_dtype": "torch.float32",
+    "reference_p_dtype": "torch.float32",
+    "saved_vs_reference_p_rms": 0.004745585843920708
+  },
+  "versions": {
+    "torch": "2.9.0+cpu",
+    "torch-npu": "2.9.0",
+    "triton-ascend": "3.2.2"
+  },
+  "flags": {
+    "FLA_CI_ENV": "0",
+    "TRITON_F32_DEFAULT": "ieee",
+    "TRITON_INTERPRET": null
+  },
+  "source_sha256": {
+    "fla/ops/gsa/chunk_fwd.py": "9e88d774fb32f1287c92df33ed4f49873410e09f6b98487d786c851c730af68c",
+    "fla/ops/gsa/chunk_bwd.py": "7a329e5fc928bb09cd4e1473190960f6e29de2bfdcc7d0ffed523dcc183267ac",
+    "fla/ops/gsa/naive.py": "f04096f35ca503c80bb11decbc9b0f61dea90335bc10b99232ec19ce408999e3",
+    "fla/ops/common/backends/triton_ascend/chunk_h.py": "7d3e2f3bc9f9c1d6d1e640f7b8794b6d18dada19ebc51bfd08a67cd51eaeba4c",
+    "tests/ops/test_gsa.py": "5ffe50717a5675251c393e7c5bd5e1eb52853654e16edbf88fbe6dfa729755e3",
+    "tests/conftest.py": "2d673bcc707babf7fe97644e71f1d08b05037115252a2b762fc74aff15fd5cac"
+  },
+  "method_sha256": "eae3ab28285139d1609f4dab858b199a5008c183f9aa84c4bc33410fefcdcbff"
+}

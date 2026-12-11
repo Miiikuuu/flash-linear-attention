@@ -1,0 +1,217 @@
+{
+  "snapshot": "o-state-fp32-compensated-dv",
+  "device": "Ascend910_9382",
+  "cases": [
+    {
+      "name": "dense-bt16-small-slots",
+      "passed": true,
+      "backward_o_diagnostics": [
+        {
+          "shape": [
+            1,
+            17,
+            1,
+            8
+          ],
+          "inter_dtype": "torch.bfloat16",
+          "forward_o_dtype_unchanged": "torch.bfloat16",
+          "backward_do_dtype_unchanged": "torch.bfloat16",
+          "rounded_recomputed_o_matches_saved": true,
+          "mismatch_fraction": 0.0,
+          "max_roundtrip_abs_difference": 0.0
+        }
+      ],
+      "backward_dv_diagnostics": [
+        {
+          "shape": [
+            1,
+            1,
+            17,
+            1,
+            8
+          ],
+          "buffer_dtype": "torch.bfloat16"
+        }
+      ]
+    },
+    {
+      "name": "dense-bt32-odd-implicit",
+      "passed": true,
+      "backward_o_diagnostics": [
+        {
+          "shape": [
+            1,
+            33,
+            1,
+            17
+          ],
+          "inter_dtype": "torch.bfloat16",
+          "forward_o_dtype_unchanged": "torch.bfloat16",
+          "backward_do_dtype_unchanged": "torch.bfloat16",
+          "rounded_recomputed_o_matches_saved": true,
+          "mismatch_fraction": 0.0,
+          "max_roundtrip_abs_difference": 0.0
+        }
+      ],
+      "backward_dv_diagnostics": [
+        {
+          "shape": [
+            1,
+            1,
+            33,
+            1,
+            17
+          ],
+          "buffer_dtype": "torch.bfloat16"
+        }
+      ]
+    },
+    {
+      "name": "dense-bt64-multi-value-tiles",
+      "passed": false,
+      "skipped": true,
+      "reason": "Current CI do not support this config",
+      "backward_o_diagnostics": [],
+      "backward_dv_diagnostics": []
+    },
+    {
+      "name": "dense-bt64-supported-multi-value-tiles",
+      "passed": true,
+      "backward_o_diagnostics": [
+        {
+          "shape": [
+            1,
+            65,
+            2,
+            64
+          ],
+          "inter_dtype": "torch.bfloat16",
+          "forward_o_dtype_unchanged": "torch.bfloat16",
+          "backward_do_dtype_unchanged": "torch.bfloat16",
+          "rounded_recomputed_o_matches_saved": true,
+          "mismatch_fraction": 0.0,
+          "max_roundtrip_abs_difference": 0.0
+        }
+      ],
+      "backward_dv_diagnostics": [
+        {
+          "shape": [
+            2,
+            1,
+            65,
+            2,
+            64
+          ],
+          "buffer_dtype": "torch.bfloat16"
+        }
+      ]
+    },
+    {
+      "name": "dense-gqa-explicit",
+      "passed": true,
+      "backward_o_diagnostics": [
+        {
+          "shape": [
+            1,
+            65,
+            4,
+            32
+          ],
+          "inter_dtype": "torch.bfloat16",
+          "forward_o_dtype_unchanged": "torch.bfloat16",
+          "backward_do_dtype_unchanged": "torch.bfloat16",
+          "rounded_recomputed_o_matches_saved": true,
+          "mismatch_fraction": 0.0,
+          "max_roundtrip_abs_difference": 0.0
+        }
+      ],
+      "backward_dv_diagnostics": [
+        {
+          "shape": [
+            1,
+            1,
+            65,
+            4,
+            32
+          ],
+          "buffer_dtype": "torch.bfloat16"
+        }
+      ]
+    },
+    {
+      "name": "packed-empty-explicit",
+      "passed": true,
+      "backward_o_diagnostics": [
+        {
+          "shape": [
+            1,
+            65,
+            2,
+            32
+          ],
+          "inter_dtype": "torch.bfloat16",
+          "forward_o_dtype_unchanged": "torch.bfloat16",
+          "backward_do_dtype_unchanged": "torch.bfloat16",
+          "rounded_recomputed_o_matches_saved": true,
+          "mismatch_fraction": 0.0,
+          "max_roundtrip_abs_difference": 0.0
+        }
+      ],
+      "backward_dv_diagnostics": [
+        {
+          "shape": [
+            1,
+            1,
+            65,
+            2,
+            32
+          ],
+          "buffer_dtype": "torch.bfloat16"
+        }
+      ]
+    }
+  ],
+  "purpose": "Diagnostic only: Backward O reconstruction and initial-value-state gradient using FP32 p, with BF16 inter-DV storage and gate-gradient residual compensation in the source kernel; public forward and returned dtypes, original reference/assertions unchanged. Extra recomputation and private buffers are not a production fix.",
+  "state_recomputations": [
+    {
+      "saved_p_dtype": "torch.float32",
+      "returned_state_gradient_dtype": "torch.float32"
+    },
+    {
+      "saved_p_dtype": "torch.float32",
+      "returned_state_gradient_dtype": "torch.float32"
+    },
+    {
+      "saved_p_dtype": "torch.float32",
+      "returned_state_gradient_dtype": "torch.float32"
+    },
+    {
+      "saved_p_dtype": "torch.float32",
+      "returned_state_gradient_dtype": "torch.float32"
+    },
+    {
+      "saved_p_dtype": "torch.float32",
+      "returned_state_gradient_dtype": "torch.float32"
+    }
+  ],
+  "production_exit": 0,
+  "versions": {
+    "torch": "2.9.0+cpu",
+    "torch-npu": "2.9.0",
+    "triton-ascend": "3.2.2"
+  },
+  "flags": {
+    "FLA_CI_ENV": "0",
+    "TRITON_F32_DEFAULT": "ieee",
+    "TRITON_INTERPRET": null,
+    "FLA_DISABLE_BACKEND_DISPATCH": null,
+    "SKIP_TEST_CHUNK_VARLEN": null
+  },
+  "method_sha256": "1d5ff038636696e3b0b44394fdc94e5ea15e703e0b618e33a1e0c3dd57ac1edb",
+  "source_sha256": {
+    "fla/ops/gsa/chunk_fwd.py": "c5f5a7a55f1b1f31516a04cf53d73c1554866410f061947309b0f68b53fbff31",
+    "fla/ops/gsa/chunk_bwd.py": "65526026da4f8861341c2fadd3412575f46e423dd56e506f8d1899aadb6250cf",
+    "tests/ops/test_gsa.py": "5ffe50717a5675251c393e7c5bd5e1eb52853654e16edbf88fbe6dfa729755e3",
+    "tests/conftest.py": "2d673bcc707babf7fe97644e71f1d08b05037115252a2b762fc74aff15fd5cac"
+  }
+}

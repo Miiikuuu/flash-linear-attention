@@ -1,0 +1,1 @@
+/workspace/gsa-1808-a3-20261204-v6/env-task/bin/python -m pytest tests/ops/test_gsa.py -k \(bfloat16\ or\ bf16\)\ and\ \(test_chunk\ or\ test_additive_gate\) -q -ra -o faulthandler_timeout=120 --junitxml=/workspace/gsa-1808-a3-20261204-v6/bf16-bounded-scale-20261211/records/bounded-scale.xml 

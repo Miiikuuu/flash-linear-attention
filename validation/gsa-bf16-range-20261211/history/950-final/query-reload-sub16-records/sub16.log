@@ -1,0 +1,49 @@
+/workspace/gsa-1808-20261203-r2/review-1986-20261210/current/compiler-3.6.0/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/workspace/gsa-1808-20261203-r2/review-1986-20261210/current/compiler-3.6.0/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/workspace/gsa-1808-20261203-r2/review-1986-20261210/current/compiler-3.6.0/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+[W1211 10:34:27.488454634 Module.cpp:235] Warning: AclrtGetDeviceInfo failed to get total global memory, error code is 507899. The possible cause is that the driver version is too old or does not match CANN. Fall back to aclrtGetMemInfo. Please upgrade the driver to the matching version. (function operator())
+/workspace/gsa-1808-20261203-r2/review-1986-completion-20261210/env-ci/lib/python3.12/site-packages/torch/autograd/graph.py:865: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:437.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+KERNEL_START chunk_local_cumsum_vector_kernel_npu
+KERNEL_DONE chunk_local_cumsum_vector_kernel_npu
+KERNEL_START chunk_h_fwd_kernel
+KERNEL_DONE chunk_h_fwd_kernel
+KERNEL_START chunk_gsa_fwd_kernel_inter
+KERNEL_DONE chunk_gsa_fwd_kernel_inter
+KERNEL_START chunk_gsa_fwd_kernel_intra
+KERNEL_DONE chunk_gsa_fwd_kernel_intra
+KERNEL_START softmax_fwd_kernel
+KERNEL_DONE softmax_fwd_kernel
+KERNEL_START chunk_h_fwd_kernel
+KERNEL_DONE chunk_h_fwd_kernel
+KERNEL_START chunk_gla_fwd_A_kernel_intra_sub_inter_npu
+KERNEL_DONE chunk_gla_fwd_A_kernel_intra_sub_inter_npu
+KERNEL_START chunk_gla_fwd_A_kernel_intra_sub_intra_npu
+KERNEL_DONE chunk_gla_fwd_A_kernel_intra_sub_intra_npu
+KERNEL_START chunk_gla_fwd_kernel_o_npu
+KERNEL_DONE chunk_gla_fwd_kernel_o_npu
+KERNEL_START chunk_h_bwd_kernel
+KERNEL_DONE chunk_h_bwd_kernel
+KERNEL_START chunk_gla_bwd_kernel_dv_npu
+KERNEL_DONE chunk_gla_bwd_kernel_dv_npu
+KERNEL_START chunk_gla_bwd_kernel_dA_npu
+KERNEL_DONE chunk_gla_bwd_kernel_dA_npu
+KERNEL_START chunk_gla_bwd_kernel_intra_npu
+KERNEL_DONE chunk_gla_bwd_kernel_intra_npu
+KERNEL_START chunk_gla_bwd_kernel_inter_npu
+KERNEL_DONE chunk_gla_bwd_kernel_inter_npu
+KERNEL_START chunk_h_bwd_kernel
+KERNEL_DONE chunk_h_bwd_kernel
+KERNEL_START softmax_bwd_kernel
+KERNEL_DONE softmax_bwd_kernel
+KERNEL_START chunk_h_bwd_kernel
+KERNEL_DONE chunk_h_bwd_kernel
+KERNEL_START chunk_gsa_bwd_kernel_dA
+KERNEL_DONE chunk_gsa_bwd_kernel_dA
+KERNEL_START chunk_gsa_bwd_kernel_dqkvg
+[WARNING] AutoBlockify disabled for kernel 'chunk_gsa_bwd_kernel_dqkvg'. Unsafe ops: loads with volatile. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+KERNEL_DONE chunk_gsa_bwd_kernel_dqkvg
+KERNEL_START chunk_gsa_bwd_kernel_reduce_dv

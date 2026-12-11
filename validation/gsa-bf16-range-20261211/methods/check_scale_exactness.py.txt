@@ -1,0 +1,46 @@
+# Copyright (c) 2023-2026, Songlin Yang, Yu Zhang, Zhiyuan Li
+#
+# This source code is licensed under the MIT license found in the
+# LICENSE file in the root directory of this source tree.
+# For a list of all contributors, visit:
+#   https://github.com/fla-org/flash-linear-attention/graphs/contributors
+
+import hashlib
+import json
+import math
+import sys
+from pathlib import Path
+
+import torch
+
+from fla.ops.gsa.chunk_fwd import _query_scale_split
+
+out = Path(sys.argv[1])
+values = torch.arange(65536, dtype=torch.int32).to(torch.int16).view(torch.bfloat16)
+values = values[torch.isfinite(values)]
+rows = []
+for scale in [60**-0.5, -(60**-0.5), 0.1, 1.5, 3., 1.75 * 2.**-126, 1.5 * 2.**127]:
+    factor, split = _query_scale_split(scale)
+    assert split and math.frexp(abs(factor))[0] == 0.5 and 1. <= scale / factor < 2.
+    product = values.float() * factor
+    stored = product.to(torch.bfloat16)
+    safe = (values == 0) | ((product.abs() >= 2.**-126) & stored.isfinite())
+    exact = values.double() * factor
+    mismatches = ((stored.double() != exact) & safe).sum().item()
+    rounded_safe = (values == 0) | ((stored.abs() >= 2.**-126) & stored.isfinite())
+    false_safe = rounded_safe & (stored.double() != exact)
+    examples = [{'query': values[i].item(), 'exact_product': exact[i].item(), 'stored': stored[i].item()}
+                for i in false_safe.nonzero().flatten()[:2].tolist()]
+    rows.append({'scale': scale, 'query_factor': factor, 'finite_bf16_inputs': values.numel(),
+                 'safe_inputs': safe.sum().item(), 'safe_nonexact_products': mismatches,
+                 'old_rounded_predicate_false_safe_count': false_safe.sum().item(),
+                 'old_rounded_predicate_counterexamples': examples})
+fallbacks = [0., -0., 1., -1., 2.**-126, 2.**-127, 2.**128, float('inf'), float('nan')]
+assert all(not _query_scale_split(scale)[1] for scale in fallbacks)
+report = {'purpose': 'CPU exhaustive operand-scaling algebra check only; not dot/reduction, backward or NPU acceptance.',
+          'torch': torch.__version__, 'cases': rows, 'fallback_cases': len(fallbacks),
+          'source_sha256': hashlib.sha256(Path('fla/ops/gsa/chunk_fwd.py').read_bytes()).hexdigest(),
+          'method_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}
+out.write_text(json.dumps(report, indent=2) + '\n')
+assert all(row['safe_nonexact_products'] == 0 for row in rows)
+print(f'{len(rows)} scale cases checked over every finite BF16 bit pattern; {len(fallbacks)} fallbacks checked.')

@@ -1,0 +1,12 @@
+{
+  "baseline": "b6ed1da8b070817bcae3841a46a6513218116465",
+  "files": {
+    "tests/ops/test_gsa.py": "5ffe50717a5675251c393e7c5bd5e1eb52853654e16edbf88fbe6dfa729755e3",
+    "tests/ops/test_gla.py": "859ca0df7444db7685985e3a25b241681b8a9ab25dc815759ec04a8d22c819f9",
+    "tests/ops/common/test_chunk_h.py": "5af999895151e465d18f531a8c6b26caecd4837dd64750cd9a2e11d218ae3eca",
+    "tests/conftest.py": "2d673bcc707babf7fe97644e71f1d08b05037115252a2b762fc74aff15fd5cac",
+    "fla/ops/gsa/naive.py": "f04096f35ca503c80bb11decbc9b0f61dea90335bc10b99232ec19ce408999e3",
+    "fla/ops/gla/naive.py": "ac4b87e5b10089ec9ad424efb596de6d5168d89e4b74e5f5ced2f55a20e4641d",
+    "benchmarks/ops/registry.py": "829670232e8aa2a344c3e6092a3f7928fd26408df698dc920cadde290582c159"
+  }
+}

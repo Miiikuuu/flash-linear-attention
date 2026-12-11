@@ -1,0 +1,37 @@
+Current Triton version 3.2.0 is below the recommended 3.3.0 version. Errors may occur and these issues will not be fixed. Please consider upgrading Triton.
+CASE dv-store-fp32 dense-bt16-small-slots
+/workspace/gsa-1808-a3-20261204-v6/bf16-scale-order-20261211/scale-order/tests/ops/test_gsa.py:322: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at build/CMakeFiles/torch_npu.dir/compiler_depend.ts:338.)
+  dhkt = torch.randn_like(hk0)
+CASE dv-store-fp32 dense-bt32-odd-implicit
+[W1211 05:57:30.772332950 compiler_depend.ts:250] Warning: CAUTION: The operator 'aten::_logcumsumexp' is not currently supported on the NPU backend and will fall back to run on the CPU. This may have performance implications. (function npu_cpu_fallback)
+CASE dv-store-fp32 dense-bt64-multi-value-tiles
+CASE dv-store-fp32 dense-bt64-supported-multi-value-tiles
+Traceback (most recent call last):
+  File "/workspace/gsa-1808-a3-20261204-v6/bf16-dg-dv-20261211/probe_dg_dv.py", line 146, in <module>
+    function(*args)
+  File "/workspace/gsa-1808-a3-20261204-v6/bf16-scale-order-20261211/scale-order/tests/ops/test_gsa.py", line 387, in test_chunk
+    assert_close('dg', ref_dg, tri_dg, 0.005 if dtype == torch.float32 else 0.008)
+  File "/workspace/gsa-1808-a3-20261204-v6/bf16-scale-order-20261211/scale-order/fla/utils/testing.py", line 41, in assert_close
+    assert error_rate < ratio, msg
+           ^^^^^^^^^^^^^^^^^^
+AssertionError:               dg diff: 0.250000 ratio: 0.010337
+CASE dv-store-fp32 dense-gqa-explicit
+Traceback (most recent call last):
+  File "/workspace/gsa-1808-a3-20261204-v6/bf16-dg-dv-20261211/probe_dg_dv.py", line 146, in <module>
+    function(*args)
+  File "/workspace/gsa-1808-a3-20261204-v6/bf16-scale-order-20261211/scale-order/tests/ops/test_gsa.py", line 387, in test_chunk
+    assert_close('dg', ref_dg, tri_dg, 0.005 if dtype == torch.float32 else 0.008)
+  File "/workspace/gsa-1808-a3-20261204-v6/bf16-scale-order-20261211/scale-order/fla/utils/testing.py", line 41, in assert_close
+    assert error_rate < ratio, msg
+           ^^^^^^^^^^^^^^^^^^
+AssertionError:               dg diff: 0.250000 ratio: 0.010156
+CASE dv-store-fp32 packed-empty-explicit
+Traceback (most recent call last):
+  File "/workspace/gsa-1808-a3-20261204-v6/bf16-dg-dv-20261211/probe_dg_dv.py", line 146, in <module>
+    function(*args)
+  File "/workspace/gsa-1808-a3-20261204-v6/bf16-scale-order-20261211/scale-order/tests/ops/test_gsa.py", line 520, in test_chunk_varlen
+    assert_close('dg', ref_dg, tri_dg, 0.008 if HQ != H else 0.005)
+  File "/workspace/gsa-1808-a3-20261204-v6/bf16-scale-order-20261211/scale-order/fla/utils/testing.py", line 41, in assert_close
+    assert error_rate < ratio, msg
+           ^^^^^^^^^^^^^^^^^^
+AssertionError:               dg diff: 0.125000 ratio: 0.005144

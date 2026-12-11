@@ -1,0 +1,17 @@
+[
+  {
+    "path": "gsa-ascend-complete-review-v7.zip",
+    "sha256": "393ac2c9df5d3dec8174d7b55bf05e35ac84fafab3db1beab30cf743d4ea3436",
+    "unchanged": true
+  },
+  {
+    "path": "review-p1-1985/gsa-common-dv-p1-evidence-20261204.zip",
+    "sha256": "71ebe611258998f8796020977e1ad716875993d24b94e5edef13055dc340e49c",
+    "unchanged": true
+  },
+  {
+    "path": "gsa-bf16-scale-order-20261211.zip",
+    "sha256": "e561e96f800b2174d30155dff108bcb71b3474baa02a12bf99ec2df5409aa86d",
+    "unchanged": true
+  }
+]

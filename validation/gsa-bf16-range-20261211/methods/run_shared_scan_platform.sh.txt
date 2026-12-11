@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+set -euo pipefail
+r=$1
+p=$2
+py=${3:-"$r/env-task/bin/python"}
+compiler=${4:-}
+cache=${5:-"$r/triton-cache"}
+tag=${6:-shared-scan}
+source "$r/task-cann-env-v5.sh" "$r"
+export LC_ALL=C.UTF-8 FLA_CI_ENV=0 TRITON_F32_DEFAULT=ieee ASCEND_RT_VISIBLE_DEVICES=0
+export MAX_JOBS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+export TMPDIR="$p/tmp/$tag" TRITON_CACHE_DIR="$cache"
+unset TRITON_INTERPRET FLA_DISABLE_BACKEND_DISPATCH SKIP_TEST_CHUNK_VARLEN
+records="$p/$tag-records"
+mkdir -p "$TMPDIR" "$records"
+cd "$p/shared-scan"
+export PYTHONPATH="$PWD${compiler:+:$compiler}:$task_sdk/python/site-packages:$task_sdk/$task_arch-linux/python/site-packages:$TBE_IMPL_PATH"
+"$py" - "$task_sdk" "$r/task-cann-env-v5.sh" <<'PY' > "$records/environment.json" 2> "$records/environment.err"
+import hashlib, importlib.metadata, json, os, sys
+from pathlib import Path
+import fla, torch, triton, torch_npu
+from fla.utils import IS_NPU
+assert IS_NPU and torch.npu.is_available()
+assert Path(fla.__file__).resolve().parents[1] == Path.cwd()
+x = torch.empty(1, device='npu'); torch.npu.synchronize()
+libraries = sorted({line.split()[-1] for line in Path('/proc/self/maps').read_text().splitlines() if any(n in line for n in ['libascendcl.so','libruntime.so','libnnopbase.so','libtorch_npu.so']) and '/' in line})
+print(json.dumps({'device':torch.npu.get_device_name(0),'versions':{n:importlib.metadata.version(n) for n in ['torch','torch-npu','triton-ascend']},'modules':{'fla':fla.__file__,'triton':triton.__file__,'torch_npu':torch_npu.__file__},'sdk':sys.argv[1],'loaded_libraries':libraries,'environment_script_sha256':hashlib.sha256(Path(sys.argv[2]).read_bytes()).hexdigest(),'flags':{n:os.environ.get(n) for n in ['FLA_CI_ENV','TRITON_F32_DEFAULT','TRITON_INTERPRET','FLA_DISABLE_BACKEND_DISPATCH','SKIP_TEST_CHUNK_VARLEN','MAX_JOBS']},'source_sha256':{f:hashlib.sha256(Path(f).read_bytes()).hexdigest() for f in ['fla/ops/gsa/chunk_fwd.py','fla/ops/gsa/chunk_bwd.py','fla/ops/gla/chunk.py','tests/ops/test_gsa.py','tests/conftest.py']}},indent=2))
+PY
+run_group() {
+    local name=$1
+    shift
+    printf '%q ' "$py" "$@" > "$records/$name-command.txt"
+    printf '\n' >> "$records/$name-command.txt"
+    set +e
+    python3 "$p/run_with_compiler_budget.py" --report "$records/$name.resource.json" --timeout 3600 --compiler-rss-gib 12 -- "$py" "$@" > "$records/$name.log" 2>&1
+    local result=$?
+    set -e
+    printf '%s\n' "$result" > "$records/$name.exit"
+}
+run_group production "$p/probe_production.py" "$records" "$tag"
+run_group extra "$p/extra_bf16_cases_v2.py" "$records" "$tag"
+run_group backward "$p/probe_range_backward_diagnose.py" "$records" "$tag"
+run_group range "$p/probe_range.py" "$records" "$tag"
+run_group mixed "$p/probe_mixed_rows.py" "$records" "$tag"
+run_group repeat "$p/probe_repeat_backward.py" "$records"
+qualified=true
+for gate in range mixed backward production extra repeat; do
+    if [ "$(cat "$records/$gate.exit")" != 0 ]; then qualified=false; fi
+done
+if "$qualified"; then
+    run_group full -m pytest tests/ops/test_gsa.py tests/ops/test_gla.py tests/ops/common/test_chunk_h.py \
+        -q -ra -o faulthandler_timeout=120 --junitxml="$records/full.xml"
+else
+    printf 'Not run: prerequisite correctness gate failed.\n' > "$records/full-not-run.txt"
+fi
+printf 'finished\n' > "$records/finished"

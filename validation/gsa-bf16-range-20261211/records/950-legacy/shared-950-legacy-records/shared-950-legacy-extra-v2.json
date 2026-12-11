@@ -1,0 +1,38 @@
+{
+  "snapshot": "shared-950-legacy",
+  "device": "Ascend950PR_9579",
+  "cases": [
+    {
+      "name": "dense-bt16-small-slots",
+      "passed": true
+    },
+    {
+      "name": "dense-bt32-odd-implicit",
+      "passed": true
+    },
+    {
+      "name": "dense-bt64-multi-value-tiles",
+      "passed": false,
+      "skipped": true,
+      "reason": "Current CI do not support this config"
+    },
+    {
+      "name": "dense-bt64-supported-multi-value-tiles",
+      "passed": true
+    },
+    {
+      "name": "dense-gqa-explicit",
+      "passed": true
+    },
+    {
+      "name": "packed-empty-explicit",
+      "passed": true
+    }
+  ],
+  "source_sha256": {
+    "fla/ops/gsa/chunk_fwd.py": "469bd00a5e97ee5fcaa8db125543a45e5a964bb62ca9b1151e5ac03b68d0f6f6",
+    "fla/ops/gsa/chunk_bwd.py": "6f9a7b6009cdd64177a15067b50416d6e9e8a4db0319587647a42e52a3efece3",
+    "tests/ops/test_gsa.py": "5ffe50717a5675251c393e7c5bd5e1eb52853654e16edbf88fbe6dfa729755e3",
+    "tests/conftest.py": "2d673bcc707babf7fe97644e71f1d08b05037115252a2b762fc74aff15fd5cac"
+  }
+}

@@ -1,0 +1,42 @@
+
+tests/test_public_api.py::test_top_level_exports_layers_and_non_config_models PASSED [  3%]
+tests/test_public_api.py::test_public_imports_preserve_callables[dispatch-enabled] PASSED [  6%]
+tests/test_public_api.py::test_public_imports_preserve_callables[dispatch-disabled] PASSED [  9%]
+tests/test_public_api.py::test_public_call_defaults[activations] PASSED  [ 12%]
+tests/test_public_api.py::test_public_call_defaults[rotary] PASSED       [ 15%]
+tests/test_public_api.py::test_public_call_defaults[conv] PASSED         [ 18%]
+tests/test_public_api.py::test_public_call_defaults[conv-cuda] PASSED    [ 21%]
+tests/test_public_api.py::test_public_call_defaults[grpo] PASSED         [ 25%]
+tests/test_public_api.py::test_public_call_defaults[cross-entropy] PASSED [ 28%]
+tests/test_public_api.py::test_public_call_defaults[linear-cross-entropy] PASSED [ 31%]
+tests/test_public_api.py::test_public_call_defaults[kl-div] PASSED       [ 34%]
+tests/test_public_api.py::test_public_call_defaults[layernorm] PASSED    [ 37%]
+tests/test_public_api.py::test_public_call_defaults[l2norm] PASSED       [ 40%]
+tests/test_public_api.py::test_public_call_defaults[norm-gate] PASSED    [ 43%]
+tests/test_public_api.py::test_legacy_imports_preserve_symbol_identity[model-cache] PASSED [ 46%]
+tests/test_public_api.py::test_legacy_imports_preserve_symbol_identity[model-generation] PASSED [ 50%]
+tests/test_public_api.py::test_legacy_imports_preserve_symbol_identity[layer-padding-utils] PASSED [ 53%]
+tests/test_public_api.py::test_public_function_aliases PASSED            [ 56%]
+tests/test_public_api.py::test_module_pickle_and_state_dict[layernorm] PASSED [ 59%]
+tests/test_public_api.py::test_module_pickle_and_state_dict[rmsnorm] PASSED [ 62%]
+tests/test_public_api.py::test_module_pickle_and_state_dict[layernorm-gated] PASSED [ 65%]
+tests/test_public_api.py::test_module_pickle_and_state_dict[rmsnorm-gated] PASSED [ 68%]
+tests/test_public_api.py::test_module_pickle_and_state_dict[fused-layernorm-gated] PASSED [ 71%]
+tests/test_public_api.py::test_module_pickle_and_state_dict[fused-rmsnorm-gated] PASSED [ 75%]
+tests/test_public_api.py::test_module_pickle_and_state_dict[l2norm] PASSED [ 78%]
+tests/test_public_api.py::test_module_pickle_and_state_dict[short-convolution] PASSED [ 81%]
+tests/test_public_api.py::test_module_pickle_and_state_dict[long-convolution] PASSED [ 84%]
+tests/test_public_api.py::test_module_pickle_and_state_dict[bitlinear] PASSED [ 87%]
+tests/test_public_api.py::test_module_pickle_and_state_dict[fused-bitlinear] PASSED [ 90%]
+tests/test_public_api.py::test_normalization_imports_preserve_public_exports[dispatch-enabled] PASSED [ 93%]
+tests/test_public_api.py::test_normalization_imports_preserve_public_exports[dispatch-disabled] PASSED [ 96%]
+tests/test_public_api.py::test_gated_norm_linear_positional_constructors PASSED [100%]
+
+=============================== warnings summary ===============================
+../../../../../.local/opt/miniforge3/envs/sdpa-211/lib/python3.11/site-packages/torch/jit/_script.py:365: 14 warnings
+  /home/xiaozhouchao/.local/opt/miniforge3/envs/sdpa-211/lib/python3.11/site-packages/torch/jit/_script.py:365: DeprecationWarning: `torch.jit.script_method` is deprecated. Please switch to `torch.compile` or `torch.export`.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: /home/xiaozhouchao/Workspace/CANN/task/gsa-local-codex-handoff/submission/gsa-bf16-range-20261211/final-public-api-host.xml -
+======================= 32 passed, 14 warnings in 16.07s =======================

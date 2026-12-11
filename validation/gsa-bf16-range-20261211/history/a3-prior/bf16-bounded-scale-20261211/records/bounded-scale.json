@@ -1,0 +1,114 @@
+{
+  "label": "bounded-scale",
+  "purpose": "Native first-stage finite-range diagnostic, not complete public GSA acceptance.",
+  "device": "Ascend910_9382",
+  "cases": [
+    {
+      "name": "normal",
+      "scale": 0.1767766952966369,
+      "q_bf16": 1.0,
+      "k_bf16": 0.25,
+      "expected_finite": true,
+      "actual_finite": true,
+      "actual_first": 1.4140625,
+      "max_abs": 0.00015106237309514547,
+      "relative_rms_float64": 0.00010681722764239777,
+      "passed": true,
+      "state_finite": true
+    },
+    {
+      "name": "zero-scale-large",
+      "scale": 0.0,
+      "q_bf16": 3.9991964691050004e+18,
+      "k_bf16": 3.9991964691050004e+18,
+      "expected_finite": true,
+      "actual_finite": true,
+      "actual_first": 0.0,
+      "max_abs": 0.0,
+      "relative_rms_float64": 0.0,
+      "passed": true,
+      "state_finite": true
+    },
+    {
+      "name": "default-scale-large",
+      "scale": 0.1767766952966369,
+      "q_bf16": 3.9991964691050004e+18,
+      "k_bf16": 3.9991964691050004e+18,
+      "expected_finite": true,
+      "actual_finite": true,
+      "actual_first": 9.038750371337428e+37,
+      "max_abs": 8.580427365526307e+34,
+      "relative_rms_float64": 0.0009483932395570654,
+      "passed": true,
+      "state_finite": true
+    },
+    {
+      "name": "power-two-scale-large",
+      "scale": 0.03125,
+      "q_bf16": 3.9991964691050004e+18,
+      "k_bf16": 3.9991964691050004e+18,
+      "expected_finite": true,
+      "actual_finite": true,
+      "actual_first": 1.6033812699155548e+37,
+      "max_abs": 4.0240300653644914e+34,
+      "relative_rms_float64": 0.00251602954305657,
+      "passed": true,
+      "state_finite": true
+    },
+    {
+      "name": "negative-scale-large",
+      "scale": -0.1767766952966369,
+      "q_bf16": 3.9991964691050004e+18,
+      "k_bf16": 3.9991964691050004e+18,
+      "expected_finite": true,
+      "actual_finite": true,
+      "actual_first": -9.038750371337428e+37,
+      "max_abs": 8.580427365526307e+34,
+      "relative_rms_float64": 0.0009483932395570654,
+      "passed": true,
+      "state_finite": true
+    },
+    {
+      "name": "subnormal-query",
+      "scale": 0.1767766952966369,
+      "q_bf16": 7.346839692639297e-40,
+      "k_bf16": 1.0,
+      "expected_finite": true,
+      "actual_finite": true,
+      "actual_first": 0.0,
+      "max_abs": 4.15600013356459e-39,
+      "relative_rms_float64": 4.15600013356459e-31,
+      "passed": true,
+      "state_finite": true
+    },
+    {
+      "name": "zero-query-large-key",
+      "scale": 0.1767766952966369,
+      "q_bf16": 0.0,
+      "k_bf16": 3.9991964691050004e+18,
+      "expected_finite": true,
+      "actual_finite": true,
+      "actual_first": 0.0,
+      "max_abs": 0.0,
+      "relative_rms_float64": 0.0,
+      "passed": true,
+      "state_finite": true
+    }
+  ],
+  "versions": {
+    "torch": "2.9.0+cpu",
+    "torch-npu": "2.9.0",
+    "triton-ascend": "3.2.2"
+  },
+  "flags": {
+    "FLA_CI_ENV": "0",
+    "TRITON_F32_DEFAULT": "ieee",
+    "TRITON_INTERPRET": null,
+    "FLA_DISABLE_BACKEND_DISPATCH": null,
+    "SKIP_TEST_CHUNK_VARLEN": null
+  },
+  "source_sha256": {
+    "fla/ops/gsa/chunk_fwd.py": "a1662a262fe7c0a90cad6024759aa800a14ba5b3df397ca4fe73bbd362984b7f",
+    "tests/conftest.py": "2d673bcc707babf7fe97644e71f1d08b05037115252a2b762fc74aff15fd5cac"
+  }
+}

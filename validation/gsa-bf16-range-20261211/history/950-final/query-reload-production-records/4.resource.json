@@ -1,0 +1,14 @@
+{
+  "command": [
+    "/workspace/gsa-1808-20261203-r2/review-1986-completion-20261210/env-ci/bin/python",
+    "/workspace/gsa-1808-20261203-r2/bf16-vector-scan-20261211/probe_production.py",
+    "/workspace/gsa-1808-20261203-r2/bf16-vector-scan-20261211/query-reload-production-records",
+    "query-reload-4"
+  ],
+  "child_returncode": 0,
+  "reason": null,
+  "compiler_peak_rss_bytes": 0,
+  "last_compiler_command": null,
+  "compiler_rss_budget_gib": 12.0,
+  "elapsed_seconds": 13.007084441836923
+}

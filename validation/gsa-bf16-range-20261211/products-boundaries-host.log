@@ -1,0 +1,35 @@
+
+tests/utils/test_env.py::TritonAscendVersionTest::test_distribution_version_boundaries 
+-------------------------------- live log call ---------------------------------
+WARNING  fla_env:env.py:74 Current Triton version 3.2.0 is below the recommended 3.3.0 version. Errors may occur and these issues will not be fixed. Please consider upgrading Triton.
+------------------------------ live log logreport ------------------------------
+WARNING  fla_env:env.py:74 Current Triton version 3.2.0 is below the recommended 3.3.0 version. Errors may occur and these issues will not be fixed. Please consider upgrading Triton.
+------------------------------ live log logreport ------------------------------
+WARNING  fla_env:env.py:74 Current Triton version 3.2.0 is below the recommended 3.3.0 version. Errors may occur and these issues will not be fixed. Please consider upgrading Triton.
+------------------------------ live log logreport ------------------------------
+WARNING  fla_env:env.py:74 Current Triton version 3.2.0 is below the recommended 3.3.0 version. Errors may occur and these issues will not be fixed. Please consider upgrading Triton.
+------------------------------ live log logreport ------------------------------
+WARNING  fla_env:env.py:74 Current Triton version 3.2.0 is below the recommended 3.3.0 version. Errors may occur and these issues will not be fixed. Please consider upgrading Triton.
+
+tests/utils/test_env.py::TritonAscendVersionTest::test_distribution_version_boundaries PASSED [ 25%]
+tests/utils/test_env.py::TritonAscendVersionTest::test_missing_distribution_does_not_use_module_version 
+-------------------------------- live log call ---------------------------------
+WARNING  fla_env:env.py:74 Current Triton version 3.2.2 is below the recommended 3.3.0 version. Errors may occur and these issues will not be fixed. Please consider upgrading Triton.
+PASSED                                                                   [ 50%]
+tests/utils/test_env.py::TritonAscendDynamicCVVersionTest::test_characterized_legacy_interval 
+-------------------------------- live log call ---------------------------------
+WARNING  fla_env:env.py:74 Current Triton version 3.2.0 is below the recommended 3.3.0 version. Errors may occur and these issues will not be fixed. Please consider upgrading Triton.
+------------------------------ live log logreport ------------------------------
+WARNING  fla_env:env.py:74 Current Triton version 3.2.0 is below the recommended 3.3.0 version. Errors may occur and these issues will not be fixed. Please consider upgrading Triton.
+------------------------------ live log logreport ------------------------------
+WARNING  fla_env:env.py:74 Current Triton version 3.2.0 is below the recommended 3.3.0 version. Errors may occur and these issues will not be fixed. Please consider upgrading Triton.
+------------------------------ live log logreport ------------------------------
+WARNING  fla_env:env.py:74 Current Triton version 3.2.0 is below the recommended 3.3.0 version. Errors may occur and these issues will not be fixed. Please consider upgrading Triton.
+------------------------------ live log logreport ------------------------------
+WARNING  fla_env:env.py:74 Current Triton version 3.2.0 is below the recommended 3.3.0 version. Errors may occur and these issues will not be fixed. Please consider upgrading Triton.
+
+tests/utils/test_env.py::TritonAscendDynamicCVVersionTest::test_characterized_legacy_interval PASSED [ 75%]
+tests/utils/test_env.py::TritonAscendDynamicCVVersionTest::test_missing_distribution_keeps_default PASSED [100%]
+
+- generated xml file: /home/xiaozhouchao/Workspace/CANN/task/gsa-local-codex-handoff/submission/gsa-bf16-range-20261211/products-boundaries-host.xml -
+==================== 4 passed, 10 subtests passed in 0.02s =====================

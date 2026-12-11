@@ -1,0 +1,51 @@
+# Copyright (c) 2023-2026, Songlin Yang, Yu Zhang, Zhiyuan Li
+#
+# This source code is licensed under the MIT license found in the
+# LICENSE file in the root directory of this source tree.
+# For a list of all contributors, visit:
+#   https://github.com/fla-org/flash-linear-attention/graphs/contributors
+
+import faulthandler
+import importlib.util
+import sys
+from pathlib import Path
+from unittest.mock import patch
+
+import pytest
+import torch
+from triton.runtime.jit import JITFunction
+
+from fla.utils import IS_NPU
+
+assert IS_NPU
+faulthandler.enable()
+faulthandler.dump_traceback_later(90, repeat=True)
+root = Path.cwd()
+
+
+def load(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+guard = load('sub16_guard', root/'tests/conftest.py')
+tests = load('sub16_original_tests', root/'tests/ops/test_gsa.py')
+original = JITFunction.run
+
+
+def observe(kernel, *args, **kwargs):
+    print('KERNEL_START', getattr(kernel, '__name__', str(kernel)), flush=True)
+    result = original(kernel, *args, **kwargs)
+    print('KERNEL_DONE', getattr(kernel, '__name__', str(kernel)), flush=True)
+    return result
+
+
+with pytest.MonkeyPatch.context() as monkey:
+    monkey.setattr(torch, 'empty', guard._guarded_empty)
+    monkey.setattr(torch, 'empty_like', guard._guarded_empty_like)
+    monkey.setattr(torch.Tensor, 'new_empty', guard._guarded_new_empty)
+    with patch.object(JITFunction, 'run', observe):
+        tests.test_chunk(1, 17, 1, 1, 16, 16, 8, 1, torch.bfloat16, 0, 16, False)
+print('SUB16_ORIGINAL_REFERENCE_PASS', flush=True)

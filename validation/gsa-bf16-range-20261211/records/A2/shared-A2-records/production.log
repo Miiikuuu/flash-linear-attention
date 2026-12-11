@@ -1,0 +1,4 @@
+Current Triton version 3.2.0 is below the recommended 3.3.0 version. Errors may occur and these issues will not be fixed. Please consider upgrading Triton.
+CASE shared-A2 B2_T65_H8_D64_M64
+[WARNING] AutoBlockify disabled for kernel 'chunk_gsa_bwd_kernel_dqkvg'. Unsafe ops: loads with volatile. Enabling may cause correctness issues. To force enable: set has_auto_blockify_blacklist_op=False.
+CASE shared-A2 B2_T1024_H8_D64_M64

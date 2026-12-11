@@ -1,0 +1,13 @@
+Current Triton version 3.2.0 is below the recommended 3.3.0 version. Errors may occur and these issues will not be fixed. Please consider upgrading Triton.
+CASE shared-A2 dense-bt16-small-slots
+[WARNING] AutoBlockify disabled for kernel 'chunk_gsa_bwd_kernel_dqkvg'. Unsafe ops: loads with volatile. Enabling may cause correctness issues. To force enable: set has_auto_blockify_blacklist_op=False.
+CASE shared-A2 dense-bt32-odd-implicit
+[W1211 10:53:07.977343440 compiler_depend.ts:250] Warning: CAUTION: The operator 'aten::_logcumsumexp' is not currently supported on the NPU backend and will fall back to run on the CPU. This may have performance implications. (function npu_cpu_fallback)
+[WARNING] AutoBlockify disabled for kernel 'chunk_gsa_bwd_kernel_dqkvg'. Unsafe ops: loads with volatile. Enabling may cause correctness issues. To force enable: set has_auto_blockify_blacklist_op=False.
+CASE shared-A2 dense-bt64-multi-value-tiles
+CASE shared-A2 dense-bt64-supported-multi-value-tiles
+[WARNING] AutoBlockify disabled for kernel 'chunk_gsa_bwd_kernel_dqkvg'. Unsafe ops: loads with volatile. Enabling may cause correctness issues. To force enable: set has_auto_blockify_blacklist_op=False.
+CASE shared-A2 dense-gqa-explicit
+[WARNING] AutoBlockify disabled for kernel 'chunk_gsa_bwd_kernel_dqkvg'. Unsafe ops: loads with volatile. Enabling may cause correctness issues. To force enable: set has_auto_blockify_blacklist_op=False.
+CASE shared-A2 packed-empty-explicit
+[WARNING] AutoBlockify disabled for kernel 'chunk_gsa_bwd_kernel_dqkvg'. Unsafe ops: loads with volatile. Enabling may cause correctness issues. To force enable: set has_auto_blockify_blacklist_op=False.

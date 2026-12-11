@@ -1,0 +1,137 @@
+{
+  "label": "query-reload-3",
+  "device": "Ascend950PR_9579",
+  "cases": [
+    {
+      "name": "B2_T65_H8_D64_M64",
+      "shape": {
+        "B": 2,
+        "T": 65,
+        "H": 8,
+        "D": 64,
+        "M": 64
+      },
+      "seed": 42,
+      "extra_kwargs": {
+        "scale": 1.0,
+        "state_v_first": true
+      },
+      "checks": [
+        {
+          "name": "o",
+          "tolerance": 0.005,
+          "passed": true,
+          "error": null
+        },
+        {
+          "name": "dq",
+          "tolerance": 0.005,
+          "passed": true,
+          "error": null
+        },
+        {
+          "name": "dk",
+          "tolerance": 0.005,
+          "passed": true,
+          "error": null
+        },
+        {
+          "name": "dv",
+          "tolerance": 0.005,
+          "passed": true,
+          "error": null
+        },
+        {
+          "name": "dg",
+          "tolerance": 0.008,
+          "passed": true,
+          "error": null
+        },
+        {
+          "name": "ds",
+          "tolerance": 0.008,
+          "passed": true,
+          "error": null
+        }
+      ],
+      "passed": true
+    },
+    {
+      "name": "B2_T1024_H8_D64_M64",
+      "shape": {
+        "B": 2,
+        "T": 1024,
+        "H": 8,
+        "D": 64,
+        "M": 64
+      },
+      "seed": 42,
+      "extra_kwargs": {
+        "scale": 1.0,
+        "state_v_first": true
+      },
+      "checks": [
+        {
+          "name": "o",
+          "tolerance": 0.005,
+          "passed": true,
+          "error": null
+        },
+        {
+          "name": "dq",
+          "tolerance": 0.005,
+          "passed": true,
+          "error": null
+        },
+        {
+          "name": "dk",
+          "tolerance": 0.005,
+          "passed": true,
+          "error": null
+        },
+        {
+          "name": "dv",
+          "tolerance": 0.005,
+          "passed": true,
+          "error": null
+        },
+        {
+          "name": "dg",
+          "tolerance": 0.008,
+          "passed": true,
+          "error": null
+        },
+        {
+          "name": "ds",
+          "tolerance": 0.008,
+          "passed": true,
+          "error": null
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "purpose": "Benchmark-registry distributions and layer state layout; public output and all input gradients; original reference and budgets.",
+  "coverage_limit": "Synthetic registry q/k/v distributions, not a trained-model end-to-end run. Scale 1 uses the original prescale route in the bounded candidate.",
+  "timing_method": "10 warmups and 100 synchronized eager samples; only after this source passes each case.",
+  "versions": {
+    "torch": "2.10.0+cpu",
+    "torch-npu": "2.10.0.post7",
+    "triton-ascend": "3.6.0"
+  },
+  "flags": {
+    "FLA_CI_ENV": "0",
+    "TRITON_F32_DEFAULT": "ieee",
+    "TRITON_INTERPRET": null
+  },
+  "source_sha256": {
+    "benchmarks/ops/registry.py": "829670232e8aa2a344c3e6092a3f7928fd26408df698dc920cadde290582c159",
+    "fla/ops/gsa/chunk_fwd.py": "469bd00a5e97ee5fcaa8db125543a45e5a964bb62ca9b1151e5ac03b68d0f6f6",
+    "fla/ops/gsa/chunk_bwd.py": "9b64c21b5193d4ff479d417880430d555d2a2af10efd160de7e6ecaebb6d6a56",
+    "fla/ops/gsa/naive.py": "f04096f35ca503c80bb11decbc9b0f61dea90335bc10b99232ec19ce408999e3",
+    "fla/layers/gsa.py": "9df387e506ca010f5fa9c35599642c7cf6d3026cbc87d74f5e0daf8887aa3d55",
+    "tests/ops/test_gsa.py": "5ffe50717a5675251c393e7c5bd5e1eb52853654e16edbf88fbe6dfa729755e3",
+    "tests/conftest.py": "2d673bcc707babf7fe97644e71f1d08b05037115252a2b762fc74aff15fd5cac"
+  },
+  "method_sha256": "2ff8fdcbd8cdeccdfb8158687727234ece9b53e14e14f578116d694bc7a56f00"
+}

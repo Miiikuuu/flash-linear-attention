@@ -1,0 +1,126 @@
+# Copyright (c) 2023-2026, Songlin Yang, Yu Zhang, Zhiyuan Li
+#
+# This source code is licensed under the MIT license found in the
+# LICENSE file in the root directory of this source tree.
+# For a list of all contributors, visit:
+#   https://github.com/fla-org/flash-linear-attention/graphs/contributors
+
+import argparse
+import gc
+import hashlib
+import importlib.metadata
+import importlib.util
+import json
+import os
+import statistics
+import time
+from pathlib import Path
+
+import pytest
+import torch
+
+from benchmarks.ops.registry import generate_inputs, get_op
+from fla.ops.gsa import chunk_gsa
+from fla.ops.gsa.naive import naive_recurrent_gsa
+from fla.utils import IS_NPU, assert_close
+
+parser = argparse.ArgumentParser()
+parser.add_argument('out', type=Path)
+parser.add_argument('label')
+parser.add_argument('--measure', action='store_true')
+args = parser.parse_args()
+assert IS_NPU and torch.npu.is_available()
+assert os.environ['FLA_CI_ENV'] == '0'
+assert os.environ['TRITON_F32_DEFAULT'] == 'ieee'
+assert not os.environ.get('TRITON_INTERPRET')
+root = Path.cwd()
+spec = importlib.util.spec_from_file_location('production_nan_guard', root / 'tests/conftest.py')
+guard = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(guard)
+config = get_op('chunk_gsa')
+options = dict(config.extra_kwargs, state_v_first=True)
+rows = []
+
+
+def measure(function):
+    for _ in range(10):
+        result = function()
+        torch.npu.synchronize()
+        del result
+    samples = []
+    for _ in range(100):
+        torch.npu.synchronize()
+        start = time.perf_counter()
+        result = function()
+        torch.npu.synchronize()
+        samples.append((time.perf_counter() - start) * 1000)
+        del result
+    gc.collect()
+    torch.npu.synchronize()
+    before = torch.npu.memory_allocated()
+    torch.npu.reset_peak_memory_stats()
+    result = function()
+    torch.npu.synchronize()
+    peak = torch.npu.max_memory_allocated() - before
+    del result
+    return {'median_ms': statistics.median(samples), 'samples_ms': samples, 'peak_delta_bytes': peak}
+
+
+for name in ['B2_T65_H8_D64_M64', 'B2_T1024_H8_D64_M64']:
+    print('CASE', args.label, name, flush=True)
+    torch.manual_seed(42)
+    shape = config.default_shapes[name]
+    inputs = generate_inputs(config, **shape, dtype=torch.bfloat16, device='npu')
+    values = tuple(inputs.values())
+    do = torch.randn_like(inputs['v'])
+    reference, _ = naive_recurrent_gsa(**inputs, **config.extra_kwargs)
+    ref_grads = torch.autograd.grad(reference, values, do)
+    reference = reference.detach()
+    checks = []
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(torch, 'empty', guard._guarded_empty)
+        patch.setattr(torch, 'empty_like', guard._guarded_empty_like)
+        patch.setattr(torch.Tensor, 'new_empty', guard._guarded_new_empty)
+        actual, _ = chunk_gsa(**inputs, **options)
+        gradients = torch.autograd.grad(actual, values, do)
+        pairs = [('o', reference, actual, 0.005)]
+        pairs += [('d' + key, ref, result, 0.008 if key in ('s', 'g') else 0.005)
+                  for key, ref, result in zip(inputs, ref_grads, gradients)]
+        for key, ref, result, tolerance in pairs:
+            error = None
+            try:
+                assert torch.isfinite(ref).all() and torch.isfinite(result).all(), 'nonfinite value'
+                assert_close(key, ref, result, tolerance)
+            except AssertionError as exc:
+                error = str(exc)
+            checks.append({'name': key, 'tolerance': tolerance, 'passed': error is None, 'error': error})
+    del actual, gradients, pairs, ref_grads, reference
+    row = {'name': name, 'shape': shape, 'seed': 42, 'extra_kwargs': options,
+           'checks': checks, 'passed': all(c['passed'] for c in checks)}
+    if args.measure and row['passed']:
+        def forward():
+            return chunk_gsa(**inputs, **options)
+
+        def training():
+            output, _ = forward()
+            return torch.autograd.grad(output, values, do)
+
+        row['timings'] = {'forward': measure(forward), 'training': measure(training)}
+    rows.append(row)
+
+report = {
+    'label': args.label, 'device': torch.npu.get_device_name(0), 'cases': rows,
+    'purpose': 'Benchmark-registry distributions and layer state layout; public output and all input gradients; original reference and budgets.',
+    'coverage_limit': 'Synthetic registry q/k/v distributions, not a trained-model end-to-end run. Scale 1 uses the original prescale route in the bounded candidate.',
+    'timing_method': '10 warmups and 100 synchronized eager samples; only after this source passes each case.',
+    'versions': {n: importlib.metadata.version(n) for n in ['torch', 'torch-npu', 'triton-ascend']},
+    'flags': {n: os.environ.get(n) for n in ['FLA_CI_ENV', 'TRITON_F32_DEFAULT', 'TRITON_INTERPRET']},
+    'source_sha256': {f: hashlib.sha256((root / f).read_bytes()).hexdigest() for f in [
+        'benchmarks/ops/registry.py', 'fla/ops/gsa/chunk_fwd.py', 'fla/ops/gsa/chunk_bwd.py',
+        'fla/ops/gsa/naive.py', 'fla/layers/gsa.py', 'tests/ops/test_gsa.py', 'tests/conftest.py',
+    ]},
+    'method_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+}
+args.out.mkdir(parents=True, exist_ok=True)
+(args.out / f'{args.label}-production.json').write_text(json.dumps(report, indent=2) + '\n')
+raise SystemExit(0 if all(row['passed'] for row in rows) else 1)

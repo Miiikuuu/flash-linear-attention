@@ -1,0 +1,10 @@
+from pathlib import Path
+import hashlib,json,sys,shutil,subprocess
+p=Path(sys.argv[1]);m=json.loads((p/'source-manifest-shared-integration.json').read_text());base=json.loads((p/'source-manifest-shared-scan.json').read_text())
+source=p/'shared-scan';dest=p/'shared-integration';assert not dest.exists()
+for f,h in base['files'].items():assert hashlib.sha256((source/f).read_bytes()).hexdigest()==h,f
+patch=p/'shared-integration.patch';assert hashlib.sha256(patch.read_bytes()).hexdigest()==m['patch_sha256']
+shutil.copytree(source,dest,symlinks=True,ignore=shutil.ignore_patterns('__pycache__','*.pyc','.pytest_cache'))
+subprocess.run(['git','apply',str(patch)],cwd=dest,check=True)
+for f,h in m['files'].items():assert hashlib.sha256((dest/f).read_bytes()).hexdigest()==h,f
+(p/'shared-integration-verified.json').write_text(json.dumps(m,indent=2)+'\n');print('Verified two-PR integration',m['revision'])

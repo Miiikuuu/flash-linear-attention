@@ -1,0 +1,45 @@
+Current Triton version 3.2.0 is below the recommended 3.3.0 version. Errors may occur and these issues will not be fixed. Please consider upgrading Triton.
+CASE o-state-fp32-compensated-dv dense-bt16-small-slots
+/workspace/gsa-1808-a3-20261204-v6/bf16-bounded-v2-20261211/compensation/tests/ops/test_gsa.py:322: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at build/CMakeFiles/torch_npu.dir/compiler_depend.ts:338.)
+  dhkt = torch.randn_like(hk0)
+CASE o-state-fp32-compensated-dv dense-bt32-odd-implicit
+[W1211 07:44:47.102732220 compiler_depend.ts:250] Warning: CAUTION: The operator 'aten::_logcumsumexp' is not currently supported on the NPU backend and will fall back to run on the CPU. This may have performance implications. (function npu_cpu_fallback)
+CASE o-state-fp32-compensated-dv dense-bt64-multi-value-tiles
+CASE o-state-fp32-compensated-dv dense-bt64-supported-multi-value-tiles
+CASE o-state-fp32-compensated-dv dense-gqa-explicit
+CASE o-state-fp32-compensated-dv packed-empty-explicit
+CASE o-state-fp32-compensated-dv-registry B2_T65_H8_D64_M64
+Timeout (0:02:00)!
+Thread 0x0000fffee228f100 (most recent call first):
+  File "/usr/local/python3.12.16/lib/python3.12/selectors.py", line 415 in select
+  File "/usr/local/python3.12.16/lib/python3.12/subprocess.py", line 2115 in _communicate
+  File "/usr/local/python3.12.16/lib/python3.12/subprocess.py", line 1209 in communicate
+  File "/usr/local/python3.12.16/lib/python3.12/subprocess.py", line 550 in run
+  File "/workspace/gsa-1808-a3-20261204-v6/env-task/lib/python3.12/site-packages/triton/backends/ascend/compiler.py", line 877 in linalg_to_bin_enable_npu_compile_A2_A3
+  File "/workspace/gsa-1808-a3-20261204-v6/env-task/lib/python3.12/site-packages/triton/backends/ascend/compiler.py", line 1229 in <lambda>
+  File "/workspace/gsa-1808-a3-20261204-v6/env-task/lib/python3.12/site-packages/triton/compiler/compiler.py", line 289 in compile
+  File "/workspace/gsa-1808-a3-20261204-v6/env-task/lib/python3.12/site-packages/triton/runtime/jit.py", line 787 in _do_compile
+  File "/workspace/gsa-1808-a3-20261204-v6/env-task/lib/python3.12/site-packages/triton/runtime/jit.py", line 622 in run
+  File "/workspace/gsa-1808-a3-20261204-v6/env-task/lib/python3.12/site-packages/triton/runtime/autotuner.py", line 204 in run
+  File "/workspace/gsa-1808-a3-20261204-v6/bf16-bounded-v2-20261211/compensation/fla/utils/env.py", line 215 in locked
+  File "/workspace/gsa-1808-a3-20261204-v6/bf16-bounded-v2-20261211/compensation/fla/ops/utils/cache.py", line 378 in run
+  File "/workspace/gsa-1808-a3-20261204-v6/env-task/lib/python3.12/site-packages/triton/runtime/autotuner.py", line 386 in run
+  File "/workspace/gsa-1808-a3-20261204-v6/env-task/lib/python3.12/site-packages/triton/runtime/jit.py", line 333 in <lambda>
+  File "/workspace/gsa-1808-a3-20261204-v6/bf16-bounded-v2-20261211/compensation/fla/ops/gsa/chunk_bwd.py", line 551 in chunk_gsa_bwd_k
+  File "/workspace/gsa-1808-a3-20261204-v6/bf16-bounded-v2-20261211/probe_dv_compensation.py", line 84 in call_backward
+  File "/workspace/gsa-1808-a3-20261204-v6/bf16-bounded-v2-20261211/probe_dv_compensation.py", line 135 in backward_probe
+  File "/workspace/gsa-1808-a3-20261204-v6/bf16-bounded-v2-20261211/compensation/fla/ops/gsa/chunk_bwd.py", line 676 in chunk_gsa_bwd
+  File "/workspace/gsa-1808-a3-20261204-v6/bf16-bounded-v2-20261211/probe_dv_compensation.py", line 144 in state_query_probe
+  File "/workspace/gsa-1808-a3-20261204-v6/bf16-bounded-v2-20261211/compensation/fla/ops/gsa/chunk.py", line 132 in backward
+  File "/workspace/gsa-1808-a3-20261204-v6/bf16-bounded-v2-20261211/compensation/fla/utils/decorators.py", line 163 in wrapper
+  File "/workspace/gsa-1808-a3-20261204-v6/env-task/lib/python3.12/site-packages/torch/autograd/function.py", line 315 in apply
+
+Thread 0x0000ffff81a6c4c0 (most recent call first):
+  File "/workspace/gsa-1808-a3-20261204-v6/env-task/lib/python3.12/site-packages/torch/autograd/graph.py", line 841 in _engine_run_backward
+  File "/workspace/gsa-1808-a3-20261204-v6/env-task/lib/python3.12/site-packages/torch/autograd/__init__.py", line 503 in grad
+  File "/workspace/gsa-1808-a3-20261204-v6/bf16-bounded-v2-20261211/probe_production.py", line 85 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 98 in _run_module_code
+  File "<frozen runpy>", line 287 in run_path
+  File "/workspace/gsa-1808-a3-20261204-v6/bf16-bounded-v2-20261211/probe_dv_compensation.py", line 184 in <module>
+CASE o-state-fp32-compensated-dv-registry B2_T1024_H8_D64_M64

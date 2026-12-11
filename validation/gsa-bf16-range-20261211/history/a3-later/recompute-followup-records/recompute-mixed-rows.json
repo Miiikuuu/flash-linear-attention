@@ -1,0 +1,133 @@
+{
+  "label": "recompute",
+  "device": "Ascend910_9382",
+  "cases": [
+    {
+      "name": "dense-sign1",
+      "checks": [
+        {
+          "name": "stage_logits",
+          "passed": true,
+          "error": null
+        },
+        {
+          "name": "stage_state_finite",
+          "passed": true
+        },
+        {
+          "name": "public_output",
+          "passed": true,
+          "error": null
+        },
+        {
+          "name": "public_key_state",
+          "passed": true,
+          "error": null
+        },
+        {
+          "name": "public_value_state",
+          "passed": true,
+          "error": null
+        }
+      ],
+      "passed": true
+    },
+    {
+      "name": "dense-sign-1",
+      "checks": [
+        {
+          "name": "stage_logits",
+          "passed": true,
+          "error": null
+        },
+        {
+          "name": "stage_state_finite",
+          "passed": true
+        },
+        {
+          "name": "public_output",
+          "passed": true,
+          "error": null
+        },
+        {
+          "name": "public_key_state",
+          "passed": true,
+          "error": null
+        },
+        {
+          "name": "public_value_state",
+          "passed": true,
+          "error": null
+        }
+      ],
+      "passed": true
+    },
+    {
+      "name": "packed-sign1",
+      "checks": [
+        {
+          "name": "stage_logits",
+          "passed": true,
+          "error": null
+        },
+        {
+          "name": "stage_state_finite",
+          "passed": true
+        },
+        {
+          "name": "public_output",
+          "passed": true,
+          "error": null
+        },
+        {
+          "name": "public_key_state",
+          "passed": true,
+          "error": null
+        },
+        {
+          "name": "public_value_state",
+          "passed": true,
+          "error": null
+        }
+      ],
+      "passed": true
+    },
+    {
+      "name": "packed-sign-1",
+      "checks": [
+        {
+          "name": "stage_logits",
+          "passed": true,
+          "error": null
+        },
+        {
+          "name": "stage_state_finite",
+          "passed": true
+        },
+        {
+          "name": "public_output",
+          "passed": true,
+          "error": null
+        },
+        {
+          "name": "public_key_state",
+          "passed": true,
+          "error": null
+        },
+        {
+          "name": "public_value_state",
+          "passed": true,
+          "error": null
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "purpose": "Forward range only: mixed normal/large/zero/subnormal rows, K65 crosses reduction tiles, T17 tail and packed empty sequence. No backward acceptance.",
+  "method_sha256": "16604629f879cd77706de9dd770a0d6ab6ea3762e42a80c77f947ab257976b10",
+  "source_sha256": {
+    "fla/ops/gsa/chunk_fwd.py": "469bd00a5e97ee5fcaa8db125543a45e5a964bb62ca9b1151e5ac03b68d0f6f6",
+    "fla/ops/gsa/chunk_bwd.py": "c6dc8a05ad2b33d6b84d233773a05646cdcfe35cb73e6246d80b9c3148585a76",
+    "tests/conftest.py": "2d673bcc707babf7fe97644e71f1d08b05037115252a2b762fc74aff15fd5cac"
+  }
+}

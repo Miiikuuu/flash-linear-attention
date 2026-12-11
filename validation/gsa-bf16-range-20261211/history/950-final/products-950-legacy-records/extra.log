@@ -1,0 +1,10 @@
+Current Triton version 3.2.0 is below the recommended 3.3.0 version. Errors may occur and these issues will not be fixed. Please consider upgrading Triton.
+CASE products-950-legacy dense-bt16-small-slots
+/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/torch/autograd/graph.py:841: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:423.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+CASE products-950-legacy dense-bt32-odd-implicit
+[W1211 10:08:54.509056537 VariableFallbackKernel.cpp:250] Warning: CAUTION: The operator 'aten::_logcumsumexp' is not currently supported on the NPU backend and will fall back to run on the CPU. This may have performance implications. (function npu_cpu_fallback)
+CASE products-950-legacy dense-bt64-multi-value-tiles
+CASE products-950-legacy dense-bt64-supported-multi-value-tiles
+CASE products-950-legacy dense-gqa-explicit
+CASE products-950-legacy packed-empty-explicit

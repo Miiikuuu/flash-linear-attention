@@ -1,0 +1,1 @@
+Optional non-NPU signature smoke check cancelled: local MemAvailable 3.29 GiB, suggested compile jobs 0. No CUDA or NPU acceptance is inferred. Native A3 validation continues independently.
