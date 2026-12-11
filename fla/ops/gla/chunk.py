@@ -1284,6 +1284,7 @@ def chunk_gla_bwd(
     cu_seqlens: torch.LongTensor | None = None,
     chunk_size: int = 64,
     chunk_indices: torch.LongTensor | None = None,
+    q_states: torch.Tensor | None = None,
 ):
     if g_cumsum is None:
         g_cumsum = chunk_local_cumsum(
@@ -1309,7 +1310,7 @@ def chunk_gla_bwd(
             chunk_indices=chunk_indices,
         )
     dh, dh0 = chunk_bwd_dh(
-        q=q,
+        q=q if q_states is None else q_states,
         k=k,
         v=v,
         g=None,

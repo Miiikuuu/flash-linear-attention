@@ -173,6 +173,7 @@ def chunk_gsa_fwd_kernel_intra(
     o,
     inter_o,
     A,
+    do,
     cu_seqlens,
     chunk_indices,
     T,
@@ -183,6 +184,7 @@ def chunk_gsa_fwd_kernel_intra(
     BV: tl.constexpr,
     NC: tl.constexpr,
     IS_VARLEN: tl.constexpr,
+    STORE_O_DO: tl.constexpr,
 ):
     NV = tl.cdiv(V, BV)
     i_v, i_c, i_bh = tl.program_id(0).to(tl.int64) % NV, tl.program_id(0).to(tl.int64) // NV, tl.program_id(1).to(tl.int64)
@@ -249,6 +251,9 @@ def chunk_gsa_fwd_kernel_intra(
     p_o = o + (bos*H + i_h) * V + o_c[:, None] * (H*V) + o_v[None, :]
     p_inter_o = inter_o + (bos*H + i_h) * V + o_c[:, None] * (H*V) + o_v[None, :]
     b_o += tl.load(p_inter_o, mask=m_cv, other=0.0)
+    if STORE_O_DO:
+        p_do = do + (bos*H + i_h) * V + o_c[:, None] * (H*V) + o_v[None, :]
+        b_o *= tl.load(p_do, mask=m_cv, other=0.).to(tl.float32)
     tl.store(p_o, b_o.to(p_o.dtype.element_ty), mask=m_cv)
 
 
@@ -322,6 +327,7 @@ def chunk_gsa_fwd_k(
         o=o,
         inter_o=inter_o,
         A=A,
+        do=None,
         cu_seqlens=cu_seqlens,
         chunk_indices=chunk_indices,
         T=T,
@@ -331,6 +337,7 @@ def chunk_gsa_fwd_k(
         BC=BC,
         BV=BV,
         NC=NC,
+        STORE_O_DO=False,
         **(ascend_compile_kwargs() if IS_NPU else {'num_warps': 4, 'num_stages': 2}),
     )
     return h, ht, o

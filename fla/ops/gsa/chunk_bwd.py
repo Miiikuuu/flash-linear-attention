@@ -11,7 +11,12 @@ import triton.language as tl
 
 from fla.ops.common.chunk_h import chunk_bwd_dh, chunk_fwd_h
 from fla.ops.gla.chunk import chunk_gla_bwd
-from fla.ops.gsa.chunk_fwd import _query_scale_exact_rows, _query_scale_split
+from fla.ops.gsa.chunk_fwd import (
+    _query_scale_exact_rows,
+    _query_scale_split,
+    chunk_gsa_fwd_kernel_inter,
+    chunk_gsa_fwd_kernel_intra,
+)
 from fla.ops.utils import chunk_local_cumsum, prepare_chunk_indices, softmax_bwd
 from fla.ops.utils.cache import fla_cache_autotune
 from fla.ops.utils.op import exp2, unflatten_program_id
@@ -373,6 +378,7 @@ def chunk_gsa_bwd_kernel_intra_dvg(
     BV: tl.constexpr,
     NC: tl.constexpr,
     IS_VARLEN: tl.constexpr,
+    PRECOMPUTED_O_DO: tl.constexpr,
 ):
     NV = tl.cdiv(V, BV)
     i_v, i_c, i_bh = tl.program_id(0).to(tl.int64) % NV, tl.program_id(0).to(tl.int64) // NV, tl.program_id(1).to(tl.int64)
@@ -452,7 +458,7 @@ def chunk_gsa_bwd_kernel_intra_dvg(
     b_v = tl.load(p_v, mask=m_cv, other=0.0).to(tl.float32)
     b_do = tl.load(p_do, mask=m_cv, other=0.0).to(tl.float32)
     b_dv = b_dv + tl.load(p_dv, mask=m_cv, other=0.0).to(tl.float32)
-    b_dg = b_o * b_do - b_v * b_dv
+    b_dg = (b_o if PRECOMPUTED_O_DO else b_o * b_do) - b_v * b_dv
     tl.store(p_dv, b_dv.to(p_dv.dtype.element_ty), mask=m_cv)
     tl.store(p_dg, b_dg.to(p_dg.dtype.element_ty), mask=m_cv)
 
@@ -593,11 +599,26 @@ def chunk_gsa_bwd_k(
         dv = dv.sum(0, dtype=dv.dtype) if NK > 1 else dv.squeeze(0)
         dgv = dgv.sum(0, dtype=dgv.dtype) if NK > 1 else dgv.squeeze(0)
 
+    recompute_o = IS_NPU and q.dtype == torch.bfloat16
+    if recompute_o:
+        inter_o = torch.empty_like(o)
+        chunk_gsa_fwd_kernel_inter[lambda meta: (triton.cdiv(V, meta['BV']) * NT, B * H)](
+            q=q, k=k, h=h, g=g, o=inter_o, A=A, cu_seqlens=cu_seqlens, chunk_indices=chunk_indices,
+            scale=scale, q_scale=q_scale, T=T, H=H, K=K, V=V, BT=BT,
+            STATE_V_FIRST=state_v_first, SPLIT_SCALE=split_scale, **ascend_compile_kwargs(),
+        )
+        chunk_gsa_fwd_kernel_intra[(triton.cdiv(V, BV) * NT * NC, B * H)](
+            v=v, g=g, o=dg, inter_o=inter_o, A=A, do=do,
+            cu_seqlens=cu_seqlens, chunk_indices=chunk_indices,
+            T=T, H=H, V=V, BT=BT, BC=BC, BV=BV, NC=NC, STORE_O_DO=True, **ascend_compile_kwargs(),
+        )
+        del inter_o
+
     def grid(meta): return (triton.cdiv(V, meta['BV']) * NT * NC, B * H)
     chunk_gsa_bwd_kernel_intra_dvg[grid](
         v=v,
         g=g,
-        o=o,
+        o=dg if recompute_o else o,
         A=A,
         do=do,
         dv=dv,
@@ -611,6 +632,7 @@ def chunk_gsa_bwd_k(
         BC=BC,
         BV=BV,
         NC=NC,
+        PRECOMPUTED_O_DO=recompute_o,
         **(ascend_compile_kwargs() if IS_NPU else {'num_warps': 4, 'num_stages': 2}),
     )
     dg = dgv.add_(
@@ -669,6 +691,7 @@ def chunk_gsa_bwd(
         cu_seqlens=cu_seqlens,
         chunk_size=chunk_size,
         chunk_indices=chunk_indices,
+        q_states=p if IS_NPU and q.dtype == torch.bfloat16 else None,
     )
 
     dok = softmax_bwd(p, dqv, dtype=ok.dtype)
