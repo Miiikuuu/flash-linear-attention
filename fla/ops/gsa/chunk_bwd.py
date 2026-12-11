@@ -11,6 +11,7 @@ import triton.language as tl
 
 from fla.ops.common.chunk_h import chunk_bwd_dh, chunk_fwd_h
 from fla.ops.gla.chunk import chunk_gla_bwd
+from fla.ops.gsa.chunk_fwd import _query_scale_exact_rows, _query_scale_split
 from fla.ops.utils import chunk_local_cumsum, prepare_chunk_indices, softmax_bwd
 from fla.ops.utils.cache import fla_cache_autotune
 from fla.ops.utils.op import exp2, unflatten_program_id
@@ -165,6 +166,7 @@ def chunk_gsa_bwd_kernel_dqkvg(
     cu_seqlens,
     chunk_indices,
     scale,
+    q_scale,
     T,
     B: tl.constexpr,
     H: tl.constexpr,
@@ -175,6 +177,7 @@ def chunk_gsa_bwd_kernel_dqkvg(
     BV: tl.constexpr,
     STATE_V_FIRST: tl.constexpr,
     IS_VARLEN: tl.constexpr,
+    SPLIT_SCALE: tl.constexpr,
 ):
     i_k, i_t = unflatten_program_id(tl.cdiv(K, BK))
     i_bh = tl.program_id(1).to(tl.int64)
@@ -212,8 +215,10 @@ def chunk_gsa_bwd_kernel_dqkvg(
     if GSA_ASCEND:
         b_q_A = b_q + 0.0
     # [BT, BT]
-    if GSA_ASCEND and q.dtype.element_ty == tl.bfloat16:
-        b_A = tl.dot(b_q_A, tl.trans(b_k)) * scale
+    if SPLIT_SCALE:
+        b_scale_safe = _query_scale_exact_rows(q, bos, i_h, i_t, T, H, K, BT, BK, q_scale)
+        b_q_A = tl.where(b_scale_safe[:, None], (b_q_A * q_scale).to(b_q.dtype), (b_q_A * scale).to(b_q.dtype))
+        b_A = tl.dot(b_q_A, tl.trans(b_k)) * tl.where(b_scale_safe, scale / q_scale, 1.)[:, None]
     elif GSA_ASCEND:
         b_A = tl.dot((b_q_A * scale).to(b_q.dtype), tl.trans(b_k))
     else:
@@ -443,6 +448,7 @@ def chunk_gsa_bwd_k(
     NC = triton.cdiv(BT, BC)
     NK = triton.cdiv(K, BK)
     NV = triton.cdiv(V, BV)
+    q_scale, split_scale = _query_scale_split(scale) if IS_NPU and q.dtype == torch.bfloat16 else (1., False)
 
     if h is None:
         h, _ = chunk_fwd_h(
@@ -522,6 +528,7 @@ def chunk_gsa_bwd_k(
         cu_seqlens=cu_seqlens,
         chunk_indices=chunk_indices,
         scale=scale,
+        q_scale=q_scale,
         T=T,
         B=B,
         H=H,
@@ -531,6 +538,7 @@ def chunk_gsa_bwd_k(
         BK=BK,
         BV=BV,
         STATE_V_FIRST=state_v_first,
+        SPLIT_SCALE=split_scale,
         **ascend_compile_kwargs(),
     )
     A = A.sum(0, dtype=A.dtype) if NK > 1 else A.squeeze(0)

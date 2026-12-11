@@ -5,6 +5,8 @@
 # For a list of all contributors, visit:
 #   https://github.com/fla-org/flash-linear-attention/graphs/contributors
 
+import math
+
 import torch
 import triton
 import triton.language as tl
@@ -17,6 +19,31 @@ from fla.ops.utils.op import exp2, unflatten_program_id
 from fla.utils import IS_NPU, ascend_compile_kwargs, autotune_cache_kwargs
 
 GSA_ASCEND = tl.constexpr(IS_NPU)
+
+
+def _query_scale_split(scale: float) -> tuple[float, bool]:
+    value = abs(float(scale))
+    if not math.isfinite(value) or value < 2.**-126 or value > torch.finfo(torch.float32).max:
+        return 1., False
+    mantissa, exponent = math.frexp(value)
+    if mantissa == 0.5:
+        return 1., False
+    return math.copysign(math.ldexp(1., exponent - 1), scale), True
+
+
+@triton.jit
+def _query_scale_exact_rows(q, bos, i_h, i_t, T, H: tl.constexpr, K: tl.constexpr,
+                            BT: tl.constexpr, BK: tl.constexpr, q_scale):
+    o_t = i_t * BT + tl.arange(0, BT)
+    safe = tl.full([BT], True, tl.int1)
+    for i_k in range(tl.cdiv(K, BK)):
+        o_k = i_k * BK + tl.arange(0, BK).to(tl.int64)
+        values = tl.load(q + (bos * H + i_h) * K + o_t[:, None] * (H * K) + o_k[None, :],
+                         mask=(o_t[:, None] < T) & (o_k[None, :] < K), other=0.)
+        scaled = (values * q_scale).to(values.dtype)
+        exact = (values == 0) | ((tl.abs(scaled) >= 2.**-126) & (tl.abs(scaled) < float('inf')))
+        safe &= tl.sum((~exact).to(tl.int32), 1) == 0
+    return safe
 
 
 @triton.heuristics({
@@ -44,6 +71,7 @@ def chunk_gsa_fwd_kernel_inter(
     cu_seqlens,
     chunk_indices,
     scale,
+    q_scale,
     T,
     H: tl.constexpr,
     K: tl.constexpr,
@@ -53,6 +81,7 @@ def chunk_gsa_fwd_kernel_inter(
     BV: tl.constexpr,
     STATE_V_FIRST: tl.constexpr,
     IS_VARLEN: tl.constexpr,
+    SPLIT_SCALE: tl.constexpr,
 ):
     i_v, i_t = unflatten_program_id(tl.cdiv(V, BV))
     i_bh = tl.program_id(1).to(tl.int64)
@@ -68,6 +97,8 @@ def chunk_gsa_fwd_kernel_inter(
         i_tg = i_b * NT + i_t
         bos, eos = i_b * T, i_b * T + T
 
+    if SPLIT_SCALE:
+        b_scale_safe = _query_scale_exact_rows(q, bos, i_h, i_t, T, H, K, BT, BK, q_scale)
     o_i = tl.arange(0, BT)
     m_s = o_i[:, None] >= o_i[None, :]
 
@@ -93,7 +124,9 @@ def chunk_gsa_fwd_kernel_inter(
 
         # [BT, BK]
         b_q = tl.load(p_q, mask=m_qk, other=0.0)
-        if not GSA_ASCEND or q.dtype.element_ty != tl.bfloat16:
+        if SPLIT_SCALE:
+            b_q = tl.where(b_scale_safe[:, None], (b_q * q_scale).to(b_q.dtype), (b_q * scale).to(b_q.dtype))
+        else:
             b_q = (b_q * scale).to(b_q.dtype)
         # [BK, BT]
         b_k = tl.load(p_k, mask=m_kt, other=0.0)
@@ -109,9 +142,10 @@ def chunk_gsa_fwd_kernel_inter(
             b_A = tl.dot(b_q_A, b_k, b_A)
         else:
             b_A = tl.dot(b_q, b_k, b_A)
-    if GSA_ASCEND and q.dtype.element_ty == tl.bfloat16:
-        b_o *= scale
-        b_A *= scale
+    if SPLIT_SCALE:
+        b_scale = tl.where(b_scale_safe, scale / q_scale, 1.)
+        b_o *= b_scale[:, None]
+        b_A *= b_scale[:, None]
     m_A = m_t[:, None] & (o_i[None, :] < BT)
     p_g = g + (bos * H + i_h) * V + o_t[:, None] * (H*V) + o_v[None, :]
     p_o = o + (bos * H + i_h) * V + o_t[:, None] * (H*V) + o_v[None, :]
@@ -238,6 +272,7 @@ def chunk_gsa_fwd_k(
         chunk_indices = prepare_chunk_indices(cu_seqlens, BT)
     NT = triton.cdiv(T, BT) if cu_seqlens is None else len(chunk_indices)
     NC = triton.cdiv(BT, BC)
+    q_scale, split_scale = _query_scale_split(scale) if IS_NPU and q.dtype == torch.bfloat16 else (1., False)
 
     h, ht = chunk_fwd_h(
         k=k,
@@ -267,12 +302,14 @@ def chunk_gsa_fwd_k(
         cu_seqlens=cu_seqlens,
         chunk_indices=chunk_indices,
         scale=scale,
+        q_scale=q_scale,
         T=T,
         H=H,
         K=K,
         V=V,
         BT=BT,
         STATE_V_FIRST=state_v_first,
+        SPLIT_SCALE=split_scale,
         **ascend_compile_kwargs(),
     )
 
