@@ -316,6 +316,8 @@ def chunk_gsa_bwd_kernel_dqkvg(
         b_dA_dk = b_dA
     # [BT, BK]
     b_dq = tl.dot(b_dA, b_k, b_dq)
+    if GSA_ASCEND and q.dtype.element_ty == tl.bfloat16:
+        b_q = tl.load(p_q, mask=m_qk, other=0.0, volatile=True)
     b_dk = tl.dot(tl.trans(b_dA_dk).to(b_k.dtype), b_q, b_dk)
 
     tl.store(p_dq, b_dq.to(p_dq.dtype.element_ty), mask=m_qk)
