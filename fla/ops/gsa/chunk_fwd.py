@@ -40,8 +40,10 @@ def _query_scale_exact_rows(q, bos, i_h, i_t, T, H: tl.constexpr, K: tl.constexp
         o_k = i_k * BK + tl.arange(0, BK).to(tl.int64)
         values = tl.load(q + (bos * H + i_h) * K + o_t[:, None] * (H * K) + o_k[None, :],
                          mask=(o_t[:, None] < T) & (o_k[None, :] < K), other=0.)
-        scaled = (values * q_scale).to(values.dtype)
-        exact = (values == 0) | ((tl.abs(scaled) >= 2.**-126) & (tl.abs(scaled) < float('inf')))
+        scaled = values.to(tl.float32) * q_scale
+        rounded = scaled.to(values.dtype)
+        # A subnormal product can round up to the minimum normal BF16 value.
+        exact = (values == 0) | ((tl.abs(scaled) >= 2.**-126) & (tl.abs(rounded) < float('inf')))
         safe &= tl.sum((~exact).to(tl.int32), 1) == 0
     return safe
 
