@@ -1,0 +1,26 @@
+{
+  "device": "Ascend910B4",
+  "roundtrip_checks": [
+    {
+      "gate": "original",
+      "float32_relaunch_rounds_to_original": true,
+      "device_cast_equals_cpu": true,
+      "final_state_unchanged_by_output_dtype": true
+    },
+    {
+      "gate": "zero",
+      "float32_relaunch_rounds_to_original": true,
+      "device_cast_equals_cpu": true,
+      "final_state_unchanged_by_output_dtype": true
+    }
+  ],
+  "source_sha256": {
+    "fla/ops/common/chunk_h.py": "66bbb411aa58834021c509785197c4e946201aa3cdc6adf1c62aec9a8fc7bd1d",
+    "fla/ops/common/backends/triton_ascend/chunk_h.py": "e637db07c6d2d11f112f40462b56c40613608dd7c065c4f5e8eb459b20c50826",
+    "fla/ops/utils/op.py": "e5c0b8ced7afb254f26f7c35a76edc3e5fb7cf459dcc5ddc9f5824d07e42b81b"
+  },
+  "input_file_sha256": "344b8d3f68fecfd3d2b7b3c1bba9bb5f376ac780e695718a10152b723b51bd51",
+  "tensors_file_sha256": "fdc92a96469c1dcad0da7e72259754669a72037ae04464eefa34df7c1c5ed372",
+  "method_sha256": "dc91af166e646ad6fdf7196e4a13209ec02b2426b4bdb29b3e3b31c1ce46cd6b",
+  "scope": "Private state-kernel replay on identical exported k/s/g/h0 with NaN poisoning. FP32 state-output relaunch diagnoses the carry before its BF16 store; use only when BF16 roundtrip and final-state parity are verified."
+}

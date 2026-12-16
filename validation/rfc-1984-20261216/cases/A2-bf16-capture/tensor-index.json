@@ -1,0 +1,563 @@
+{
+  "raw_capture_sha256": "fdc92a96469c1dcad0da7e72259754669a72037ae04464eefa34df7c1c5ed372",
+  "key_order": [
+    "inter/q",
+    "inter/k",
+    "inter/h",
+    "inter/g",
+    "inter/o",
+    "inter/A",
+    "inter/fp32_relaunch_o",
+    "inter/fp32_relaunch_A",
+    "forward/hk",
+    "forward/hkt",
+    "forward/ok",
+    "forward/p",
+    "forward/Av",
+    "forward/hv",
+    "forward/hvt",
+    "forward/ov",
+    "gate/normalized_s",
+    "gate/cumulative_g",
+    "backward_input/q",
+    "backward_input/k",
+    "backward_input/v",
+    "backward_input/g",
+    "backward_input/h0",
+    "backward_input/o",
+    "backward_input/do",
+    "backward_input/dht",
+    "backward/dq",
+    "backward/dk",
+    "backward/ds",
+    "backward/dg",
+    "backward/dhk0",
+    "reference/o",
+    "actual/o",
+    "reference/hkt",
+    "actual/hkt",
+    "reference/hvt",
+    "actual/hvt",
+    "reference/dq",
+    "actual/dq",
+    "reference/dk",
+    "actual/dk",
+    "reference/dv",
+    "actual/dv",
+    "reference/ds",
+    "actual/ds",
+    "reference/dhk0",
+    "actual/dhk0",
+    "reference/dhv0",
+    "actual/dhv0"
+  ],
+  "groups": {
+    "inter.pt": {
+      "inter/q": {
+        "shape": [
+          2,
+          65,
+          2,
+          32
+        ],
+        "dtype": "torch.bfloat16",
+        "sha256": "0cc5119456e4fd930d4b80e280505a9bc4662da109bb1c1d964803273c7fd982"
+      },
+      "inter/k": {
+        "shape": [
+          2,
+          65,
+          2,
+          32
+        ],
+        "dtype": "torch.bfloat16",
+        "sha256": "76da192d922ca96ff3470ba14f6be44f0da35f0867acfc9422a036726079a602"
+      },
+      "inter/h": {
+        "shape": [
+          2,
+          2,
+          2,
+          32,
+          32
+        ],
+        "dtype": "torch.bfloat16",
+        "sha256": "c46cd705a270a1987590e12a5bd8a2567b6fe38ffaa15a2674cfe69c96057926"
+      },
+      "inter/g": {
+        "shape": [
+          2,
+          65,
+          2,
+          32
+        ],
+        "dtype": "torch.float32",
+        "sha256": "d95db26281a6cc02758d4b5a3f99bf0b50aae2fbc1730814342ad3bd9be353f8"
+      },
+      "inter/o": {
+        "shape": [
+          2,
+          65,
+          2,
+          32
+        ],
+        "dtype": "torch.bfloat16",
+        "sha256": "4c9f3c7add97b188f408d236b9fb0b53b8fc63dbda0879842f7c33e76ec50f94"
+      },
+      "inter/A": {
+        "shape": [
+          2,
+          65,
+          2,
+          64
+        ],
+        "dtype": "torch.bfloat16",
+        "sha256": "20e6714cfd5502bf3ffdede24c5d69addfcf0a8e6b44abe2300e60fe2e44e4eb"
+      },
+      "inter/fp32_relaunch_o": {
+        "shape": [
+          2,
+          65,
+          2,
+          32
+        ],
+        "dtype": "torch.float32",
+        "sha256": "4f9d6c8ea11b4ce3a6c80ec3e92febc263074419566326deee0e1002bc1f5a23"
+      },
+      "inter/fp32_relaunch_A": {
+        "shape": [
+          2,
+          65,
+          2,
+          64
+        ],
+        "dtype": "torch.float32",
+        "sha256": "499db9f2afdef6ca14b9a03b4c3d008132035304ed317dd047ff185af68dbe18"
+      }
+    },
+    "forward.pt": {
+      "forward/hk": {
+        "shape": [
+          2,
+          2,
+          2,
+          32,
+          32
+        ],
+        "dtype": "torch.bfloat16",
+        "sha256": "c46cd705a270a1987590e12a5bd8a2567b6fe38ffaa15a2674cfe69c96057926"
+      },
+      "forward/hkt": {
+        "shape": [
+          2,
+          2,
+          32,
+          32
+        ],
+        "dtype": "torch.float32",
+        "sha256": "c663452f0ebc0fd15d3a7a02aa5637739d0e1e89e6000129ec184e02298d00ba"
+      },
+      "forward/ok": {
+        "shape": [
+          2,
+          65,
+          2,
+          32
+        ],
+        "dtype": "torch.bfloat16",
+        "sha256": "4caabf0d9c8e1ee194482af7e900fd2b6790f29e898eb628989eaca6e0dc4cd7"
+      },
+      "forward/p": {
+        "shape": [
+          2,
+          65,
+          2,
+          32
+        ],
+        "dtype": "torch.float32",
+        "sha256": "7fa5b05f255196287f22d87d8761ec22da43689a5e5e27243a30537cc0af67b2"
+      },
+      "forward/Av": {
+        "shape": [
+          2,
+          65,
+          2,
+          64
+        ],
+        "dtype": "torch.float32",
+        "sha256": "5624b8ae71caa59b5691348e9ffb3e3cf530f7264ac267f7ebf5262bec0e191d"
+      },
+      "forward/hv": {
+        "shape": [
+          2,
+          2,
+          2,
+          48,
+          32
+        ],
+        "dtype": "torch.bfloat16",
+        "sha256": "13b1a719b3e5cfc8388f56d63e3ebdd96c286581adb2571bd8afc7b9da2e0971"
+      },
+      "forward/hvt": {
+        "shape": [
+          2,
+          2,
+          48,
+          32
+        ],
+        "dtype": "torch.float32",
+        "sha256": "e85a9913527f01162e4a57a53e5600378ae78a5b808fb3be864946522b3bf6eb"
+      },
+      "forward/ov": {
+        "shape": [
+          2,
+          65,
+          2,
+          48
+        ],
+        "dtype": "torch.bfloat16",
+        "sha256": "dc54c2af0c72c784876931e4d28e19dff7b16cf6e4b517227cabeeff0a6d1f82"
+      }
+    },
+    "gate.pt": {
+      "gate/normalized_s": {
+        "shape": [
+          2,
+          65,
+          2,
+          32
+        ],
+        "dtype": "torch.bfloat16",
+        "sha256": "b8832d46992091103239fa5846dbbb62836edfda0f7104fcd6909adfa65a76d6"
+      },
+      "gate/cumulative_g": {
+        "shape": [
+          2,
+          65,
+          2,
+          32
+        ],
+        "dtype": "torch.float32",
+        "sha256": "d95db26281a6cc02758d4b5a3f99bf0b50aae2fbc1730814342ad3bd9be353f8"
+      }
+    },
+    "backward_input.pt": {
+      "backward_input/q": {
+        "shape": [
+          2,
+          65,
+          2,
+          32
+        ],
+        "dtype": "torch.bfloat16",
+        "sha256": "0cc5119456e4fd930d4b80e280505a9bc4662da109bb1c1d964803273c7fd982"
+      },
+      "backward_input/k": {
+        "shape": [
+          2,
+          65,
+          2,
+          32
+        ],
+        "dtype": "torch.bfloat16",
+        "sha256": "76da192d922ca96ff3470ba14f6be44f0da35f0867acfc9422a036726079a602"
+      },
+      "backward_input/v": {
+        "shape": [
+          2,
+          65,
+          2,
+          32
+        ],
+        "dtype": "torch.bfloat16",
+        "sha256": "b8832d46992091103239fa5846dbbb62836edfda0f7104fcd6909adfa65a76d6"
+      },
+      "backward_input/g": {
+        "shape": [
+          2,
+          65,
+          2,
+          32
+        ],
+        "dtype": "torch.float32",
+        "sha256": "d95db26281a6cc02758d4b5a3f99bf0b50aae2fbc1730814342ad3bd9be353f8"
+      },
+      "backward_input/h0": {
+        "shape": [
+          2,
+          2,
+          32,
+          32
+        ],
+        "dtype": "torch.float32",
+        "sha256": "d915ff23f6f86e31c3e95af9de5218876e0d04e4d4c2b2965fee6b5f5e3bd4f4"
+      },
+      "backward_input/o": {
+        "shape": [
+          2,
+          65,
+          2,
+          32
+        ],
+        "dtype": "torch.bfloat16",
+        "sha256": "4caabf0d9c8e1ee194482af7e900fd2b6790f29e898eb628989eaca6e0dc4cd7"
+      },
+      "backward_input/do": {
+        "shape": [
+          2,
+          65,
+          2,
+          32
+        ],
+        "dtype": "torch.bfloat16",
+        "sha256": "0d855f53afa6142393a8ed41af2048cd53fd09a8b563f8bda8859c74dedc77f8"
+      },
+      "backward_input/dht": {
+        "shape": [
+          2,
+          2,
+          32,
+          32
+        ],
+        "dtype": "torch.float32",
+        "sha256": "b58858e8767799398c81475742e5ee2bdd53378d8bb0b42d5cddba6bd9cd2805"
+      }
+    },
+    "backward.pt": {
+      "backward/dq": {
+        "shape": [
+          2,
+          65,
+          2,
+          32
+        ],
+        "dtype": "torch.bfloat16",
+        "sha256": "1bfad8a6e7ac450e3ddcadfd5564b512382eab8b33f632a2e86ee84b0afa2361"
+      },
+      "backward/dk": {
+        "shape": [
+          2,
+          65,
+          2,
+          32
+        ],
+        "dtype": "torch.bfloat16",
+        "sha256": "7f79d1e02bc29e75f6b2b7fffcbee994ed3599df1f9f4568c6fe22347b1122ae"
+      },
+      "backward/ds": {
+        "shape": [
+          2,
+          65,
+          2,
+          32
+        ],
+        "dtype": "torch.bfloat16",
+        "sha256": "cf733acd78d5c42bdce2e622053eba93fe800445280e903efe7ebf2f6b0a9823"
+      },
+      "backward/dg": {
+        "shape": [
+          2,
+          65,
+          2,
+          32
+        ],
+        "dtype": "torch.float32",
+        "sha256": "9f6ac8089ede78a4e176515a701ec59fffe55350fb180160aa5f506083850221"
+      },
+      "backward/dhk0": {
+        "shape": [
+          2,
+          2,
+          32,
+          32
+        ],
+        "dtype": "torch.float32",
+        "sha256": "75a31f00a62bdd690185c8550098471f4bda33e879fbebea230356e510de2c32"
+      }
+    },
+    "reference.pt": {
+      "reference/o": {
+        "shape": [
+          2,
+          65,
+          2,
+          48
+        ],
+        "dtype": "torch.bfloat16",
+        "sha256": "27f3c962e758aa722a870f8b8acc390e566ce192f841d50fcc5b370f84ba3222"
+      },
+      "reference/hkt": {
+        "shape": [
+          2,
+          2,
+          32,
+          32
+        ],
+        "dtype": "torch.float32",
+        "sha256": "5a244387cad12aa323ed3adf990b1287e4306b3acb975650ac20732578a9dafb"
+      },
+      "reference/hvt": {
+        "shape": [
+          2,
+          2,
+          32,
+          48
+        ],
+        "dtype": "torch.float32",
+        "sha256": "14e1f4b1360a4177e52b48e7fb1680e18abb7859f4fb236aec996a6e237f7e01"
+      },
+      "reference/dq": {
+        "shape": [
+          2,
+          65,
+          2,
+          32
+        ],
+        "dtype": "torch.bfloat16",
+        "sha256": "d32c4f01c0dec3914ab2b1dfc0bd903027042f4ffb75ac22e3a79deb12b5510d"
+      },
+      "reference/dk": {
+        "shape": [
+          2,
+          65,
+          2,
+          32
+        ],
+        "dtype": "torch.bfloat16",
+        "sha256": "8f394d2fd60d24503d222690c49df44cccd16e75ad39b0db8a96edcc714ee12b"
+      },
+      "reference/dv": {
+        "shape": [
+          2,
+          65,
+          2,
+          48
+        ],
+        "dtype": "torch.bfloat16",
+        "sha256": "9df9273fb37f3a3f7d851799b3045e9e37e1da290b25b278f5cf9b9bc0e15cb2"
+      },
+      "reference/ds": {
+        "shape": [
+          2,
+          65,
+          2,
+          32
+        ],
+        "dtype": "torch.bfloat16",
+        "sha256": "ab1717c415e0ee39cb3e25a52ccc9a3487ece30cb34309f1e8fb4002f68b46d7"
+      },
+      "reference/dhk0": {
+        "shape": [
+          2,
+          2,
+          32,
+          32
+        ],
+        "dtype": "torch.float32",
+        "sha256": "9ce5600f1bdc4f7be98e5a75e8782113263dd7ca80802e0911127d1c53c513e0"
+      },
+      "reference/dhv0": {
+        "shape": [
+          2,
+          2,
+          32,
+          48
+        ],
+        "dtype": "torch.float32",
+        "sha256": "160d6f68c7e5d265a42e29f93f0788c433a114a844fb24c0d761985116e6f78c"
+      }
+    },
+    "actual.pt": {
+      "actual/o": {
+        "shape": [
+          2,
+          65,
+          2,
+          48
+        ],
+        "dtype": "torch.bfloat16",
+        "sha256": "dc54c2af0c72c784876931e4d28e19dff7b16cf6e4b517227cabeeff0a6d1f82"
+      },
+      "actual/hkt": {
+        "shape": [
+          2,
+          2,
+          32,
+          32
+        ],
+        "dtype": "torch.float32",
+        "sha256": "f6ccdb68f8fcb8187f5d2cababdd66ee0960eda54a27378297beffb12b32984a"
+      },
+      "actual/hvt": {
+        "shape": [
+          2,
+          2,
+          32,
+          48
+        ],
+        "dtype": "torch.float32",
+        "sha256": "3e5f65c13627978442e4e458481ac4e53b2225cd9be78b41d0f1b190ce808bcb"
+      },
+      "actual/dq": {
+        "shape": [
+          2,
+          65,
+          2,
+          32
+        ],
+        "dtype": "torch.bfloat16",
+        "sha256": "1bfad8a6e7ac450e3ddcadfd5564b512382eab8b33f632a2e86ee84b0afa2361"
+      },
+      "actual/dk": {
+        "shape": [
+          2,
+          65,
+          2,
+          32
+        ],
+        "dtype": "torch.bfloat16",
+        "sha256": "7f79d1e02bc29e75f6b2b7fffcbee994ed3599df1f9f4568c6fe22347b1122ae"
+      },
+      "actual/dv": {
+        "shape": [
+          2,
+          65,
+          2,
+          48
+        ],
+        "dtype": "torch.bfloat16",
+        "sha256": "d36570b9bcb56e89bf283cec922334df8f1a724afc918743fc009e99851f94e6"
+      },
+      "actual/ds": {
+        "shape": [
+          2,
+          65,
+          2,
+          32
+        ],
+        "dtype": "torch.bfloat16",
+        "sha256": "ef3d61004cd3aea1a2e1bce84346e97990873f6df7eac63ef52987e2d97a01b4"
+      },
+      "actual/dhk0": {
+        "shape": [
+          2,
+          2,
+          32,
+          32
+        ],
+        "dtype": "torch.float32",
+        "sha256": "b70baa5f93f962a63a26616aceeb8786f23477936a223cc93d409821a4dc3f5b"
+      },
+      "actual/dhv0": {
+        "shape": [
+          2,
+          2,
+          32,
+          48
+        ],
+        "dtype": "torch.float32",
+        "sha256": "1de235a56241b519aef8b0d22a11eeb89f7edddf3a9753884cac5263f2f8c0b3"
+      }
+    }
+  }
+}

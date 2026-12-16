@@ -1,0 +1,284 @@
+Current Triton version 3.2.0 is below the recommended 3.3.0 version. Errors may occur and these issues will not be fixed. Please consider upgrading Triton.
+{
+  "device": "Ascend910B4",
+  "peaks": {
+    "forward": [
+      {
+        "before_bytes": 184832,
+        "peak_bytes": 1497600,
+        "incremental_peak_bytes": 1312768
+      },
+      {
+        "before_bytes": 184832,
+        "peak_bytes": 1497600,
+        "incremental_peak_bytes": 1312768
+      },
+      {
+        "before_bytes": 184832,
+        "peak_bytes": 1497600,
+        "incremental_peak_bytes": 1312768
+      }
+    ],
+    "training": [
+      {
+        "before_bytes": 184832,
+        "peak_bytes": 1531392,
+        "incremental_peak_bytes": 1346560
+      },
+      {
+        "before_bytes": 184832,
+        "peak_bytes": 1531392,
+        "incremental_peak_bytes": 1346560
+      },
+      {
+        "before_bytes": 184832,
+        "peak_bytes": 1531392,
+        "incremental_peak_bytes": 1346560
+      }
+    ]
+  },
+  "allocations": [
+    {
+      "factory": "empty_like",
+      "caller": "fused_additive_gate_fwd",
+      "shape": [
+        2,
+        65,
+        2,
+        32
+      ],
+      "dtype": "torch.bfloat16",
+      "bytes": 16640
+    },
+    {
+      "factory": "empty_like",
+      "caller": "fused_additive_gate_fwd",
+      "shape": [
+        2,
+        65,
+        2,
+        32
+      ],
+      "dtype": "torch.float32",
+      "bytes": 33280
+    },
+    {
+      "factory": "empty_like",
+      "caller": "fused_additive_gate_fwd",
+      "shape": [
+        2,
+        65,
+        2,
+        32
+      ],
+      "dtype": "torch.float32",
+      "bytes": 33280
+    },
+    {
+      "factory": "new_empty",
+      "caller": "fused_additive_gate_fwd",
+      "shape": [
+        2,
+        1,
+        2,
+        32
+      ],
+      "dtype": "torch.float32",
+      "bytes": 512
+    },
+    {
+      "factory": "empty_like",
+      "caller": "chunk_local_cumsum_vector_npu",
+      "shape": [
+        2,
+        65,
+        2,
+        32
+      ],
+      "dtype": "torch.float32",
+      "bytes": 33280
+    },
+    {
+      "factory": "new_empty",
+      "caller": "chunk_gsa_fwd_k",
+      "shape": [
+        2,
+        65,
+        2,
+        32
+      ],
+      "dtype": "torch.bfloat16",
+      "bytes": 16640
+    },
+    {
+      "factory": "new_empty",
+      "caller": "chunk_gsa_fwd_k",
+      "shape": [
+        2,
+        65,
+        2,
+        64
+      ],
+      "dtype": "torch.bfloat16",
+      "bytes": 33280
+    },
+    {
+      "factory": "empty_like",
+      "caller": "softmax_fwd",
+      "shape": [
+        260,
+        32
+      ],
+      "dtype": "torch.float32",
+      "bytes": 33280
+    },
+    {
+      "factory": "empty_like",
+      "caller": "chunk_local_cumsum_vector_npu",
+      "shape": [
+        2,
+        65,
+        2,
+        32
+      ],
+      "dtype": "torch.float32",
+      "bytes": 33280
+    },
+    {
+      "factory": "empty_like",
+      "caller": "softmax_bwd",
+      "shape": [
+        260,
+        32
+      ],
+      "dtype": "torch.bfloat16",
+      "bytes": 16640
+    },
+    {
+      "factory": "new_empty",
+      "caller": "chunk_gsa_bwd_k",
+      "shape": [
+        1,
+        2,
+        65,
+        2,
+        64
+      ],
+      "dtype": "torch.bfloat16",
+      "bytes": 33280
+    },
+    {
+      "factory": "new_empty",
+      "caller": "chunk_gsa_bwd_k",
+      "shape": [
+        1,
+        2,
+        65,
+        2,
+        64
+      ],
+      "dtype": "torch.bfloat16",
+      "bytes": 33280
+    },
+    {
+      "factory": "empty_like",
+      "caller": "chunk_gsa_bwd_k",
+      "shape": [
+        2,
+        65,
+        2,
+        32
+      ],
+      "dtype": "torch.bfloat16",
+      "bytes": 16640
+    },
+    {
+      "factory": "new_empty",
+      "caller": "chunk_gsa_bwd_k",
+      "shape": [
+        2,
+        65,
+        2,
+        32
+      ],
+      "dtype": "torch.bfloat16",
+      "bytes": 16640
+    },
+    {
+      "factory": "new_empty",
+      "caller": "chunk_gsa_bwd_k",
+      "shape": [
+        1,
+        2,
+        65,
+        2,
+        32
+      ],
+      "dtype": "torch.bfloat16",
+      "bytes": 16640
+    },
+    {
+      "factory": "new_empty",
+      "caller": "chunk_gsa_bwd_k",
+      "shape": [
+        1,
+        2,
+        65,
+        2,
+        32
+      ],
+      "dtype": "torch.float32",
+      "bytes": 33280
+    },
+    {
+      "factory": "empty_like",
+      "caller": "chunk_gsa_bwd_k",
+      "shape": [
+        2,
+        65,
+        2,
+        32
+      ],
+      "dtype": "torch.bfloat16",
+      "bytes": 16640
+    },
+    {
+      "factory": "empty_like",
+      "caller": "chunk_local_cumsum_vector_npu",
+      "shape": [
+        2,
+        65,
+        2,
+        32
+      ],
+      "dtype": "torch.float32",
+      "bytes": 33280
+    },
+    {
+      "factory": "empty_like",
+      "caller": "fused_additive_gate_bwd",
+      "shape": [
+        2,
+        65,
+        2,
+        32
+      ],
+      "dtype": "torch.bfloat16",
+      "bytes": 16640
+    }
+  ],
+  "allocator_config": null,
+  "method_sha256": "10fcbde624595694e4ba9c0e11aa95cd15edfbde18652a7eef46fe882840830f",
+  "source_sha256": {
+    "fla/ops/gsa/chunk_fwd.py": "469bd00a5e97ee5fcaa8db125543a45e5a964bb62ca9b1151e5ac03b68d0f6f6",
+    "fla/ops/gsa/chunk_bwd.py": "6f9a7b6009cdd64177a15067b50416d6e9e8a4db0319587647a42e52a3efece3",
+    "fla/ops/gsa/chunk.py": "fc5631a957407b7129b81f213e2381a4a8abe6c58fd5983e65b125ee77f1b393",
+    "fla/ops/gla/chunk.py": "a79c1378bcfafbb624070f3e17103819e64b88e475ce729b26da05b5c5cb4b62",
+    "tests/ops/test_gsa.py": "5ffe50717a5675251c393e7c5bd5e1eb52853654e16edbf88fbe6dfa729755e3",
+    "tests/conftest.py": "2d673bcc707babf7fe97644e71f1d08b05037115252a2b762fc74aff15fd5cac",
+    "fla/utils/testing.py": "a7901e2417db8e5c9e786fb4483683e818875e783a43e57473771f017cb7466b"
+  },
+  "inputs_sha256": "344b8d3f68fecfd3d2b7b3c1bba9bb5f376ac780e695718a10152b723b51bd51",
+  "gate_report_sha256": "3605ddf41b4a7f17a3773caa73c64fa6f74f953613fdee3991259f240843954e",
+  "scope": "Torch NPU allocator incremental live peak on the exact initial-state-enabled case; three warmups and three measured calls. No latency claim on the shared NPU. Strict NaN-poisoned reference qualification is supplied by the unchanged-source gate report. These counts do not include non-allocator device memory or total process HBM."
+}

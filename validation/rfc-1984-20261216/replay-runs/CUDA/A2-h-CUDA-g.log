@@ -1,0 +1,37 @@
+{
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "input_file_sha256": "214c9665ce6cd9e99114279d340bdd9b92ef3dbdf73ccbee5e534e5111adab99",
+  "method_sha256": "f37084a20881df2a38d8e459cde7650c13c7b5c25f7b397eb3d62c33f79131bc",
+  "source_sha256": "7df82f7738e99bb180c7675d983e834cce68fe5e7f93f73ce5d5065c98aa1553",
+  "roundtrip_checks": [
+    {
+      "gate": "original",
+      "name": "o",
+      "fp32_relaunch_rounds_to_original": true,
+      "device_cast_equals_cpu": true,
+      "roundtrip_mismatches": 0
+    },
+    {
+      "gate": "original",
+      "name": "A",
+      "fp32_relaunch_rounds_to_original": true,
+      "device_cast_equals_cpu": true,
+      "roundtrip_mismatches": 0
+    },
+    {
+      "gate": "zero",
+      "name": "o",
+      "fp32_relaunch_rounds_to_original": true,
+      "device_cast_equals_cpu": true,
+      "roundtrip_mismatches": 0
+    },
+    {
+      "gate": "zero",
+      "name": "A",
+      "fp32_relaunch_rounds_to_original": true,
+      "device_cast_equals_cpu": true,
+      "roundtrip_mismatches": 0
+    }
+  ],
+  "scope": "Private inter-kernel replay on identical exported q/k/h/g; normal autotuning. Zero gates isolate the dot from exp2. FP32 output is a diagnostic relaunch, not a precision change."
+}

@@ -1,0 +1,97 @@
+Current Triton version 3.2.0 is below the recommended 3.3.0 version. Errors may occur and these issues will not be fixed. Please consider upgrading Triton.
+[W1216 07:23:00.631917300 compiler_depend.ts:250] Warning: CAUTION: The operator 'aten::_logcumsumexp' is not currently supported on the NPU backend and will fall back to run on the CPU. This may have performance implications. (function npu_cpu_fallback)
+{
+  "label": "A2-prototype-original",
+  "device": "Ascend910B4",
+  "capture": false,
+  "provided_inputs_sha256": "344b8d3f68fecfd3d2b7b3c1bba9bb5f376ac780e695718a10152b723b51bd51",
+  "method_sha256": "e3673dbc5cc32e3022ce42a6ee751d27972aa71b8ae80708961314cd95d2a7e5",
+  "source_sha256": {
+    "fla/ops/gsa/chunk_fwd.py": "469bd00a5e97ee5fcaa8db125543a45e5a964bb62ca9b1151e5ac03b68d0f6f6",
+    "fla/ops/gsa/chunk_bwd.py": "6f9a7b6009cdd64177a15067b50416d6e9e8a4db0319587647a42e52a3efece3",
+    "fla/ops/gsa/chunk.py": "fc5631a957407b7129b81f213e2381a4a8abe6c58fd5983e65b125ee77f1b393",
+    "fla/ops/gla/chunk.py": "a79c1378bcfafbb624070f3e17103819e64b88e475ce729b26da05b5c5cb4b62",
+    "tests/ops/test_gsa.py": "5ffe50717a5675251c393e7c5bd5e1eb52853654e16edbf88fbe6dfa729755e3",
+    "tests/conftest.py": "2d673bcc707babf7fe97644e71f1d08b05037115252a2b762fc74aff15fd5cac",
+    "fla/utils/testing.py": "a7901e2417db8e5c9e786fb4483683e818875e783a43e57473771f017cb7466b"
+  },
+  "versions": {
+    "torch": "2.9.0+cpu",
+    "triton-ascend": "3.2.2",
+    "torch-npu": "2.9.0"
+  },
+  "flags": {
+    "FLA_CI_ENV": "0",
+    "TRITON_F32_DEFAULT": "ieee",
+    "TRITON_INTERPRET": null,
+    "FLA_DISABLE_BACKEND_DISPATCH": null
+  },
+  "comparisons": [
+    {
+      "name": "o",
+      "relative_rms_official": 0.00245847893295516,
+      "max_abs_official": 0.0078125,
+      "tolerance": 0.005,
+      "passed": true
+    },
+    {
+      "name": "hkt",
+      "relative_rms_official": 5.176689675939574e-07,
+      "max_abs_official": 1.043081283569336e-06,
+      "tolerance": 0.005,
+      "passed": true
+    },
+    {
+      "name": "hvt",
+      "relative_rms_official": 5.048620278288599e-07,
+      "max_abs_official": 9.834766387939453e-07,
+      "tolerance": 0.005,
+      "passed": true
+    },
+    {
+      "name": "dq",
+      "relative_rms_official": 0.004298837054872533,
+      "max_abs_official": 0.00390625,
+      "tolerance": 0.005,
+      "passed": true
+    },
+    {
+      "name": "dk",
+      "relative_rms_official": 0.003205818739120111,
+      "max_abs_official": 0.00390625,
+      "tolerance": 0.005,
+      "passed": true
+    },
+    {
+      "name": "dv",
+      "relative_rms_official": 0.0013266509006763987,
+      "max_abs_official": 0.015625,
+      "tolerance": 0.005,
+      "passed": true
+    },
+    {
+      "name": "ds",
+      "relative_rms_official": 0.004027777594469145,
+      "max_abs_official": 0.015625,
+      "tolerance": 0.005,
+      "passed": true
+    },
+    {
+      "name": "dhk0",
+      "relative_rms_official": 0.002889012207659217,
+      "max_abs_official": 0.002229839563369751,
+      "tolerance": 0.005,
+      "passed": true
+    },
+    {
+      "name": "dhv0",
+      "relative_rms_official": 0.003577901905442971,
+      "max_abs_official": 0.0026824474334716797,
+      "tolerance": 0.005,
+      "passed": true
+    }
+  ],
+  "fp32_relaunch_roundtrip_checks": [],
+  "capture_limitation": "FP32-output relaunch changes store dtypes; it is not an in-kernel accumulator tap. Use its pre-store values only when round-trip parity with the real kernel is verified.",
+  "acceptance": true
+}

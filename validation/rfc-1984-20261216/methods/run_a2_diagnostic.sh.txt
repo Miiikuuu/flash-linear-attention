@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+set -euo pipefail
+r=/workspace/gsa-1986-review-20261210
+p="$r/rfc-1984-20261216"
+source "$r/task-cann-env-v5.sh" "$r"
+export LC_ALL=C.UTF-8 FLA_CI_ENV=0 TRITON_F32_DEFAULT=ieee ASCEND_RT_VISIBLE_DEVICES=0
+export MAX_JOBS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+export TMPDIR="$p/tmp" TRITON_CACHE_DIR="$r/triton-cache"
+unset TRITON_INTERPRET FLA_DISABLE_BACKEND_DISPATCH SKIP_TEST_CHUNK_VARLEN
+mkdir -p "$p/tmp" "$p/records"
+run_case() {
+    local source=$1 label=$2
+    shift 2
+    cd "$source"
+    export PYTHONPATH="$PWD:$task_sdk/python/site-packages:$task_sdk/$task_arch-linux/python/site-packages:$TBE_IMPL_PATH"
+    "$r/env-task/bin/python" - "$p" <<'PY'
+import shutil,sys,time
+from pathlib import Path
+for attempt in range(180):
+    limit=int(Path('/sys/fs/cgroup/memory/memory.limit_in_bytes').read_text())
+    used=int(Path('/sys/fs/cgroup/memory/memory.usage_in_bytes').read_text())
+    if limit-used>=4*1024**3 and shutil.disk_usage(sys.argv[1]).free>=1536*1024**2:
+        break
+    time.sleep(5)
+else:
+    raise SystemExit('Insufficient shared-container resources; no test launched.')
+PY
+    set +e
+    python3 "$p/run_with_compiler_budget.py" --report "$p/records/$label.resource.json" \
+        --timeout 900 --compiler-rss-gib 2 -- "$r/env-task/bin/python" "$p/probe_identical_case.py" \
+        --label "$label" --output "$p/records/$label" "$@" > "$p/records/$label.log" 2>&1
+    local result=$?
+    set -e
+    printf '%s\n' "$result" > "$p/records/$label.exit"
+    test -f "$p/records/$label/report.json"
+}
+run_case "$p/bf16" A2-bf16-original
+inputs="$p/records/A2-bf16-original/inputs.pt"
+run_case "$p/bf16" A2-bf16-capture --inputs "$inputs" --capture
+run_case "$p/fp32" A2-fp32-original --inputs "$inputs"
+run_case "$p/fp32" A2-fp32-capture --inputs "$inputs" --capture
+prototype="$r/bf16-vector-scan-20261211/shared-scan"
+run_case "$prototype" A2-prototype-original --inputs "$inputs"
+run_case "$prototype" A2-prototype-capture --inputs "$inputs" --capture
+printf 'finished\n' > "$p/records/finished"

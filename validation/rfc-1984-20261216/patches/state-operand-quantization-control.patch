@@ -1,0 +1,11 @@
+--- a/fla/ops/common/backends/triton_ascend/chunk_h.py
++++ b/fla/ops/common/backends/triton_ascend/chunk_h.py
+@@ -150,6 +150,8 @@
+             b_h *= exp2(b_gv_last)[None, :]
+             b_v = b_v * exp2(b_gv_last[None, :] - b_gv)
+ 
++        b_k = b_k.to(k.dtype.element_ty).to(tl.float32)
++        b_v = b_v.to(v.dtype.element_ty).to(tl.float32)
+         b_h = tl.dot(b_k, b_v, b_h)
+ 
+     if STORE_FINAL_STATE:

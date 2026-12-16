@@ -1,0 +1,116 @@
+{
+  "base": "b6ed1da8b070817bcae3841a46a6513218116465",
+  "base_files": {
+    "fla/ops/gsa/chunk_fwd.py": "7df82f7738e99bb180c7675d983e834cce68fe5e7f93f73ce5d5065c98aa1553",
+    "fla/ops/gsa/chunk_bwd.py": "37539d36e6682dbe83375998b0bb6b515a2af3a07a02dd04a1f3e93e148710ee",
+    "fla/ops/gsa/chunk.py": "fc5631a957407b7129b81f213e2381a4a8abe6c58fd5983e65b125ee77f1b393",
+    "fla/ops/gla/chunk.py": "a79c1378bcfafbb624070f3e17103819e64b88e475ce729b26da05b5c5cb4b62",
+    "tests/ops/test_gsa.py": "5ffe50717a5675251c393e7c5bd5e1eb52853654e16edbf88fbe6dfa729755e3",
+    "tests/conftest.py": "2d673bcc707babf7fe97644e71f1d08b05037115252a2b762fc74aff15fd5cac",
+    "fla/utils/testing.py": "a7901e2417db8e5c9e786fb4483683e818875e783a43e57473771f017cb7466b",
+    "fla/ops/common/chunk_h.py": "66bbb411aa58834021c509785197c4e946201aa3cdc6adf1c62aec9a8fc7bd1d",
+    "fla/ops/common/backends/triton_ascend/chunk_h.py": "7d3e2f3bc9f9c1d6d1e640f7b8794b6d18dada19ebc51bfd08a67cd51eaeba4c",
+    "fla/ops/utils/op.py": "e5c0b8ced7afb254f26f7c35a76edc3e5fb7cf459dcc5ddc9f5824d07e42b81b"
+  },
+  "cases": {
+    "A2-bf16-original": {
+      "fla/ops/gsa/chunk_fwd.py": "67c088b9da711442e2670f9a8ae25a230d8aeb9782aca83d9e600e02eb95ef57",
+      "fla/ops/gsa/chunk_bwd.py": "37539d36e6682dbe83375998b0bb6b515a2af3a07a02dd04a1f3e93e148710ee",
+      "fla/ops/gsa/chunk.py": "fc5631a957407b7129b81f213e2381a4a8abe6c58fd5983e65b125ee77f1b393",
+      "fla/ops/gla/chunk.py": "a79c1378bcfafbb624070f3e17103819e64b88e475ce729b26da05b5c5cb4b62",
+      "tests/ops/test_gsa.py": "5ffe50717a5675251c393e7c5bd5e1eb52853654e16edbf88fbe6dfa729755e3",
+      "tests/conftest.py": "2d673bcc707babf7fe97644e71f1d08b05037115252a2b762fc74aff15fd5cac",
+      "fla/utils/testing.py": "a7901e2417db8e5c9e786fb4483683e818875e783a43e57473771f017cb7466b"
+    },
+    "A2-bf16-capture": {
+      "fla/ops/gsa/chunk_fwd.py": "67c088b9da711442e2670f9a8ae25a230d8aeb9782aca83d9e600e02eb95ef57",
+      "fla/ops/gsa/chunk_bwd.py": "37539d36e6682dbe83375998b0bb6b515a2af3a07a02dd04a1f3e93e148710ee",
+      "fla/ops/gsa/chunk.py": "fc5631a957407b7129b81f213e2381a4a8abe6c58fd5983e65b125ee77f1b393",
+      "fla/ops/gla/chunk.py": "a79c1378bcfafbb624070f3e17103819e64b88e475ce729b26da05b5c5cb4b62",
+      "tests/ops/test_gsa.py": "5ffe50717a5675251c393e7c5bd5e1eb52853654e16edbf88fbe6dfa729755e3",
+      "tests/conftest.py": "2d673bcc707babf7fe97644e71f1d08b05037115252a2b762fc74aff15fd5cac",
+      "fla/utils/testing.py": "a7901e2417db8e5c9e786fb4483683e818875e783a43e57473771f017cb7466b"
+    },
+    "A2-fp32-original": {
+      "fla/ops/gsa/chunk_fwd.py": "7df82f7738e99bb180c7675d983e834cce68fe5e7f93f73ce5d5065c98aa1553",
+      "fla/ops/gsa/chunk_bwd.py": "37539d36e6682dbe83375998b0bb6b515a2af3a07a02dd04a1f3e93e148710ee",
+      "fla/ops/gsa/chunk.py": "fc5631a957407b7129b81f213e2381a4a8abe6c58fd5983e65b125ee77f1b393",
+      "fla/ops/gla/chunk.py": "a79c1378bcfafbb624070f3e17103819e64b88e475ce729b26da05b5c5cb4b62",
+      "tests/ops/test_gsa.py": "5ffe50717a5675251c393e7c5bd5e1eb52853654e16edbf88fbe6dfa729755e3",
+      "tests/conftest.py": "2d673bcc707babf7fe97644e71f1d08b05037115252a2b762fc74aff15fd5cac",
+      "fla/utils/testing.py": "a7901e2417db8e5c9e786fb4483683e818875e783a43e57473771f017cb7466b"
+    },
+    "A2-fp32-capture": {
+      "fla/ops/gsa/chunk_fwd.py": "7df82f7738e99bb180c7675d983e834cce68fe5e7f93f73ce5d5065c98aa1553",
+      "fla/ops/gsa/chunk_bwd.py": "37539d36e6682dbe83375998b0bb6b515a2af3a07a02dd04a1f3e93e148710ee",
+      "fla/ops/gsa/chunk.py": "fc5631a957407b7129b81f213e2381a4a8abe6c58fd5983e65b125ee77f1b393",
+      "fla/ops/gla/chunk.py": "a79c1378bcfafbb624070f3e17103819e64b88e475ce729b26da05b5c5cb4b62",
+      "tests/ops/test_gsa.py": "5ffe50717a5675251c393e7c5bd5e1eb52853654e16edbf88fbe6dfa729755e3",
+      "tests/conftest.py": "2d673bcc707babf7fe97644e71f1d08b05037115252a2b762fc74aff15fd5cac",
+      "fla/utils/testing.py": "a7901e2417db8e5c9e786fb4483683e818875e783a43e57473771f017cb7466b"
+    },
+    "A2-prototype-original": {
+      "fla/ops/gsa/chunk_fwd.py": "469bd00a5e97ee5fcaa8db125543a45e5a964bb62ca9b1151e5ac03b68d0f6f6",
+      "fla/ops/gsa/chunk_bwd.py": "6f9a7b6009cdd64177a15067b50416d6e9e8a4db0319587647a42e52a3efece3",
+      "fla/ops/gsa/chunk.py": "fc5631a957407b7129b81f213e2381a4a8abe6c58fd5983e65b125ee77f1b393",
+      "fla/ops/gla/chunk.py": "a79c1378bcfafbb624070f3e17103819e64b88e475ce729b26da05b5c5cb4b62",
+      "tests/ops/test_gsa.py": "5ffe50717a5675251c393e7c5bd5e1eb52853654e16edbf88fbe6dfa729755e3",
+      "tests/conftest.py": "2d673bcc707babf7fe97644e71f1d08b05037115252a2b762fc74aff15fd5cac",
+      "fla/utils/testing.py": "a7901e2417db8e5c9e786fb4483683e818875e783a43e57473771f017cb7466b"
+    },
+    "A2-prototype-capture": {
+      "fla/ops/gsa/chunk_fwd.py": "469bd00a5e97ee5fcaa8db125543a45e5a964bb62ca9b1151e5ac03b68d0f6f6",
+      "fla/ops/gsa/chunk_bwd.py": "6f9a7b6009cdd64177a15067b50416d6e9e8a4db0319587647a42e52a3efece3",
+      "fla/ops/gsa/chunk.py": "fc5631a957407b7129b81f213e2381a4a8abe6c58fd5983e65b125ee77f1b393",
+      "fla/ops/gla/chunk.py": "a79c1378bcfafbb624070f3e17103819e64b88e475ce729b26da05b5c5cb4b62",
+      "tests/ops/test_gsa.py": "5ffe50717a5675251c393e7c5bd5e1eb52853654e16edbf88fbe6dfa729755e3",
+      "tests/conftest.py": "2d673bcc707babf7fe97644e71f1d08b05037115252a2b762fc74aff15fd5cac",
+      "fla/utils/testing.py": "a7901e2417db8e5c9e786fb4483683e818875e783a43e57473771f017cb7466b"
+    },
+    "CUDA-bf16-original": {
+      "fla/ops/gsa/chunk_fwd.py": "7df82f7738e99bb180c7675d983e834cce68fe5e7f93f73ce5d5065c98aa1553",
+      "fla/ops/gsa/chunk_bwd.py": "37539d36e6682dbe83375998b0bb6b515a2af3a07a02dd04a1f3e93e148710ee",
+      "fla/ops/gsa/chunk.py": "fc5631a957407b7129b81f213e2381a4a8abe6c58fd5983e65b125ee77f1b393",
+      "fla/ops/gla/chunk.py": "a79c1378bcfafbb624070f3e17103819e64b88e475ce729b26da05b5c5cb4b62",
+      "tests/ops/test_gsa.py": "5ffe50717a5675251c393e7c5bd5e1eb52853654e16edbf88fbe6dfa729755e3",
+      "tests/conftest.py": "2d673bcc707babf7fe97644e71f1d08b05037115252a2b762fc74aff15fd5cac",
+      "fla/utils/testing.py": "a7901e2417db8e5c9e786fb4483683e818875e783a43e57473771f017cb7466b"
+    },
+    "CUDA-bf16-capture": {
+      "fla/ops/gsa/chunk_fwd.py": "7df82f7738e99bb180c7675d983e834cce68fe5e7f93f73ce5d5065c98aa1553",
+      "fla/ops/gsa/chunk_bwd.py": "37539d36e6682dbe83375998b0bb6b515a2af3a07a02dd04a1f3e93e148710ee",
+      "fla/ops/gsa/chunk.py": "fc5631a957407b7129b81f213e2381a4a8abe6c58fd5983e65b125ee77f1b393",
+      "fla/ops/gla/chunk.py": "a79c1378bcfafbb624070f3e17103819e64b88e475ce729b26da05b5c5cb4b62",
+      "tests/ops/test_gsa.py": "5ffe50717a5675251c393e7c5bd5e1eb52853654e16edbf88fbe6dfa729755e3",
+      "tests/conftest.py": "2d673bcc707babf7fe97644e71f1d08b05037115252a2b762fc74aff15fd5cac",
+      "fla/utils/testing.py": "a7901e2417db8e5c9e786fb4483683e818875e783a43e57473771f017cb7466b"
+    },
+    "CUDA-fp32-original": {
+      "fla/ops/gsa/chunk_fwd.py": "a2c31d04961a05dc81a1069a94333b8364b4bbf4b6fb9dbe85f959d6232b23bb",
+      "fla/ops/gsa/chunk_bwd.py": "37539d36e6682dbe83375998b0bb6b515a2af3a07a02dd04a1f3e93e148710ee",
+      "fla/ops/gsa/chunk.py": "fc5631a957407b7129b81f213e2381a4a8abe6c58fd5983e65b125ee77f1b393",
+      "fla/ops/gla/chunk.py": "a79c1378bcfafbb624070f3e17103819e64b88e475ce729b26da05b5c5cb4b62",
+      "tests/ops/test_gsa.py": "5ffe50717a5675251c393e7c5bd5e1eb52853654e16edbf88fbe6dfa729755e3",
+      "tests/conftest.py": "2d673bcc707babf7fe97644e71f1d08b05037115252a2b762fc74aff15fd5cac",
+      "fla/utils/testing.py": "a7901e2417db8e5c9e786fb4483683e818875e783a43e57473771f017cb7466b"
+    },
+    "CUDA-fp32-capture": {
+      "fla/ops/gsa/chunk_fwd.py": "a2c31d04961a05dc81a1069a94333b8364b4bbf4b6fb9dbe85f959d6232b23bb",
+      "fla/ops/gsa/chunk_bwd.py": "37539d36e6682dbe83375998b0bb6b515a2af3a07a02dd04a1f3e93e148710ee",
+      "fla/ops/gsa/chunk.py": "fc5631a957407b7129b81f213e2381a4a8abe6c58fd5983e65b125ee77f1b393",
+      "fla/ops/gla/chunk.py": "a79c1378bcfafbb624070f3e17103819e64b88e475ce729b26da05b5c5cb4b62",
+      "tests/ops/test_gsa.py": "5ffe50717a5675251c393e7c5bd5e1eb52853654e16edbf88fbe6dfa729755e3",
+      "tests/conftest.py": "2d673bcc707babf7fe97644e71f1d08b05037115252a2b762fc74aff15fd5cac",
+      "fla/utils/testing.py": "a7901e2417db8e5c9e786fb4483683e818875e783a43e57473771f017cb7466b"
+    },
+    "CUDA-native-seed42": {
+      "fla/ops/gsa/chunk_fwd.py": "7df82f7738e99bb180c7675d983e834cce68fe5e7f93f73ce5d5065c98aa1553",
+      "fla/ops/gsa/chunk_bwd.py": "37539d36e6682dbe83375998b0bb6b515a2af3a07a02dd04a1f3e93e148710ee",
+      "fla/ops/gsa/chunk.py": "fc5631a957407b7129b81f213e2381a4a8abe6c58fd5983e65b125ee77f1b393",
+      "fla/ops/gla/chunk.py": "a79c1378bcfafbb624070f3e17103819e64b88e475ce729b26da05b5c5cb4b62",
+      "tests/ops/test_gsa.py": "5ffe50717a5675251c393e7c5bd5e1eb52853654e16edbf88fbe6dfa729755e3",
+      "tests/conftest.py": "2d673bcc707babf7fe97644e71f1d08b05037115252a2b762fc74aff15fd5cac",
+      "fla/utils/testing.py": "a7901e2417db8e5c9e786fb4483683e818875e783a43e57473771f017cb7466b"
+    }
+  }
+}

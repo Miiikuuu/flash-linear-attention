@@ -1,0 +1,8 @@
+{
+  "nvidia_smi": "NVIDIA GeForce RTX 4060 Laptop GPU, 620.73.04, 8.9",
+  "kernel": "7.0.0-48-generic",
+  "cuda_runtime_smoke_passed": true,
+  "reboot_performed": false,
+  "old_driver_build": "615.71.09 failed with current-kernel CXL header incompatibility; no patched module installed.",
+  "repair": "Distribution 620.73.04 prebuilt modules installed with system administrator authentication; no credentials retained."
+}

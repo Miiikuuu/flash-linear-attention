@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+set -euo pipefail
+p=/home/xiaozhouchao/Workspace/CANN/task/gsa-local-codex-handoff/submission/rfc-1984-20261216
+tree=/home/xiaozhouchao/Workspace/CANN/task/gsa-local-codex-handoff/flash-linear-attention-gsa-rfc-localization-20261216
+py=/home/xiaozhouchao/Workspace/CANN/task/gsa-local-codex-handoff/gsa-cuda-env/bin/python
+export FLA_CI_ENV=0 TRITON_F32_DEFAULT=ieee MAX_JOBS=1
+export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+export TRITON_CACHE_DIR="$p/cuda-cache" TMPDIR="$p/cuda-tmp" PYTHONPATH="$tree"
+unset TRITON_INTERPRET FLA_DISABLE_BACKEND_DISPATCH SKIP_TEST_CHUNK_VARLEN
+mkdir -p "$p/cuda-extras" "$TMPDIR"
+cd "$tree"
+run_extra() {
+    local label=$1
+    shift
+    set +e
+    "$py" "$@" > "$p/cuda-extras/$label.log" 2>&1
+    local result=$?
+    set -e
+    printf '%s\n' "$result" > "$p/cuda-extras/$label.exit"
+    test "$result" = 0
+}
+run_extra inter "$tree/validation/rfc-1984-20261216/probe_inter_replay.py" \
+    --tensors "$p/stage-inputs.pt" --output "$p/cuda-extras/CUDA-inter-common"
+run_extra state "$tree/validation/rfc-1984-20261216/probe_state_replay.py" \
+    --tensors "$p/stage-inputs.pt" --inputs "$p/A2-inputs.pt" --output "$p/cuda-extras/CUDA-state-common"
+for label in CUDA-h-A2-g A2-h-CUDA-g; do
+    run_extra "$label" "$tree/validation/rfc-1984-20261216/probe_inter_replay.py" \
+        --tensors "$p/$label-stage-inputs.pt" --output "$p/cuda-extras/$label"
+done
+printf 'finished\n' > "$p/cuda-extras/finished"

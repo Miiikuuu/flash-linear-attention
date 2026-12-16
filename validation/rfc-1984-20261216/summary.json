@@ -1,0 +1,307 @@
+{
+  "recorded_public_case": {
+    "A2-bf16-original": {
+      "acceptance": false,
+      "dq": {
+        "name": "dq",
+        "relative_rms_official": 0.0058103003116085385,
+        "max_abs_official": 0.00927734375,
+        "tolerance": 0.005,
+        "passed": false,
+        "error": "              dq diff: 0.009277 ratio: 0.005810"
+      }
+    },
+    "A2-fp32-original": {
+      "acceptance": true,
+      "dq": {
+        "name": "dq",
+        "relative_rms_official": 0.004102543125426299,
+        "max_abs_official": 0.00390625,
+        "tolerance": 0.005,
+        "passed": true
+      }
+    },
+    "A2-prototype-original": {
+      "acceptance": true,
+      "dq": {
+        "name": "dq",
+        "relative_rms_official": 0.004298837054872533,
+        "max_abs_official": 0.00390625,
+        "tolerance": 0.005,
+        "passed": true
+      }
+    },
+    "CUDA-bf16-original": {
+      "acceptance": false,
+      "dq": {
+        "name": "dq",
+        "relative_rms_official": 0.006242146956390255,
+        "max_abs_official": 0.008544921875,
+        "tolerance": 0.005,
+        "passed": false,
+        "error": "              dq diff: 0.008545 ratio: 0.006242"
+      }
+    },
+    "CUDA-fp32-original": {
+      "acceptance": true,
+      "dq": {
+        "name": "dq",
+        "relative_rms_official": 0.004632536734931132,
+        "max_abs_official": 0.00390625,
+        "tolerance": 0.005,
+        "passed": true
+      }
+    },
+    "CUDA-native-seed42": {
+      "acceptance": true,
+      "dq": {
+        "name": "dq",
+        "relative_rms_official": 0.003873561051627361,
+        "max_abs_official": 0.00390625,
+        "tolerance": 0.005,
+        "passed": true
+      }
+    }
+  },
+  "capture_bitwise_parity": {
+    "A2-bf16-original": true,
+    "A2-fp32-original": true,
+    "A2-prototype-original": true,
+    "CUDA-bf16-original": true,
+    "CUDA-fp32-original": true
+  },
+  "native_seed42_q_equal_across_devices": false,
+  "pipeline_A2_vs_CUDA": {
+    "gate/normalized_s": {
+      "mismatches": 0,
+      "max_abs": 0.0,
+      "relative_rms_float64": 0.0
+    },
+    "gate/cumulative_g": {
+      "mismatches": 3504,
+      "max_abs": 4.291534423828125e-06,
+      "relative_rms_float64": 1.1857202212292348e-07
+    },
+    "inter/h": {
+      "mismatches": 1661,
+      "max_abs": 0.00390625,
+      "relative_rms_float64": 0.0005137756370881002
+    },
+    "inter/o": {
+      "mismatches": 70,
+      "max_abs": 0.001953125,
+      "relative_rms_float64": 0.0004370430223775852
+    },
+    "inter/A": {
+      "mismatches": 0,
+      "max_abs": 0.0,
+      "relative_rms_float64": 0.0
+    },
+    "inter/fp32_relaunch_o": {
+      "mismatches": 6868,
+      "max_abs": 0.002528578042984009,
+      "relative_rms_float64": 0.00040061354103250376
+    },
+    "inter/fp32_relaunch_A": {
+      "mismatches": 1614,
+      "max_abs": 4.76837158203125e-07,
+      "relative_rms_float64": 4.936397975748349e-08
+    },
+    "forward/p": {
+      "mismatches": 4804,
+      "max_abs": 6.969273090362549e-05,
+      "relative_rms_float64": 6.537276258353419e-05
+    },
+    "actual/dq": {
+      "mismatches": 2577,
+      "max_abs": 0.001953125,
+      "relative_rms_float64": 0.003056139383694022
+    },
+    "reference/dq": {
+      "mismatches": 9,
+      "max_abs": 0.0001220703125,
+      "relative_rms_float64": 2.8585478197820756e-05
+    }
+  },
+  "common_q_k_h_g_inter_replay": {
+    "original/bfloat16/o": {
+      "mismatches": 0,
+      "max_abs": 0.0,
+      "relative_rms_float64": 0.0
+    },
+    "original/bfloat16/A": {
+      "mismatches": 0,
+      "max_abs": 0.0,
+      "relative_rms_float64": 0.0
+    },
+    "original/float32/o": {
+      "mismatches": 5710,
+      "max_abs": 2.384185791015625e-07,
+      "relative_rms_float64": 6.797119955043166e-08
+    },
+    "original/float32/A": {
+      "mismatches": 1614,
+      "max_abs": 4.76837158203125e-07,
+      "relative_rms_float64": 4.936397975748349e-08
+    },
+    "zero/bfloat16/o": {
+      "mismatches": 0,
+      "max_abs": 0.0,
+      "relative_rms_float64": 0.0
+    },
+    "zero/bfloat16/A": {
+      "mismatches": 0,
+      "max_abs": 0.0,
+      "relative_rms_float64": 0.0
+    },
+    "zero/float32/o": {
+      "mismatches": 1705,
+      "max_abs": 4.76837158203125e-07,
+      "relative_rms_float64": 5.074461794012765e-08
+    },
+    "zero/float32/A": {
+      "mismatches": 1614,
+      "max_abs": 4.76837158203125e-07,
+      "relative_rms_float64": 4.936397975748349e-08
+    }
+  },
+  "common_k_s_g_h0_state_replay": {
+    "original/bfloat16": {
+      "mismatches": 1661,
+      "max_abs": 0.00390625,
+      "relative_rms_float64": 0.0005137756370881002
+    },
+    "original/ht_bfloat16": {
+      "mismatches": 4096,
+      "max_abs": 0.0025478899478912354,
+      "relative_rms_float64": 0.001640473775367919
+    },
+    "original/float32": {
+      "mismatches": 4096,
+      "max_abs": 0.0025787949562072754,
+      "relative_rms_float64": 0.00032515217099515406
+    },
+    "original/ht_float32": {
+      "mismatches": 4096,
+      "max_abs": 0.0025478899478912354,
+      "relative_rms_float64": 0.001640473775367919
+    },
+    "zero/bfloat16": {
+      "mismatches": 1,
+      "max_abs": 0.00390625,
+      "relative_rms_float64": 3.0275193131774615e-05
+    },
+    "zero/ht_bfloat16": {
+      "mismatches": 3367,
+      "max_abs": 2.384185791015625e-06,
+      "relative_rms_float64": 1.8452314651725247e-07
+    },
+    "zero/float32": {
+      "mismatches": 3331,
+      "max_abs": 2.384185791015625e-06,
+      "relative_rms_float64": 1.5383330667097672e-07
+    },
+    "zero/ht_float32": {
+      "mismatches": 3367,
+      "max_abs": 2.384185791015625e-06,
+      "relative_rms_float64": 1.8452314651725247e-07
+    }
+  },
+  "quantized_state_operands_A2_vs_original_CUDA": {
+    "original/bfloat16": {
+      "mismatches": 1,
+      "max_abs": 5.960464477539063e-08,
+      "relative_rms_float64": 9.287220122395983e-10
+    },
+    "original/ht_bfloat16": {
+      "mismatches": 2921,
+      "max_abs": 2.384185791015625e-07,
+      "relative_rms_float64": 1.2279291304154809e-07
+    },
+    "original/float32": {
+      "mismatches": 2688,
+      "max_abs": 1.7881393432617188e-07,
+      "relative_rms_float64": 1.9209995165675346e-08
+    },
+    "original/ht_float32": {
+      "mismatches": 2921,
+      "max_abs": 2.384185791015625e-07,
+      "relative_rms_float64": 1.2279291304154809e-07
+    },
+    "zero/bfloat16": {
+      "mismatches": 1,
+      "max_abs": 0.00390625,
+      "relative_rms_float64": 3.0275193131774615e-05
+    },
+    "zero/ht_bfloat16": {
+      "mismatches": 3367,
+      "max_abs": 2.384185791015625e-06,
+      "relative_rms_float64": 1.8452314651725247e-07
+    },
+    "zero/float32": {
+      "mismatches": 3331,
+      "max_abs": 2.384185791015625e-06,
+      "relative_rms_float64": 1.5383330667097672e-07
+    },
+    "zero/ht_float32": {
+      "mismatches": 3367,
+      "max_abs": 2.384185791015625e-06,
+      "relative_rms_float64": 1.8452314651725247e-07
+    }
+  },
+  "first_chunk_initial_fp32_state": {
+    "mismatches": 0,
+    "max_abs": 0.0,
+    "relative_rms_float64": 0.0
+  },
+  "counterfactual_CUDA_inter": {
+    "CUDA-h-A2-g": {
+      "mismatches": 69,
+      "max_abs": 0.001953125,
+      "relative_rms_float64": 0.00043704178799327647
+    },
+    "A2-h-CUDA-g": {
+      "mismatches": 1,
+      "max_abs": 1.52587890625e-05,
+      "relative_rms_float64": 1.0387283448510706e-06
+    }
+  },
+  "fixed_A2_reference_dq_float64": {
+    "A2": {
+      "mismatches": 4674,
+      "max_abs": 0.00927734375,
+      "relative_rms_float64": 0.005802354617433893
+    },
+    "CUDA": {
+      "mismatches": 4710,
+      "max_abs": 0.008544921875,
+      "relative_rms_float64": 0.006236920266281143
+    }
+  },
+  "allocator_incremental_peaks_bytes": {
+    "fp32": {
+      "forward": [
+        1312768,
+        1312768,
+        1312768
+      ],
+      "training": [
+        1346560,
+        1346560,
+        1346560
+      ]
+    },
+    "prototype": {
+      "forward": [
+        1312768,
+        1312768,
+        1312768
+      ],
+      "training": [
+        1346560,
+        1346560,
+        1346560
+      ]
+    }
+  }
+}

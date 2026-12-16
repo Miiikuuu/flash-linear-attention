@@ -1,0 +1,19 @@
+{
+  "command": [
+    "/workspace/gsa-1986-review-20261210/env-task/bin/python",
+    "/workspace/gsa-1986-review-20261210/rfc-1984-20261216/probe_identical_case.py",
+    "--label",
+    "A2-bf16-capture",
+    "--inputs",
+    "/workspace/gsa-1986-review-20261210/rfc-1984-20261216/records/A2-bf16-original/inputs.pt",
+    "--output",
+    "/workspace/gsa-1986-review-20261210/rfc-1984-20261216/confirmations/A2-bf16-capture",
+    "--capture"
+  ],
+  "child_returncode": 1,
+  "reason": null,
+  "compiler_peak_rss_bytes": 0,
+  "last_compiler_command": null,
+  "compiler_rss_budget_gib": 2.0,
+  "elapsed_seconds": 29.2685316093266
+}

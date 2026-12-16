@@ -1,0 +1,10 @@
+Current Triton version 3.2.0 is below the recommended 3.3.0 version. Errors may occur and these issues will not be fixed. Please consider upgrading Triton.
+Traceback (most recent call last):
+  File "/workspace/gsa-1986-review-20261210/rfc-1984-20261216/probe_identical_case.py", line 198, in <module>
+    main()
+  File "/workspace/gsa-1986-review-20261210/rfc-1984-20261216/probe_identical_case.py", line 49, in main
+    args.output.mkdir(parents=True, exist_ok=False)
+  File "/usr/local/python3.12.13/lib/python3.12/pathlib.py", line 1311, in mkdir
+    os.mkdir(self, mode)
+FileExistsError: [Errno 17] File exists: '/workspace/gsa-1986-review-20261210/rfc-1984-20261216/records/A2-fp32-original'
+[ERROR] 2026-12-16-07:22:22 (PID:119027, Device:-1, RankID:-1) ERR99999 UNKNOWN applicaiton exception

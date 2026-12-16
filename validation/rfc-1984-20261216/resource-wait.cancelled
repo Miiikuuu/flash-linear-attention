@@ -1,0 +1,1 @@
+Stopped only the resource-wait controller before a second test launched; restarting the isolated small-case continuation with a 750 MiB launch reserve and 512 MiB disk watchdog. First completed failure retained.

@@ -1,0 +1,198 @@
+# Copyright (c) 2023-2026, Songlin Yang, Yu Zhang, Zhiyuan Li
+#
+# This source code is licensed under the MIT license found in the
+# LICENSE file in the root directory of this source tree.
+# For a list of all contributors, visit:
+#   https://github.com/fla-org/flash-linear-attention/graphs/contributors
+
+import argparse
+import faulthandler
+import hashlib
+import importlib
+import importlib.metadata
+import importlib.util
+import json
+import os
+import sys
+from pathlib import Path
+
+import pytest
+import torch
+
+from fla.utils import IS_NPU
+from fla.utils.testing import get_abs_err, get_err_ratio
+
+
+def load(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def host(value):
+    return value.detach().cpu().clone()
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--inputs', type=Path)
+    parser.add_argument('--label', required=True)
+    parser.add_argument('--capture', action='store_true')
+    args = parser.parse_args()
+    args.output.mkdir(parents=True, exist_ok=False)
+    faulthandler.enable()
+    faulthandler.dump_traceback_later(120, repeat=True)
+    assert os.environ['FLA_CI_ENV'] == '0'
+    assert os.environ['TRITON_F32_DEFAULT'] == 'ieee'
+    for name in ['TRITON_INTERPRET', 'FLA_DISABLE_BACKEND_DISPATCH', 'SKIP_TEST_CHUNK_VARLEN']:
+        assert not os.environ.get(name), name
+    accelerator = torch.npu if IS_NPU else torch.cuda
+    assert accelerator.is_available()
+    torch.set_num_threads(1)
+    torch.backends.cuda.matmul.allow_tf32 = False
+    root = Path.cwd()
+    test = load('identical_public_reference', root / 'tests/ops/test_gsa.py')
+    guard = load('identical_nan_guard', root / 'tests/conftest.py')
+    fwd = importlib.import_module('fla.ops.gsa.chunk_fwd')
+    bwd = importlib.import_module('fla.ops.gsa.chunk_bwd')
+    public_module = importlib.import_module('fla.ops.gsa.chunk')
+    provided = torch.load(args.inputs, map_location='cpu',
+                          weights_only=True) if args.inputs else None
+    inputs, tensors, comparisons, roundtrips = {}, {}, [], []
+    names = iter(['q', 'k', 'v', 's', 'hk0', 'hv0', 'do'])
+    like_names = iter(['dhkt', 'dhvt'])
+    original_randn, original_like = torch.randn, torch.randn_like
+
+    def generate(original, iterator, *values, **options):
+        name = next(iterator)
+        result = original(*values, **options)
+        if provided is not None:
+            saved = provided[name]
+            assert saved.shape == result.shape and saved.dtype == result.dtype, name
+            result = saved.to(device=result.device)
+        inputs[name] = host(result)
+        return result
+
+    def randn(*values, **options):
+        return generate(original_randn, names, *values, **options)
+
+    def randn_like(*values, **options):
+        return generate(original_like, like_names, *values, **options)
+
+    original_assert = test.assert_close
+
+    def record_assert(name, ref, actual, tolerance, *values, **options):
+        tensors['reference/' + name] = host(ref)
+        tensors['actual/' + name] = host(actual)
+        row = {'name': name, 'relative_rms_official': get_err_ratio(ref, actual),
+               'max_abs_official': get_abs_err(ref, actual), 'tolerance': tolerance}
+        try:
+            original_assert(name, ref, actual, tolerance, *values, **options)
+            row['passed'] = True
+        except AssertionError as error:
+            row.update(passed=False, error=str(error))
+        comparisons.append(row)
+
+    class InterRecorder:
+        def __init__(self, original):
+            self.original = original
+            self.calls = 0
+
+        def __getitem__(self, grid):
+            def launch(**kwargs):
+                index = self.calls
+                self.calls += 1
+                result = self.original[grid](**kwargs)
+                if index != 0:
+                    return result
+                accelerator.synchronize()
+                for name in ['q', 'k', 'h', 'g', 'o', 'A']:
+                    tensors['inter/' + name] = host(kwargs[name])
+                diagnostic = dict(kwargs)
+                diagnostic['o'] = torch.empty_like(
+                    kwargs['o'], dtype=torch.float32)
+                diagnostic['A'] = torch.empty_like(
+                    kwargs['A'], dtype=torch.float32)
+                self.original[grid](**diagnostic)
+                accelerator.synchronize()
+                for name in ['o', 'A']:
+                    tensors['inter/fp32_relaunch_' +
+                            name] = host(diagnostic[name])
+                    restored = diagnostic[name].to(kwargs[name].dtype)
+                    roundtrips.append({'name': name, 'original_dtype': str(kwargs[name].dtype),
+                                       'bitwise_equal_after_roundtrip': torch.equal(restored, kwargs[name]),
+                                       'max_abs': (restored.float() - kwargs[name].float()).abs().max().item()})
+                return result
+            return launch
+
+    original_forward = public_module.chunk_gsa_fwd
+    original_backward_stage = bwd.chunk_gsa_bwd_k
+
+    def forward(*values, **options):
+        result = original_forward(*values, **options)
+        for name, tensor in zip(['hk', 'hkt', 'ok', 'p', 'Av', 'hv', 'hvt', 'ov'], result):
+            if tensor is not None:
+                tensors['forward/' + name] = host(tensor)
+        tensors['gate/normalized_s'] = host(options['s'])
+        tensors['gate/cumulative_g'] = host(options['g'])
+        return result
+
+    def backward_stage(*values, **options):
+        for name in ['q', 'k', 'v', 'g', 'h', 'h0', 'o', 'do', 'dht']:
+            if isinstance(options.get(name), torch.Tensor):
+                tensors['backward_input/' + name] = host(options[name])
+        result = original_backward_stage(*values, **options)
+        for name, tensor in zip(['dq', 'dk', 'ds', 'dg', 'dhk0'], result):
+            if tensor is not None:
+                tensors['backward/' + name] = host(tensor)
+        return result
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(torch, 'empty', guard._guarded_empty)
+        patch.setattr(torch, 'empty_like', guard._guarded_empty_like)
+        patch.setattr(torch.Tensor, 'new_empty', guard._guarded_new_empty)
+        patch.setattr(torch, 'randn', randn)
+        patch.setattr(torch, 'randn_like', randn_like)
+        patch.setattr(test, 'assert_close', record_assert)
+        if args.capture:
+            patch.setattr(fwd, 'chunk_gsa_fwd_kernel_inter',
+                          InterRecorder(fwd.chunk_gsa_fwd_kernel_inter))
+            patch.setattr(public_module, 'chunk_gsa_fwd', forward)
+            patch.setattr(bwd, 'chunk_gsa_bwd_k', backward_stage)
+        test.test_chunk(2, 65, 2, 2, 32, 48, 32, None,
+                        torch.bfloat16, 2, 64, True)
+    assert set(inputs) == {'q', 'k', 'v', 's',
+                           'hk0', 'hv0', 'dhkt', 'dhvt', 'do'}
+    if provided is not None:
+        assert all(torch.equal(inputs[name], provided[name])
+                   for name in inputs)
+    torch.save(inputs, args.output / 'inputs.pt')
+    torch.save(tensors, args.output / 'tensors.pt')
+    paths = ['fla/ops/gsa/chunk_fwd.py', 'fla/ops/gsa/chunk_bwd.py', 'fla/ops/gsa/chunk.py',
+             'fla/ops/gla/chunk.py', 'tests/ops/test_gsa.py', 'tests/conftest.py', 'fla/utils/testing.py']
+    packages = ['torch', 'triton-ascend',
+                'torch-npu'] if IS_NPU else ['torch', 'triton']
+    report = {'label': args.label, 'device': accelerator.get_device_name(), 'capture': args.capture,
+              'provided_inputs_sha256': digest(args.inputs) if args.inputs else None,
+              'method_sha256': digest(Path(__file__)), 'source_sha256': {name: digest(root / name) for name in paths},
+              'versions': {name: importlib.metadata.version(name) for name in packages},
+              'flags': {name: os.environ.get(name) for name in ['FLA_CI_ENV', 'TRITON_F32_DEFAULT',
+                                                                'TRITON_INTERPRET', 'FLA_DISABLE_BACKEND_DISPATCH']},
+              'comparisons': comparisons, 'fp32_relaunch_roundtrip_checks': roundtrips,
+              'capture_limitation': 'FP32-output relaunch changes store dtypes; it is not an in-kernel accumulator tap. '
+                                    'Use its pre-store values only when round-trip parity with the real kernel is verified.',
+              'acceptance': all(row['passed'] for row in comparisons)}
+    (args.output / 'report.json').write_text(json.dumps(report, indent=2) + '\n')
+    print(json.dumps(report, indent=2), flush=True)
+    assert report['acceptance'], 'Unchanged official assertions failed; diagnostic records retained.'
+
+
+if __name__ == '__main__':
+    main()

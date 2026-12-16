@@ -1,0 +1,5 @@
+{
+  "base": "bf16 source derived from b6ed1da8",
+  "source_sha256": "e637db07c6d2d11f112f40462b56c40613608dd7c065c4f5e8eb459b20c50826",
+  "diagnostic_only": "Round forward state dot operands to their input dtype, then widen back to FP32 for the Ascend dot. No public-code adoption or qualification claimed."
+}

@@ -1,0 +1,488 @@
+Current Triton version 3.2.0 is below the recommended 3.3.0 version. Errors may occur and these issues will not be fixed. Please consider upgrading Triton.
+{
+  "device": "Ascend910B4",
+  "peaks": {},
+  "allocations": [
+    {
+      "factory": "empty_like",
+      "caller": "fused_additive_gate_fwd",
+      "shape": [
+        2,
+        65,
+        2,
+        32
+      ],
+      "device_type": "npu",
+      "dtype": "torch.bfloat16",
+      "bytes": 16640
+    },
+    {
+      "factory": "empty_like",
+      "caller": "fused_additive_gate_fwd",
+      "shape": [
+        2,
+        65,
+        2,
+        32
+      ],
+      "device_type": "npu",
+      "dtype": "torch.float32",
+      "bytes": 33280
+    },
+    {
+      "factory": "empty_like",
+      "caller": "fused_additive_gate_fwd",
+      "shape": [
+        2,
+        65,
+        2,
+        32
+      ],
+      "device_type": "npu",
+      "dtype": "torch.float32",
+      "bytes": 33280
+    },
+    {
+      "factory": "new_empty",
+      "caller": "fused_additive_gate_fwd",
+      "shape": [
+        2,
+        1,
+        2,
+        32
+      ],
+      "device_type": "npu",
+      "dtype": "torch.float32",
+      "bytes": 512
+    },
+    {
+      "factory": "empty",
+      "caller": "get_empty_tensor",
+      "shape": [
+        50331648
+      ],
+      "device_type": "npu",
+      "dtype": "torch.int32",
+      "bytes": 201326592
+    },
+    {
+      "factory": "empty",
+      "caller": "get_empty_tensor",
+      "shape": [
+        50331648
+      ],
+      "device_type": "npu",
+      "dtype": "torch.int32",
+      "bytes": 201326592
+    },
+    {
+      "factory": "empty",
+      "caller": "get_empty_tensor",
+      "shape": [
+        50331648
+      ],
+      "device_type": "npu",
+      "dtype": "torch.int32",
+      "bytes": 201326592
+    },
+    {
+      "factory": "empty",
+      "caller": "get_empty_tensor",
+      "shape": [
+        50331648
+      ],
+      "device_type": "npu",
+      "dtype": "torch.int32",
+      "bytes": 201326592
+    },
+    {
+      "factory": "empty",
+      "caller": "get_empty_tensor",
+      "shape": [
+        50331648
+      ],
+      "device_type": "npu",
+      "dtype": "torch.int32",
+      "bytes": 201326592
+    },
+    {
+      "factory": "empty",
+      "caller": "get_empty_tensor",
+      "shape": [
+        50331648
+      ],
+      "device_type": "npu",
+      "dtype": "torch.int32",
+      "bytes": 201326592
+    },
+    {
+      "factory": "empty",
+      "caller": "get_empty_tensor",
+      "shape": [
+        50331648
+      ],
+      "device_type": "npu",
+      "dtype": "torch.int32",
+      "bytes": 201326592
+    },
+    {
+      "factory": "empty",
+      "caller": "get_empty_tensor",
+      "shape": [
+        50331648
+      ],
+      "device_type": "npu",
+      "dtype": "torch.int32",
+      "bytes": 201326592
+    },
+    {
+      "factory": "empty",
+      "caller": "get_empty_tensor",
+      "shape": [
+        50331648
+      ],
+      "device_type": "npu",
+      "dtype": "torch.int32",
+      "bytes": 201326592
+    },
+    {
+      "factory": "empty_like",
+      "caller": "chunk_local_cumsum_vector_npu",
+      "shape": [
+        2,
+        65,
+        2,
+        32
+      ],
+      "device_type": "npu",
+      "dtype": "torch.float32",
+      "bytes": 33280
+    },
+    {
+      "factory": "new_empty",
+      "caller": "chunk_gsa_fwd_k",
+      "shape": [
+        2,
+        65,
+        2,
+        32
+      ],
+      "device_type": "npu",
+      "dtype": "torch.bfloat16",
+      "bytes": 16640
+    },
+    {
+      "factory": "empty_like",
+      "caller": "chunk_gsa_fwd_k",
+      "shape": [
+        2,
+        65,
+        2,
+        32
+      ],
+      "device_type": "npu",
+      "dtype": "torch.float32",
+      "bytes": 33280
+    },
+    {
+      "factory": "new_empty",
+      "caller": "chunk_gsa_fwd_k",
+      "shape": [
+        2,
+        65,
+        2,
+        64
+      ],
+      "device_type": "npu",
+      "dtype": "torch.bfloat16",
+      "bytes": 33280
+    },
+    {
+      "factory": "empty_like",
+      "caller": "softmax_fwd",
+      "shape": [
+        260,
+        32
+      ],
+      "device_type": "npu",
+      "dtype": "torch.float32",
+      "bytes": 33280
+    },
+    {
+      "factory": "empty",
+      "caller": "get_empty_tensor",
+      "shape": [
+        50331648
+      ],
+      "device_type": "npu",
+      "dtype": "torch.int32",
+      "bytes": 201326592
+    },
+    {
+      "factory": "empty",
+      "caller": "get_empty_tensor",
+      "shape": [
+        50331648
+      ],
+      "device_type": "npu",
+      "dtype": "torch.int32",
+      "bytes": 201326592
+    },
+    {
+      "factory": "empty",
+      "caller": "get_empty_tensor",
+      "shape": [
+        50331648
+      ],
+      "device_type": "npu",
+      "dtype": "torch.int32",
+      "bytes": 201326592
+    },
+    {
+      "factory": "empty",
+      "caller": "get_empty_tensor",
+      "shape": [
+        50331648
+      ],
+      "device_type": "npu",
+      "dtype": "torch.int32",
+      "bytes": 201326592
+    },
+    {
+      "factory": "empty",
+      "caller": "get_empty_tensor",
+      "shape": [
+        50331648
+      ],
+      "device_type": "npu",
+      "dtype": "torch.int32",
+      "bytes": 201326592
+    },
+    {
+      "factory": "empty",
+      "caller": "get_empty_tensor",
+      "shape": [
+        50331648
+      ],
+      "device_type": "npu",
+      "dtype": "torch.int32",
+      "bytes": 201326592
+    },
+    {
+      "factory": "empty",
+      "caller": "get_empty_tensor",
+      "shape": [
+        50331648
+      ],
+      "device_type": "npu",
+      "dtype": "torch.int32",
+      "bytes": 201326592
+    },
+    {
+      "factory": "empty_like",
+      "caller": "chunk_local_cumsum_vector_npu",
+      "shape": [
+        2,
+        65,
+        2,
+        32
+      ],
+      "device_type": "npu",
+      "dtype": "torch.float32",
+      "bytes": 33280
+    },
+    {
+      "factory": "empty_like",
+      "caller": "softmax_bwd",
+      "shape": [
+        260,
+        32
+      ],
+      "device_type": "npu",
+      "dtype": "torch.bfloat16",
+      "bytes": 16640
+    },
+    {
+      "factory": "empty",
+      "caller": "get_empty_tensor",
+      "shape": [
+        50331648
+      ],
+      "device_type": "npu",
+      "dtype": "torch.int32",
+      "bytes": 201326592
+    },
+    {
+      "factory": "empty",
+      "caller": "get_empty_tensor",
+      "shape": [
+        50331648
+      ],
+      "device_type": "npu",
+      "dtype": "torch.int32",
+      "bytes": 201326592
+    },
+    {
+      "factory": "empty",
+      "caller": "get_empty_tensor",
+      "shape": [
+        50331648
+      ],
+      "device_type": "npu",
+      "dtype": "torch.int32",
+      "bytes": 201326592
+    },
+    {
+      "factory": "empty",
+      "caller": "get_empty_tensor",
+      "shape": [
+        50331648
+      ],
+      "device_type": "npu",
+      "dtype": "torch.int32",
+      "bytes": 201326592
+    },
+    {
+      "factory": "empty",
+      "caller": "get_empty_tensor",
+      "shape": [
+        50331648
+      ],
+      "device_type": "npu",
+      "dtype": "torch.int32",
+      "bytes": 201326592
+    },
+    {
+      "factory": "empty",
+      "caller": "get_empty_tensor",
+      "shape": [
+        50331648
+      ],
+      "device_type": "npu",
+      "dtype": "torch.int32",
+      "bytes": 201326592
+    },
+    {
+      "factory": "new_empty",
+      "caller": "chunk_gsa_bwd_k",
+      "shape": [
+        1,
+        2,
+        65,
+        2,
+        64
+      ],
+      "device_type": "npu",
+      "dtype": "torch.bfloat16",
+      "bytes": 33280
+    },
+    {
+      "factory": "new_empty",
+      "caller": "chunk_gsa_bwd_k",
+      "shape": [
+        1,
+        2,
+        65,
+        2,
+        64
+      ],
+      "device_type": "npu",
+      "dtype": "torch.bfloat16",
+      "bytes": 33280
+    },
+    {
+      "factory": "empty_like",
+      "caller": "chunk_gsa_bwd_k",
+      "shape": [
+        2,
+        65,
+        2,
+        32
+      ],
+      "device_type": "npu",
+      "dtype": "torch.bfloat16",
+      "bytes": 16640
+    },
+    {
+      "factory": "new_empty",
+      "caller": "chunk_gsa_bwd_k",
+      "shape": [
+        2,
+        65,
+        2,
+        32
+      ],
+      "device_type": "npu",
+      "dtype": "torch.bfloat16",
+      "bytes": 16640
+    },
+    {
+      "factory": "new_empty",
+      "caller": "chunk_gsa_bwd_k",
+      "shape": [
+        1,
+        2,
+        65,
+        2,
+        32
+      ],
+      "device_type": "npu",
+      "dtype": "torch.bfloat16",
+      "bytes": 16640
+    },
+    {
+      "factory": "new_empty",
+      "caller": "chunk_gsa_bwd_k",
+      "shape": [
+        1,
+        2,
+        65,
+        2,
+        32
+      ],
+      "device_type": "npu",
+      "dtype": "torch.float32",
+      "bytes": 33280
+    },
+    {
+      "factory": "empty_like",
+      "caller": "chunk_local_cumsum_vector_npu",
+      "shape": [
+        2,
+        65,
+        2,
+        32
+      ],
+      "device_type": "npu",
+      "dtype": "torch.float32",
+      "bytes": 33280
+    },
+    {
+      "factory": "empty_like",
+      "caller": "fused_additive_gate_bwd",
+      "shape": [
+        2,
+        65,
+        2,
+        32
+      ],
+      "device_type": "npu",
+      "dtype": "torch.bfloat16",
+      "bytes": 16640
+    }
+  ],
+  "allocator_config": null,
+  "method_sha256": "aa64e611fab3ea0b39ff065dd3faa2da96984ef557c7a38485d148875ce25d53",
+  "source_sha256": {
+    "fla/ops/gsa/chunk_fwd.py": "7df82f7738e99bb180c7675d983e834cce68fe5e7f93f73ce5d5065c98aa1553",
+    "fla/ops/gsa/chunk_bwd.py": "37539d36e6682dbe83375998b0bb6b515a2af3a07a02dd04a1f3e93e148710ee",
+    "fla/ops/gsa/chunk.py": "fc5631a957407b7129b81f213e2381a4a8abe6c58fd5983e65b125ee77f1b393",
+    "fla/ops/gla/chunk.py": "a79c1378bcfafbb624070f3e17103819e64b88e475ce729b26da05b5c5cb4b62",
+    "tests/ops/test_gsa.py": "5ffe50717a5675251c393e7c5bd5e1eb52853654e16edbf88fbe6dfa729755e3",
+    "tests/conftest.py": "2d673bcc707babf7fe97644e71f1d08b05037115252a2b762fc74aff15fd5cac",
+    "fla/utils/testing.py": "a7901e2417db8e5c9e786fb4483683e818875e783a43e57473771f017cb7466b"
+  },
+  "inputs_sha256": "344b8d3f68fecfd3d2b7b3c1bba9bb5f376ac780e695718a10152b723b51bd51",
+  "gate_report_sha256": "6fa5aec58b43283c768b0328bb80da35449e05d7587782c43d45968f7d09e1e7",
+  "scope": "Allocation trace only on the exact qualified initial-state-enabled case. Measured peaks are retained separately; no latency or full-HBM claim."
+}

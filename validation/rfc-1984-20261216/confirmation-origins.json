@@ -1,0 +1,20 @@
+{
+  "A2-bf16-capture": {
+    "archive": "confirmations.tar.gz",
+    "archive_sha256": "05953e16675bac4f87b9cd3bc6cf32e025cedfcc70b5b271cccb28bcee56e382",
+    "directory": "confirmations/A2-bf16-capture",
+    "report_and_raw_tensor_files_equal_prior_capture": true
+  },
+  "A2-fp32-original": {
+    "archive": "confirmations.tar.gz",
+    "archive_sha256": "05953e16675bac4f87b9cd3bc6cf32e025cedfcc70b5b271cccb28bcee56e382",
+    "directory": "confirmations/A2-fp32-original",
+    "report_and_raw_tensor_files_equal_prior_capture": true
+  },
+  "A2-fp32-capture": {
+    "archive": "confirmations.tar.gz",
+    "archive_sha256": "05953e16675bac4f87b9cd3bc6cf32e025cedfcc70b5b271cccb28bcee56e382",
+    "directory": "confirmations/A2-fp32-capture",
+    "report_and_raw_tensor_files_equal_prior_capture": true
+  }
+}

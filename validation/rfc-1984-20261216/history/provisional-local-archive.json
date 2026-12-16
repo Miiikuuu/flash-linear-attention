@@ -1,0 +1,5 @@
+{
+  "filename": "gsa-rfc-1984-comparison-20261216.zip",
+  "sha256": "bd11eb6d329831ee3be1075d8c1e1aea77e7357cc2335b9fd26c32c7aab7b1d1",
+  "status": "Superseded audit checkpoint. Three sidecar/result pairings were corrected using fresh isolated confirmations; reports and tensor files remain identical. Not the final review bundle."
+}

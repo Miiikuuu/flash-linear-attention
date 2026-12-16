@@ -1,0 +1,46 @@
+{
+  "A2-bf16-original": {
+    "report": "cases/A2-bf16-original/report.json",
+    "tensor_index": "cases/A2-bf16-original/tensor-index.json"
+  },
+  "A2-bf16-capture": {
+    "report": "cases/A2-bf16-capture/report.json",
+    "tensor_index": "cases/A2-bf16-capture/tensor-index.json"
+  },
+  "A2-fp32-original": {
+    "report": "cases/A2-fp32-original/report.json",
+    "tensor_index": "cases/A2-fp32-original/tensor-index.json"
+  },
+  "A2-fp32-capture": {
+    "report": "cases/A2-fp32-capture/report.json",
+    "tensor_index": "cases/A2-fp32-capture/tensor-index.json"
+  },
+  "A2-prototype-original": {
+    "report": "cases/A2-prototype-original/report.json",
+    "tensor_index": "cases/A2-prototype-original/tensor-index.json"
+  },
+  "A2-prototype-capture": {
+    "report": "cases/A2-prototype-capture/report.json",
+    "tensor_index": "cases/A2-prototype-capture/tensor-index.json"
+  },
+  "CUDA-bf16-original": {
+    "report": "cases/CUDA-bf16-original/report.json",
+    "tensor_index": "cases/CUDA-bf16-original/tensor-index.json"
+  },
+  "CUDA-bf16-capture": {
+    "report": "cases/CUDA-bf16-capture/report.json",
+    "tensor_index": "cases/CUDA-bf16-capture/tensor-index.json"
+  },
+  "CUDA-fp32-original": {
+    "report": "cases/CUDA-fp32-original/report.json",
+    "tensor_index": "cases/CUDA-fp32-original/tensor-index.json"
+  },
+  "CUDA-fp32-capture": {
+    "report": "cases/CUDA-fp32-capture/report.json",
+    "tensor_index": "cases/CUDA-fp32-capture/tensor-index.json"
+  },
+  "CUDA-native-seed42": {
+    "report": "cases/CUDA-native-seed42/report.json",
+    "tensor_index": "cases/CUDA-native-seed42/tensor-index.json"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "filename": "gsa-rfc-1984-comparison-20261216-v2.zip",
+  "sha256": "402f6e72998d347722e6129066669a80a2c5c3016c72643586e606ea8ee57393",
+  "bytes": 16854230,
+  "source_files": 120,
+  "supersedes": "gsa-rfc-1984-comparison-20261216.zip",
+  "scope": "Validated original captures, isolated confirmations, all refused-start evidence, frozen methods and source snapshots. Public proof exposes all numerical values by semantic stage."
+}

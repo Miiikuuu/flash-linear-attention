@@ -1,0 +1,440 @@
+diff --git a/fla/ops/gsa/chunk_bwd.py b/fla/ops/gsa/chunk_bwd.py
+index e952cef1..de0cf30e 100644
+--- a/fla/ops/gsa/chunk_bwd.py
++++ b/fla/ops/gsa/chunk_bwd.py
+@@ -11,11 +11,20 @@ import triton.language as tl
+ 
+ from fla.ops.common.chunk_h import chunk_bwd_dh, chunk_fwd_h
+ from fla.ops.gla.chunk import chunk_gla_bwd
++from fla.ops.gsa.chunk_fwd import (
++    _query_scale_exact_rows,
++    _query_scale_split,
++    chunk_gsa_fwd_kernel_inter,
++    chunk_gsa_fwd_kernel_intra,
++)
+ from fla.ops.utils import chunk_local_cumsum, prepare_chunk_indices, softmax_bwd
+ from fla.ops.utils.cache import fla_cache_autotune
+ from fla.ops.utils.op import exp2, unflatten_program_id
+ from fla.utils import IS_NPU, ascend_compile_kwargs, autotune_cache_kwargs
+ 
++if IS_NPU:
++    from fla.ops.utils.triton_ascend.cumsum import _get_vector_bs, _launch_local_cumsum_vector
++
+ GSA_ASCEND = tl.constexpr(IS_NPU)
+ 
+ 
+@@ -165,6 +174,7 @@ def chunk_gsa_bwd_kernel_dqkvg(
+     cu_seqlens,
+     chunk_indices,
+     scale,
++    q_scale,
+     T,
+     B: tl.constexpr,
+     H: tl.constexpr,
+@@ -175,6 +185,7 @@ def chunk_gsa_bwd_kernel_dqkvg(
+     BV: tl.constexpr,
+     STATE_V_FIRST: tl.constexpr,
+     IS_VARLEN: tl.constexpr,
++    SPLIT_SCALE: tl.constexpr,
+ ):
+     i_k, i_t = unflatten_program_id(tl.cdiv(K, BK))
+     i_bh = tl.program_id(1).to(tl.int64)
+@@ -212,7 +223,11 @@ def chunk_gsa_bwd_kernel_dqkvg(
+     if GSA_ASCEND:
+         b_q_A = b_q + 0.0
+     # [BT, BT]
+-    if GSA_ASCEND:
++    if SPLIT_SCALE:
++        b_scale_safe = _query_scale_exact_rows(q, bos, i_h, i_t, T, H, K, BT, BK, q_scale)
++        b_q_A = tl.where(b_scale_safe[:, None], (b_q_A * q_scale).to(b_q.dtype), (b_q_A * scale).to(b_q.dtype))
++        b_A = tl.dot(b_q_A, tl.trans(b_k)) * tl.where(b_scale_safe, scale / q_scale, 1.)[:, None]
++    elif GSA_ASCEND:
+         b_A = tl.dot((b_q_A * scale).to(b_q.dtype), tl.trans(b_k))
+     else:
+         b_A = tl.dot((b_q * scale).to(b_q.dtype), tl.trans(b_k))
+@@ -254,10 +269,12 @@ def chunk_gsa_bwd_kernel_dqkvg(
+         b_do = (b_do * exp2(b_g)).to(b_do.dtype)
+         if STATE_V_FIRST:
+             b_dh = tl.load(p_dh, mask=m_vk, other=0.0)
+-            b_dg = tl.sum(b_h * b_dh, 1) * exp2(b_gn)
++            if not (GSA_ASCEND and dv.dtype.element_ty == tl.bfloat16):
++                b_dg = tl.sum(b_h * b_dh, 1) * exp2(b_gn)
+         else:
+             b_dh = tl.load(p_dh, mask=m_kv, other=0.0)
+-            b_dg = tl.sum(tl.trans(b_h) * b_dh, 0) * exp2(b_gn)
++            if not (GSA_ASCEND and dv.dtype.element_ty == tl.bfloat16):
++                b_dg = tl.sum(tl.trans(b_h) * b_dh, 0) * exp2(b_gn)
+ 
+         b_dh = b_dh.to(b_k.dtype)
+         if GSA_ASCEND:
+@@ -278,15 +295,17 @@ def chunk_gsa_bwd_kernel_dqkvg(
+             b_dk = tl.dot((b_v * b_gv).to(b_v.dtype), tl.trans(b_dh), b_dk)
+             b_dv = tl.dot(b_k_dv, b_dh) * b_gv
+         # [BV]
+-        b_dg += tl.sum(b_dv * b_v, 0)
++        if not (GSA_ASCEND and dv.dtype.element_ty == tl.bfloat16):
++            b_dg += tl.sum(b_dv * b_v, 0)
+ 
+-        if i_k == 0:
++        tl.store(p_dv, b_dv.to(p_dv.dtype.element_ty), mask=m_qv)
++        if GSA_ASCEND and dv.dtype.element_ty == tl.bfloat16:
++            b_dgv = b_dv * b_v
++        elif i_k == 0:
+             b_dgv = tl.load(p_dg, mask=m_qv, other=0.0) + b_dg[None, :]
+         else:
+             b_dgv = tl.zeros([BT, BV], dtype=tl.float32) + b_dg[None, :]
+-
+         tl.store(p_dgv, b_dgv.to(p_dgv.dtype.element_ty), mask=m_qv)
+-        tl.store(p_dv, b_dv.to(p_dv.dtype.element_ty), mask=m_qv)
+     if GSA_ASCEND:
+         b_dq *= scale
+     p_dA = dA + (bos*H + i_h) * BT + o_q[:, None] * (H*BT) + o_i[None, :]
+@@ -300,12 +319,68 @@ def chunk_gsa_bwd_kernel_dqkvg(
+         b_dA_dk = b_dA
+     # [BT, BK]
+     b_dq = tl.dot(b_dA, b_k, b_dq)
++    if GSA_ASCEND and q.dtype.element_ty == tl.bfloat16:
++        b_q = tl.load(p_q, mask=m_qk, other=0.0, volatile=True)
+     b_dk = tl.dot(tl.trans(b_dA_dk).to(b_k.dtype), b_q, b_dk)
+ 
+     tl.store(p_dq, b_dq.to(p_dq.dtype.element_ty), mask=m_qk)
+     tl.store(p_dk, b_dk.to(p_dk.dtype.element_ty), mask=m_qk)
+ 
+ 
++@triton.heuristics({'IS_VARLEN': lambda args: args['cu_seqlens'] is not None})
++@triton.jit(do_not_specialize=['T'])
++def chunk_gsa_bwd_kernel_reduce_dv(
++    v, g, h, dh, dv_parts, dg_parts, dg_input, dv, dg, cu_seqlens, chunk_indices, T,
++    B: tl.constexpr, H: tl.constexpr, K: tl.constexpr, V: tl.constexpr, NK: tl.constexpr,
++    BT: tl.constexpr, BK: tl.constexpr, BV: tl.constexpr, STATE_V_FIRST: tl.constexpr, IS_VARLEN: tl.constexpr,
++):
++    i_v, i_t = unflatten_program_id(tl.cdiv(V, BV))
++    i_v, i_t = i_v.to(tl.int64), i_t.to(tl.int64)
++    i_bh = tl.program_id(1).to(tl.int64)
++    i_b, i_h = i_bh // H, i_bh % H
++    total = B * T.to(tl.int64)
++    i_tg = i_t
++    if IS_VARLEN:
++        i_n, i_t = tl.load(chunk_indices + i_t * 2).to(tl.int64), tl.load(chunk_indices + i_t * 2 + 1).to(tl.int64)
++        bos, eos = tl.load(cu_seqlens + i_n).to(tl.int64), tl.load(cu_seqlens + i_n + 1).to(tl.int64)
++        T = eos - bos
++    else:
++        bos = i_b * T
++        i_tg = i_b * tl.cdiv(T.to(tl.int64), BT) + i_t
++    o_t = i_t * BT + tl.arange(0, BT)
++    o_v = i_v * BV + tl.arange(0, BV).to(tl.int64)
++    mask = (o_t[:, None] < T) & (o_v[None, :] < V)
++    offset = (bos * H + i_h) * V + o_t[:, None] * (H * V) + o_v[None, :]
++    b_dv = tl.zeros([BT, BV], tl.float32)
++    b_rounding = tl.zeros([BT, BV], tl.float32)
++    b_dg = tl.load(dg_input + offset, mask=mask, other=0.).to(tl.float32)
++    b_v = tl.load(v + offset, mask=mask, other=0.).to(tl.float32)
++    p_gn = g + ((bos + min((i_t + 1) * BT, T) - 1) * H + i_h) * V + o_v
++    b_gn = tl.load(p_gn, mask=o_v < V, other=0.).to(tl.float32)
++    for i_k in range(NK):
++        part = i_k * total * H * V + offset
++        b_part = tl.load(dv_parts + part, mask=mask, other=0.).to(tl.float32)
++        b_product = tl.load(dg_parts + part, mask=mask, other=0.).to(tl.float32)
++        b_dv += b_part
++        b_rounding += tl.fma(b_part, b_v, -b_product)
++        o_k = i_k * BK + tl.arange(0, BK).to(tl.int64)
++        state_base = (i_tg * H + i_h) * K * V
++        if STATE_V_FIRST:
++            state_offset = state_base + o_k[:, None] + o_v[None, :] * K
++        else:
++            state_offset = state_base + o_k[:, None] * V + o_v[None, :]
++        state_mask = (o_k[:, None] < K) & (o_v[None, :] < V)
++        b_h = tl.load(h + state_offset, mask=state_mask, other=0.).to(tl.float32)
++        b_dh = tl.load(dh + state_offset, mask=state_mask, other=0.).to(tl.float32)
++        b_constant = tl.sum(b_h * b_dh, 0) * exp2(b_gn) + tl.sum(b_product, 0)
++        b_dg += b_constant[None, :]
++    b_rounded = b_dv.to(tl.bfloat16)
++    b_rounding += b_v * (b_rounded.to(tl.float32) - b_dv)
++    tl.store(dv + offset, b_rounded, mask=mask)
++    tl.store(dg_input + offset, b_dg, mask=mask)
++    tl.store(dg + offset, b_rounding, mask=mask)
++
++
+ @triton.heuristics({
+     'IS_VARLEN': lambda args: args['cu_seqlens'] is not None,
+ })
+@@ -328,6 +403,7 @@ def chunk_gsa_bwd_kernel_intra_dvg(
+     BV: tl.constexpr,
+     NC: tl.constexpr,
+     IS_VARLEN: tl.constexpr,
++    PRECOMPUTED_O_DO: tl.constexpr,
+ ):
+     NV = tl.cdiv(V, BV)
+     i_v, i_c, i_bh = tl.program_id(0).to(tl.int64) % NV, tl.program_id(0).to(tl.int64) // NV, tl.program_id(1).to(tl.int64)
+@@ -407,7 +483,7 @@ def chunk_gsa_bwd_kernel_intra_dvg(
+     b_v = tl.load(p_v, mask=m_cv, other=0.0).to(tl.float32)
+     b_do = tl.load(p_do, mask=m_cv, other=0.0).to(tl.float32)
+     b_dv = b_dv + tl.load(p_dv, mask=m_cv, other=0.0).to(tl.float32)
+-    b_dg = b_o * b_do - b_v * b_dv
++    b_dg = (b_o if PRECOMPUTED_O_DO else b_o * b_do) - b_v * b_dv
+     tl.store(p_dv, b_dv.to(p_dv.dtype.element_ty), mask=m_cv)
+     tl.store(p_dg, b_dg.to(p_dg.dtype.element_ty), mask=m_cv)
+ 
+@@ -441,6 +517,7 @@ def chunk_gsa_bwd_k(
+     NC = triton.cdiv(BT, BC)
+     NK = triton.cdiv(K, BK)
+     NV = triton.cdiv(V, BV)
++    q_scale, split_scale = _query_scale_split(scale) if IS_NPU and q.dtype == torch.bfloat16 else (1., False)
+ 
+     if h is None:
+         h, _ = chunk_fwd_h(
+@@ -520,6 +597,7 @@ def chunk_gsa_bwd_k(
+         cu_seqlens=cu_seqlens,
+         chunk_indices=chunk_indices,
+         scale=scale,
++        q_scale=q_scale,
+         T=T,
+         B=B,
+         H=H,
+@@ -529,17 +607,50 @@ def chunk_gsa_bwd_k(
+         BK=BK,
+         BV=BV,
+         STATE_V_FIRST=state_v_first,
++        SPLIT_SCALE=split_scale,
+         **ascend_compile_kwargs(),
+     )
+     A = A.sum(0, dtype=A.dtype) if NK > 1 else A.squeeze(0)
+-    dv = dv.sum(0, dtype=dv.dtype) if NK > 1 else dv.squeeze(0)
+-    dgv = dgv.sum(0, dtype=dgv.dtype) if NK > 1 else dgv.squeeze(0)
++    if IS_NPU and dv.dtype == torch.bfloat16:
++        reduced_dv = torch.empty_like(v) if NK > 1 else dv.squeeze(0)
++        reduced_dgv = torch.empty_like(g, dtype=torch.float32) if NK > 1 else dgv.squeeze(0)
++        chunk_gsa_bwd_kernel_reduce_dv[(triton.cdiv(V, BV) * NT, B * H)](
++            v=v, g=g, h=h, dh=dh, dv_parts=dv, dg_parts=dgv, dg_input=dg, dv=reduced_dv, dg=reduced_dgv,
++            cu_seqlens=cu_seqlens, chunk_indices=chunk_indices,
++            T=T, B=B, H=H, K=K, V=V, NK=NK, BT=BT, BK=BK, BV=BV,
++            STATE_V_FIRST=state_v_first, **ascend_compile_kwargs(),
++        )
++        dv, dgv = reduced_dv, reduced_dgv
++        _launch_local_cumsum_vector(
++            g_org=dgv, g=dgv, scale=None, cu_seqlens=cu_seqlens,
++            chunk_indices=chunk_indices, T=T, B=B, H=H, S=V, BT=BT,
++            BS=_get_vector_bs(BT, V, fallback=32), NT=NT, reverse=True,
++        )
++        dgv.add_(dg)
++    else:
++        dv = dv.sum(0, dtype=dv.dtype) if NK > 1 else dv.squeeze(0)
++        dgv = dgv.sum(0, dtype=dgv.dtype) if NK > 1 else dgv.squeeze(0)
++
++    recompute_o = IS_NPU and q.dtype == torch.bfloat16
++    if recompute_o:
++        inter_o = torch.empty_like(o)
++        chunk_gsa_fwd_kernel_inter[lambda meta: (triton.cdiv(V, meta['BV']) * NT, B * H)](
++            q=q, k=k, h=h, g=g, o=inter_o, A=A, cu_seqlens=cu_seqlens, chunk_indices=chunk_indices,
++            scale=scale, q_scale=q_scale, T=T, H=H, K=K, V=V, BT=BT,
++            STATE_V_FIRST=state_v_first, SPLIT_SCALE=split_scale, **ascend_compile_kwargs(),
++        )
++        chunk_gsa_fwd_kernel_intra[(triton.cdiv(V, BV) * NT * NC, B * H)](
++            v=v, g=g, o=dg, inter_o=inter_o, A=A, do=do,
++            cu_seqlens=cu_seqlens, chunk_indices=chunk_indices,
++            T=T, H=H, V=V, BT=BT, BC=BC, BV=BV, NC=NC, STORE_O_DO=True, **ascend_compile_kwargs(),
++        )
++        del inter_o
+ 
+     def grid(meta): return (triton.cdiv(V, meta['BV']) * NT * NC, B * H)
+     chunk_gsa_bwd_kernel_intra_dvg[grid](
+         v=v,
+         g=g,
+-        o=o,
++        o=dg if recompute_o else o,
+         A=A,
+         do=do,
+         dv=dv,
+@@ -553,6 +664,7 @@ def chunk_gsa_bwd_k(
+         BC=BC,
+         BV=BV,
+         NC=NC,
++        PRECOMPUTED_O_DO=recompute_o,
+         **(ascend_compile_kwargs() if IS_NPU else {'num_warps': 4, 'num_stages': 2}),
+     )
+     dg = dgv.add_(
+@@ -613,6 +725,14 @@ def chunk_gsa_bwd(
+         chunk_indices=chunk_indices,
+     )
+ 
++    if IS_NPU and q.dtype == torch.bfloat16 and hv0 is not None:
++        _, dhv0 = chunk_bwd_dh(
++            q=p, k=s, v=v, do=do, h0=hv0, dht=dhvt, scale=1.,
++            g=None, gk=g, gv=None, state_v_first=state_v_first,
++            cu_seqlens=cu_seqlens, chunk_size=chunk_size,
++            states_in_fp32=True, chunk_indices=chunk_indices,
++        )
++
+     dok = softmax_bwd(p, dqv, dtype=ok.dtype)
+ 
+     dq, dk, dsk, dg, dhk0 = chunk_gsa_bwd_k(
+diff --git a/fla/ops/gsa/chunk_fwd.py b/fla/ops/gsa/chunk_fwd.py
+index d62f3c46..e4fd0a78 100644
+--- a/fla/ops/gsa/chunk_fwd.py
++++ b/fla/ops/gsa/chunk_fwd.py
+@@ -5,6 +5,8 @@
+ # For a list of all contributors, visit:
+ #   https://github.com/fla-org/flash-linear-attention/graphs/contributors
+ 
++import math
++
+ import torch
+ import triton
+ import triton.language as tl
+@@ -19,6 +21,33 @@ from fla.utils import IS_NPU, ascend_compile_kwargs, autotune_cache_kwargs
+ GSA_ASCEND = tl.constexpr(IS_NPU)
+ 
+ 
++def _query_scale_split(scale: float) -> tuple[float, bool]:
++    value = abs(float(scale))
++    if not math.isfinite(value) or value < 2.**-126 or value > torch.finfo(torch.float32).max:
++        return 1., False
++    mantissa, exponent = math.frexp(value)
++    if mantissa == 0.5:
++        return 1., False
++    return math.copysign(math.ldexp(1., exponent - 1), scale), True
++
++
++@triton.jit
++def _query_scale_exact_rows(q, bos, i_h, i_t, T, H: tl.constexpr, K: tl.constexpr,
++                            BT: tl.constexpr, BK: tl.constexpr, q_scale):
++    o_t = i_t * BT + tl.arange(0, BT)
++    safe = tl.full([BT], True, tl.int1)
++    for i_k in range(tl.cdiv(K, BK)):
++        o_k = i_k * BK + tl.arange(0, BK).to(tl.int64)
++        values = tl.load(q + (bos * H + i_h) * K + o_t[:, None] * (H * K) + o_k[None, :],
++                         mask=(o_t[:, None] < T) & (o_k[None, :] < K), other=0.)
++        scaled = values.to(tl.float32) * q_scale
++        rounded = scaled.to(values.dtype)
++        # A subnormal product can round up to the minimum normal BF16 value.
++        exact = (values == 0) | ((tl.abs(scaled) >= 2.**-126) & (tl.abs(rounded) < float('inf')))
++        safe &= tl.sum((~exact).to(tl.int32), 1) == 0
++    return safe
++
++
+ @triton.heuristics({
+     'IS_VARLEN': lambda args: args['cu_seqlens'] is not None,
+ })
+@@ -44,6 +73,7 @@ def chunk_gsa_fwd_kernel_inter(
+     cu_seqlens,
+     chunk_indices,
+     scale,
++    q_scale,
+     T,
+     H: tl.constexpr,
+     K: tl.constexpr,
+@@ -53,6 +83,7 @@ def chunk_gsa_fwd_kernel_inter(
+     BV: tl.constexpr,
+     STATE_V_FIRST: tl.constexpr,
+     IS_VARLEN: tl.constexpr,
++    SPLIT_SCALE: tl.constexpr,
+ ):
+     i_v, i_t = unflatten_program_id(tl.cdiv(V, BV))
+     i_bh = tl.program_id(1).to(tl.int64)
+@@ -68,6 +99,8 @@ def chunk_gsa_fwd_kernel_inter(
+         i_tg = i_b * NT + i_t
+         bos, eos = i_b * T, i_b * T + T
+ 
++    if SPLIT_SCALE:
++        b_scale_safe = _query_scale_exact_rows(q, bos, i_h, i_t, T, H, K, BT, BK, q_scale)
+     o_i = tl.arange(0, BT)
+     m_s = o_i[:, None] >= o_i[None, :]
+ 
+@@ -93,7 +126,10 @@ def chunk_gsa_fwd_kernel_inter(
+ 
+         # [BT, BK]
+         b_q = tl.load(p_q, mask=m_qk, other=0.0)
+-        b_q = (b_q * scale).to(b_q.dtype)
++        if SPLIT_SCALE:
++            b_q = tl.where(b_scale_safe[:, None], (b_q * q_scale).to(b_q.dtype), (b_q * scale).to(b_q.dtype))
++        else:
++            b_q = (b_q * scale).to(b_q.dtype)
+         # [BK, BT]
+         b_k = tl.load(p_k, mask=m_kt, other=0.0)
+         # [BK, BV]
+@@ -108,6 +144,10 @@ def chunk_gsa_fwd_kernel_inter(
+             b_A = tl.dot(b_q_A, b_k, b_A)
+         else:
+             b_A = tl.dot(b_q, b_k, b_A)
++    if SPLIT_SCALE:
++        b_scale = tl.where(b_scale_safe, scale / q_scale, 1.)
++        b_o *= b_scale[:, None]
++        b_A *= b_scale[:, None]
+     m_A = m_t[:, None] & (o_i[None, :] < BT)
+     p_g = g + (bos * H + i_h) * V + o_t[:, None] * (H*V) + o_v[None, :]
+     p_o = o + (bos * H + i_h) * V + o_t[:, None] * (H*V) + o_v[None, :]
+@@ -133,6 +173,7 @@ def chunk_gsa_fwd_kernel_intra(
+     o,
+     inter_o,
+     A,
++    do,
+     cu_seqlens,
+     chunk_indices,
+     T,
+@@ -143,6 +184,7 @@ def chunk_gsa_fwd_kernel_intra(
+     BV: tl.constexpr,
+     NC: tl.constexpr,
+     IS_VARLEN: tl.constexpr,
++    STORE_O_DO: tl.constexpr,
+ ):
+     NV = tl.cdiv(V, BV)
+     i_v, i_c, i_bh = tl.program_id(0).to(tl.int64) % NV, tl.program_id(0).to(tl.int64) // NV, tl.program_id(1).to(tl.int64)
+@@ -209,6 +251,9 @@ def chunk_gsa_fwd_kernel_intra(
+     p_o = o + (bos*H + i_h) * V + o_c[:, None] * (H*V) + o_v[None, :]
+     p_inter_o = inter_o + (bos*H + i_h) * V + o_c[:, None] * (H*V) + o_v[None, :]
+     b_o += tl.load(p_inter_o, mask=m_cv, other=0.0)
++    if STORE_O_DO:
++        p_do = do + (bos*H + i_h) * V + o_c[:, None] * (H*V) + o_v[None, :]
++        b_o *= tl.load(p_do, mask=m_cv, other=0.).to(tl.float32)
+     tl.store(p_o, b_o.to(p_o.dtype.element_ty), mask=m_cv)
+ 
+ 
+@@ -234,6 +279,7 @@ def chunk_gsa_fwd_k(
+         chunk_indices = prepare_chunk_indices(cu_seqlens, BT)
+     NT = triton.cdiv(T, BT) if cu_seqlens is None else len(chunk_indices)
+     NC = triton.cdiv(BT, BC)
++    q_scale, split_scale = _query_scale_split(scale) if IS_NPU and q.dtype == torch.bfloat16 else (1., False)
+ 
+     h, ht = chunk_fwd_h(
+         k=k,
+@@ -250,8 +296,7 @@ def chunk_gsa_fwd_k(
+         chunk_indices=chunk_indices,
+     )
+     o = v.new_empty(B, T, H, V)
+-    # preserve fp32 accumulation across launches until the final BF16 store.
+-    inter_o = torch.empty_like(o, dtype=torch.float32) if IS_NPU and v.dtype == torch.bfloat16 else o
++    inter_o = o
+     A = q.new_empty(B, T, H, BT)
+     def grid(meta): return (triton.cdiv(V, meta['BV']) * NT, B * H)
+     chunk_gsa_fwd_kernel_inter[grid](
+@@ -264,12 +309,14 @@ def chunk_gsa_fwd_k(
+         cu_seqlens=cu_seqlens,
+         chunk_indices=chunk_indices,
+         scale=scale,
++        q_scale=q_scale,
+         T=T,
+         H=H,
+         K=K,
+         V=V,
+         BT=BT,
+         STATE_V_FIRST=state_v_first,
++        SPLIT_SCALE=split_scale,
+         **ascend_compile_kwargs(),
+     )
+ 
+@@ -280,6 +327,7 @@ def chunk_gsa_fwd_k(
+         o=o,
+         inter_o=inter_o,
+         A=A,
++        do=None,
+         cu_seqlens=cu_seqlens,
+         chunk_indices=chunk_indices,
+         T=T,
+@@ -289,6 +337,7 @@ def chunk_gsa_fwd_k(
+         BC=BC,
+         BV=BV,
+         NC=NC,
++        STORE_O_DO=False,
+         **(ascend_compile_kwargs() if IS_NPU else {'num_warps': 4, 'num_stages': 2}),
+     )
+     return h, ht, o

@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+set -euo pipefail
+r=/workspace/gsa-1986-review-20261210
+p="$r/rfc-1984-20261216"
+source "$r/task-cann-env-v5.sh" "$r"
+export LC_ALL=C.UTF-8 FLA_CI_ENV=0 TRITON_F32_DEFAULT=ieee ASCEND_RT_VISIBLE_DEVICES=0
+export MAX_JOBS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+export TMPDIR="$p/tmp/extras" TRITON_CACHE_DIR="$r/triton-cache"
+unset TRITON_INTERPRET FLA_DISABLE_BACKEND_DISPATCH SKIP_TEST_CHUNK_VARLEN
+mkdir -p "$TMPDIR" "$p/extras"
+test -f "$p/records/finished"
+inputs="$p/records/A2-bf16-original/inputs.pt"
+tensors="$p/records/A2-bf16-capture/tensors.pt"
+run_extra() {
+    local tree=$1 name=$2
+    shift 2
+    cd "$tree"
+    export PYTHONPATH="$PWD:$task_sdk/python/site-packages:$task_sdk/$task_arch-linux/python/site-packages:$TBE_IMPL_PATH"
+    set +e
+    python3 "$p/run_with_disk_budget.py" --report "$p/extras/$name.resource.json" \
+        --timeout 900 --compiler-rss-gib 2 -- "$r/env-task/bin/python" "$@" > "$p/extras/$name.log" 2>&1
+    local result=$?
+    set -e
+    printf '%s\n' "$result" > "$p/extras/$name.exit"
+    test "$result" = 0
+}
+run_extra "$p/bf16" inter "$p/probe_inter_replay.py" --tensors "$tensors" --output "$p/extras/A2-inter"
+run_extra "$p/bf16" state "$p/probe_state_replay.py" --tensors "$tensors" --inputs "$inputs" --output "$p/extras/A2-state"
+run_extra "$p/fp32" fp32-peak "$p/measure_state_peak.py" --inputs "$inputs" \
+    --gate-report "$p/records/A2-fp32-original/report.json" --output "$p/extras/A2-fp32-peak.json"
+run_extra "$r/bf16-vector-scan-20261211/shared-scan" prototype-peak "$p/measure_state_peak.py" --inputs "$inputs" \
+    --gate-report "$p/records/A2-prototype-original/report.json" --output "$p/extras/A2-prototype-peak.json"
+run_extra "$p/state-quantized" state-quantized "$p/probe_state_replay.py" --tensors "$tensors" \
+    --inputs "$inputs" --output "$p/extras/A2-state-quantized"
+printf 'finished\n' > "$p/extras/finished"

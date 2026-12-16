@@ -1,0 +1,209 @@
+{
+  "raw_capture_sha256": "51a248e76345093aff1e9d1f2e3d2825318d6c202239f2c0b5d1092181a2adba",
+  "key_order": [
+    "reference/o",
+    "actual/o",
+    "reference/hkt",
+    "actual/hkt",
+    "reference/hvt",
+    "actual/hvt",
+    "reference/dq",
+    "actual/dq",
+    "reference/dk",
+    "actual/dk",
+    "reference/dv",
+    "actual/dv",
+    "reference/ds",
+    "actual/ds",
+    "reference/dhk0",
+    "actual/dhk0",
+    "reference/dhv0",
+    "actual/dhv0"
+  ],
+  "groups": {
+    "reference.pt": {
+      "reference/o": {
+        "shape": [
+          2,
+          65,
+          2,
+          48
+        ],
+        "dtype": "torch.bfloat16",
+        "sha256": "27f3c962e758aa722a870f8b8acc390e566ce192f841d50fcc5b370f84ba3222"
+      },
+      "reference/hkt": {
+        "shape": [
+          2,
+          2,
+          32,
+          32
+        ],
+        "dtype": "torch.float32",
+        "sha256": "5a244387cad12aa323ed3adf990b1287e4306b3acb975650ac20732578a9dafb"
+      },
+      "reference/hvt": {
+        "shape": [
+          2,
+          2,
+          32,
+          48
+        ],
+        "dtype": "torch.float32",
+        "sha256": "14e1f4b1360a4177e52b48e7fb1680e18abb7859f4fb236aec996a6e237f7e01"
+      },
+      "reference/dq": {
+        "shape": [
+          2,
+          65,
+          2,
+          32
+        ],
+        "dtype": "torch.bfloat16",
+        "sha256": "d32c4f01c0dec3914ab2b1dfc0bd903027042f4ffb75ac22e3a79deb12b5510d"
+      },
+      "reference/dk": {
+        "shape": [
+          2,
+          65,
+          2,
+          32
+        ],
+        "dtype": "torch.bfloat16",
+        "sha256": "8f394d2fd60d24503d222690c49df44cccd16e75ad39b0db8a96edcc714ee12b"
+      },
+      "reference/dv": {
+        "shape": [
+          2,
+          65,
+          2,
+          48
+        ],
+        "dtype": "torch.bfloat16",
+        "sha256": "9df9273fb37f3a3f7d851799b3045e9e37e1da290b25b278f5cf9b9bc0e15cb2"
+      },
+      "reference/ds": {
+        "shape": [
+          2,
+          65,
+          2,
+          32
+        ],
+        "dtype": "torch.bfloat16",
+        "sha256": "ab1717c415e0ee39cb3e25a52ccc9a3487ece30cb34309f1e8fb4002f68b46d7"
+      },
+      "reference/dhk0": {
+        "shape": [
+          2,
+          2,
+          32,
+          32
+        ],
+        "dtype": "torch.float32",
+        "sha256": "9ce5600f1bdc4f7be98e5a75e8782113263dd7ca80802e0911127d1c53c513e0"
+      },
+      "reference/dhv0": {
+        "shape": [
+          2,
+          2,
+          32,
+          48
+        ],
+        "dtype": "torch.float32",
+        "sha256": "160d6f68c7e5d265a42e29f93f0788c433a114a844fb24c0d761985116e6f78c"
+      }
+    },
+    "actual.pt": {
+      "actual/o": {
+        "shape": [
+          2,
+          65,
+          2,
+          48
+        ],
+        "dtype": "torch.bfloat16",
+        "sha256": "b4a30b4c48b89da256abc9e99f53ae4207f98d329752074246829dbecdbaef4f"
+      },
+      "actual/hkt": {
+        "shape": [
+          2,
+          2,
+          32,
+          32
+        ],
+        "dtype": "torch.float32",
+        "sha256": "f6ccdb68f8fcb8187f5d2cababdd66ee0960eda54a27378297beffb12b32984a"
+      },
+      "actual/hvt": {
+        "shape": [
+          2,
+          2,
+          32,
+          48
+        ],
+        "dtype": "torch.float32",
+        "sha256": "3e5f65c13627978442e4e458481ac4e53b2225cd9be78b41d0f1b190ce808bcb"
+      },
+      "actual/dq": {
+        "shape": [
+          2,
+          65,
+          2,
+          32
+        ],
+        "dtype": "torch.bfloat16",
+        "sha256": "88542c7e74872fee4720df03f53496d0f45e670d0b3a837cffae731e56be80d8"
+      },
+      "actual/dk": {
+        "shape": [
+          2,
+          65,
+          2,
+          32
+        ],
+        "dtype": "torch.bfloat16",
+        "sha256": "74aff6d0897f95d2c1102d2435e1600b76c91172070dc582c67385b1d55ae7d8"
+      },
+      "actual/dv": {
+        "shape": [
+          2,
+          65,
+          2,
+          48
+        ],
+        "dtype": "torch.bfloat16",
+        "sha256": "892cc217ef1620654a3945f4a09d3d2c709ad5d9ff372e999abb61e0da084493"
+      },
+      "actual/ds": {
+        "shape": [
+          2,
+          65,
+          2,
+          32
+        ],
+        "dtype": "torch.bfloat16",
+        "sha256": "f81ed1c0e7ccfd3e7fe472cd10376e7efdb90acb7cc7a162f8ce5576fb19c622"
+      },
+      "actual/dhk0": {
+        "shape": [
+          2,
+          2,
+          32,
+          32
+        ],
+        "dtype": "torch.float32",
+        "sha256": "0a2f7844a92fd8e54c876a69e36fdf8ba48e3364b65680ba356333eb4e30bf26"
+      },
+      "actual/dhv0": {
+        "shape": [
+          2,
+          2,
+          32,
+          48
+        ],
+        "dtype": "torch.float32",
+        "sha256": "53d647e2725db84fa25147564c8ed382ada5da3d2b6d8a1055c7a2661431abf5"
+      }
+    }
+  }
+}

@@ -1,0 +1,83 @@
+# Copyright (c) 2023-2026, Songlin Yang, Yu Zhang, Zhiyuan Li
+#
+# This source code is licensed under the MIT license found in the
+# LICENSE file in the root directory of this source tree.
+# For a list of all contributors, visit:
+#   https://github.com/fla-org/flash-linear-attention/graphs/contributors
+
+import argparse
+import hashlib
+import inspect
+import json
+import os
+from pathlib import Path
+
+import pytest
+import torch
+
+from fla.ops.gsa import chunk_gsa
+from fla.utils import IS_NPU
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--inputs', type=Path, required=True)
+    parser.add_argument('--gate-report', type=Path, required=True)
+    parser.add_argument('--output', type=Path, required=True)
+    args = parser.parse_args()
+    assert IS_NPU and os.environ['FLA_CI_ENV'] == '0' and os.environ['TRITON_F32_DEFAULT'] == 'ieee'
+    assert not os.environ.get('TRITON_INTERPRET')
+    gate = json.loads(args.gate_report.read_text())
+    assert gate['acceptance'] and all(row['passed'] for row in gate['comparisons'])
+    for name, sha in gate['source_sha256'].items():
+        assert hashlib.sha256(Path(name).read_bytes()).hexdigest() == sha, name
+    assert hashlib.sha256(args.inputs.read_bytes()).hexdigest() == gate['provided_inputs_sha256']
+    data = torch.load(args.inputs, map_location='cpu', weights_only=True)
+    inputs = tuple(data[name].to('npu').requires_grad_() for name in ['q', 'k', 'v', 's'])
+    initial = tuple(data[name].transpose(-1, -2).contiguous().to('npu').requires_grad_() for name in ['hk0', 'hv0'])
+    grad_outputs = (data['do'].to('npu'), *(data[name].transpose(-1, -2).contiguous().to('npu')
+                                            for name in ['dhkt', 'dhvt']))
+
+    def run(training):
+        if training:
+            o, (hk, hv) = chunk_gsa(*inputs, initial_state=initial, output_final_state=True,
+                                    state_v_first=True, checkpoint_level=2, chunk_size=64)
+            gradients = torch.autograd.grad((o, hk, hv), (*inputs, *initial), grad_outputs)
+            return o, hk, hv, gradients
+        with torch.no_grad():
+            return chunk_gsa(*inputs, initial_state=initial, output_final_state=True,
+                             state_v_first=True, checkpoint_level=2, chunk_size=64)
+
+    peaks = {}
+    allocations = []
+
+    def observer(original, name):
+        def allocate(*values, **kwargs):
+            caller = inspect.currentframe().f_back.f_code.co_name
+            result = original(*values, **kwargs)
+            if result.device.type != 'cpu':
+                allocations.append({'factory': name, 'caller': caller, 'shape': list(result.shape),
+                                    'device_type': result.device.type, 'dtype': str(result.dtype), 'bytes': result.numel() * result.element_size()})
+            return result
+        return allocate
+
+    with pytest.MonkeyPatch.context() as patch:
+        for owner, name in [(torch, 'empty'), (torch, 'empty_like'), (torch.Tensor, 'new_empty')]:
+            patch.setattr(owner, name, observer(getattr(owner, name), name))
+        result = run(True)
+        torch.npu.synchronize()
+        del result
+    report = {'device': torch.npu.get_device_name(), 'peaks': peaks, 'allocations': allocations,
+              'allocator_config': os.environ.get('PYTORCH_NPU_ALLOC_CONF'),
+              'method_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+              'source_sha256': gate['source_sha256'],
+              'inputs_sha256': hashlib.sha256(args.inputs.read_bytes()).hexdigest(),
+              'gate_report_sha256': hashlib.sha256(args.gate_report.read_bytes()).hexdigest(),
+              'scope': 'Allocation trace only on the exact qualified initial-state-enabled case. '
+                       'Measured peaks are retained separately; no latency or full-HBM claim.'}
+    args.output.write_text(json.dumps(report, indent=2) + '\n')
+    print(json.dumps(report, indent=2))
+
+
+if __name__ == '__main__':
+    main()

@@ -1,0 +1,12 @@
+{
+  "sdk_path": "/workspace/gsa-1986-review-20261210/cann-sdk-9.1.0",
+  "resolved_sdk_path": "/usr/local/Ascend/cann-9.1.0",
+  "source_env_sha256": "e39529d3fca581ce328eacfc7e6b8af1da4845d952b76db9145366e9bbad6916",
+  "opp_version_info": {
+    "Version": "9.1.0",
+    "version_dir": "cann",
+    "timestamp": "20260730_231653901"
+  },
+  "npu_smi_driver_version": "25.5.2",
+  "device": "Ascend910B4"
+}
