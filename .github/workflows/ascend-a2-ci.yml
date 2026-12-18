@@ -253,6 +253,19 @@ jobs:
             tests/ops/test_triadic_gdn.py \
             tests/ops/test_gka.py
 
+      - name: Run GSA and shared Ascend regressions
+        id: pytest-gsa
+        shell: bash
+        env:
+          FLA_CI_ENV: "0"
+          FLA_NPU_XDIST: "1"
+        run: |
+          source /usr/local/Ascend/ascend-toolkit/set_env.sh
+          pytest -s -v --exitfirst -n 8 --dist load \
+            tests/ops/test_gsa.py \
+            tests/ops/test_gla.py \
+            tests/ops/common/test_chunk_h.py
+
       # Phases run in order. Each pytest in a phase sees a disjoint device set.
       - name: Run GSA and shared Ascend regressions
         id: pytest-gsa
