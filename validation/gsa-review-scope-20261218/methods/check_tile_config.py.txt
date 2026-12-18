@@ -1,0 +1,53 @@
+"""Diagnostic only: check one supported tile through unchanged pytest references."""
+import argparse
+import hashlib
+import importlib
+import importlib.metadata as metadata
+import json
+import os
+from pathlib import Path
+
+import pytest
+import torch
+from triton.runtime.autotuner import Autotuner
+
+parser = argparse.ArgumentParser()
+parser.add_argument('--manifest', type=Path, required=True)
+parser.add_argument('--bk', type=int, required=True)
+parser.add_argument('--bv', type=int, required=True)
+parser.add_argument('--report', type=Path, required=True)
+args, pytest_args = parser.parse_known_args()
+manifest = json.loads(args.manifest.read_text())
+assert all(hashlib.sha256(Path(p).read_bytes()).hexdigest() == h for p, h in manifest['files'].items())
+assert os.environ['FLA_CI_ENV'] == '0' and os.environ['TRITON_F32_DEFAULT'] == 'ieee'
+assert all(not os.environ.get(k) for k in ['TRITON_INTERPRET', 'FLA_DISABLE_BACKEND_DISPATCH', 'FLA_CACHE_MODE'])
+module = importlib.import_module('fla.ops.gsa.chunk_fwd')
+assert Path(module.__file__).resolve() == Path.cwd() / 'fla/ops/gsa/chunk_fwd.py'
+autotuner = module.chunk_gsa_fwd_kernel_inter.fn
+assert isinstance(autotuner, Autotuner)
+assert {(c.kwargs['BK'], c.kwargs['BV']) for c in autotuner.configs} == {(32, 32), (32, 64), (64, 32), (64, 64)}
+selected = next(c for c in autotuner.configs if c.kwargs == {'BK': args.bk, 'BV': args.bv})
+autotuner.configs = [selected]
+autotuner.cache.clear()
+original = autotuner.run
+calls = 0
+
+
+def checked_run(*positional, **kwargs):
+    global calls
+    result = original(*positional, **kwargs)
+    assert autotuner.best_config.kwargs == selected.kwargs
+    calls += 1
+    return result
+
+
+autotuner.run = checked_run
+status = pytest.main(pytest_args)
+report = {'revision': manifest['revision'], 'source_sha256': manifest['files'], 'tile': selected.kwargs,
+          'checked_kernel_calls': calls, 'pytest_exit': int(status), 'device': torch.npu.get_device_name(0),
+          'versions': {p: metadata.version(p) for p in ['torch', 'torch-npu', 'triton-ascend']},
+          'flags': {p: os.environ.get(p) for p in ['FLA_CI_ENV', 'TRITON_F32_DEFAULT', 'TRITON_INTERPRET', 'FLA_DISABLE_BACKEND_DISPATCH']},
+          'method': 'Runtime configuration pinning in a separate diagnostic process only, after normal full production/autotune gates and timing. Existing references, thresholds and pytest NaN fixture unchanged. Does not modify production files or qualification flags.'}
+args.report.write_text(json.dumps(report, indent=2) + '\n')
+assert calls > 0
+raise SystemExit(status)

@@ -1,0 +1,1 @@
+/workspace/gsa-1986-main-sync-20261218/env-ci/bin/python -m pytest tests/ops/test_simple_gla.py::test_chunk_g_gamma 

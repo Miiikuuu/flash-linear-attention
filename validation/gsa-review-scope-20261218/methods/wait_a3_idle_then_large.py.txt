@@ -1,0 +1,39 @@
+"""Wait for the unrelated SEER batch to finish before using the shared A3 NPU."""
+import json
+from pathlib import Path
+import subprocess
+import sys
+import time
+
+root, sdk = Path(sys.argv[1]), sys.argv[2]
+deadline = time.monotonic() + 7200
+quiet = 0
+while time.monotonic() < deadline:
+    busy = []
+    for process in Path('/proc').iterdir():
+        if not process.name.isdigit():
+            continue
+        try:
+            cwd = str((process / 'cwd').resolve(strict=True))
+            if '/workspace/seer-' not in cwd:
+                continue
+            comm = (process / 'comm').read_text().strip()
+            arguments = (process / 'cmdline').read_bytes().split(b'\0')
+            arguments = [a for a in arguments if a]
+            interactive_shell = comm in {'bash', 'sh'} and all(a in {b'-l', b'-i', b'--login'} for a in arguments[1:])
+            if not interactive_shell:
+                busy.append({'pid': int(process.name), 'comm': comm, 'cwd': cwd})
+        except OSError:
+            continue
+    device = subprocess.run(['npu-smi', 'info'], capture_output=True, text=True)
+    idle = device.returncode == 0 and 'No running processes' in device.stdout and not busy
+    quiet = quiet + 1 if idle else 0
+    (root / 'original-large-resource-wait.json').write_text(json.dumps({
+        'quiet_checks': quiet, 'other_task_processes': busy, 'npu_idle': 'No running processes' in device.stdout,
+        'policy': 'Require two consecutive 60-second checks with no unrelated noninteractive SEER process and no NPU process. Do not kill or alter other tasks.'}, indent=2) + '\n')
+    if quiet >= 2:
+        (root / 'original-large-idle-ready.exit').write_text('0\n')
+        raise SystemExit(subprocess.call(['bash', str(root / 'run_original_large.sh'), str(root), sdk,
+                                         'original-large-idle-ready.exit']))
+    time.sleep(60)
+raise SystemExit(75)

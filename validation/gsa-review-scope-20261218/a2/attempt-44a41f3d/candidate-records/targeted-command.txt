@@ -1,0 +1,1 @@
+/workspace/gsa-1986-main-sync-20261218/env-ci/bin/python -m pytest tests/ops/test_gsa.py tests/ops/test_gla.py -k chunk_stages\ or\ \(chunk_varlen\ and\ D33\)\ or\ chunk_asymmetric_tail\ or\ gla_dv_packed_poisoned_tail 

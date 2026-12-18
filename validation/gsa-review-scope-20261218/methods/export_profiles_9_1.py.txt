@@ -1,0 +1,48 @@
+"""Re-export copied raw traces with the already installed matching CANN profiler."""
+import csv
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+
+import torch_npu
+from torch_npu.profiler.profiler import analyse
+
+root = Path(sys.argv[1])
+source = root / 'profiles'
+destination = root / 'profiles-export-9.1'
+assert not destination.exists()
+tool = Path(os.environ['ASCEND_HOME_PATH']) / 'tools/profiler/bin/msprof'
+assert tool.is_file() and shutil.which('msprof') == str(tool)
+shutil.copytree(source, destination)
+folders = sorted(destination.rglob('*_ascend_pt'))
+assert len(folders) == 4
+results = []
+for folder in folders:
+    for name in ['ASCEND_PROFILER_OUTPUT', 'logs']:
+        path = folder / name
+        if path.exists():
+            shutil.rmtree(path)
+    analyse(str(folder), max_process_number=1, export_type='text')
+    details = list(folder.rglob('kernel_details.csv'))
+    statistics = list(folder.rglob('op_statistic.csv'))
+    assert details and statistics, f'No exported device CSV for {folder}'
+    with details[0].open() as stream:
+        reader = csv.DictReader(stream)
+        rows = list(reader)
+        columns = reader.fieldnames
+    assert rows
+    analyzer = root / 'candidate/.agents/skills/fla-ascend-performance/scripts/analyze_profile.py'
+    command = [sys.executable, str(analyzer), str(folder)]
+    with (folder.parent / 'analysis-summary.txt').open('w') as stream:
+        subprocess.run(command, stdout=stream, stderr=subprocess.STDOUT, check=True)
+    results.append({'trace': str(folder), 'device_kernel_rows': len(rows), 'columns': columns,
+                    'csv_sha256': {str(p.relative_to(destination)): hashlib.sha256(p.read_bytes()).hexdigest()
+                                   for p in folder.rglob('*.csv')}})
+report = {'method': 'Offline CANN9.1 export of copied raw data only; original traces/logs untouched; no NPU workload rerun.',
+          'msprof': str(tool), 'msprof_sha256': hashlib.sha256(tool.read_bytes()).hexdigest(), 'results': results}
+(root / 'profile-export-9.1-receipt.json').write_text(json.dumps(report, indent=2) + '\n')
+print(json.dumps(report, indent=2))

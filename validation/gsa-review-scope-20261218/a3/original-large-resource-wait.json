@@ -1,0 +1,157 @@
+{
+  "quiet_checks": 0,
+  "other_task_processes": [
+    {
+      "pid": 204987,
+      "comm": "python",
+      "cwd": "/workspace/seer-r209a-1218-90048176/hostrpc-v1"
+    },
+    {
+      "pid": 205038,
+      "comm": "bash",
+      "cwd": "/workspace/seer-r209a-1218-90048176/hostrpc-v1/serving-v1/engine5"
+    },
+    {
+      "pid": 205126,
+      "comm": "python",
+      "cwd": "/workspace/seer-r209a-1218-90048176/hostrpc-v1/serving-v1/engine5"
+    },
+    {
+      "pid": 205162,
+      "comm": "python",
+      "cwd": "/workspace/seer-r209a-1218-90048176/hostrpc-v1/serving-v1/engine5"
+    },
+    {
+      "pid": 205196,
+      "comm": "python",
+      "cwd": "/workspace/seer-r209a-1218-90048176/hostrpc-v1/serving-v1/engine5"
+    },
+    {
+      "pid": 205197,
+      "comm": "VLLM::EngineCor",
+      "cwd": "/workspace/seer-r209a-1218-90048176/hostrpc-v1/serving-v1/engine5"
+    },
+    {
+      "pid": 205768,
+      "comm": "python",
+      "cwd": "/workspace/seer-r209a-1218-90048176/hostrpc-v1/serving-v1/engine5"
+    },
+    {
+      "pid": 205802,
+      "comm": "python",
+      "cwd": "/workspace/seer-r209a-1218-90048176/hostrpc-v1/serving-v1/engine5"
+    },
+    {
+      "pid": 205803,
+      "comm": "VLLM::EngineCor",
+      "cwd": "/workspace/seer-r209a-1218-90048176/hostrpc-v1/serving-v1/engine5"
+    },
+    {
+      "pid": 212684,
+      "comm": "bash",
+      "cwd": "/workspace/seer-r209a-1218-90048176/hostrpc-v1/paired-a02"
+    },
+    {
+      "pid": 212726,
+      "comm": "python",
+      "cwd": "/workspace/seer-r209a-1218-90048176/hostrpc-v1/paired-a02"
+    },
+    {
+      "pid": 212729,
+      "comm": "python",
+      "cwd": "/workspace/seer-r209a-1218-90048176/hostrpc-v1/paired-a02"
+    },
+    {
+      "pid": 212730,
+      "comm": "python",
+      "cwd": "/workspace/seer-r209a-1218-90048176/hostrpc-v1/paired-a02"
+    },
+    {
+      "pid": 212731,
+      "comm": "python",
+      "cwd": "/workspace/seer-r209a-1218-90048176/hostrpc-v1/paired-a02"
+    },
+    {
+      "pid": 212732,
+      "comm": "python",
+      "cwd": "/workspace/seer-r209a-1218-90048176/hostrpc-v1/paired-a02"
+    },
+    {
+      "pid": 212845,
+      "comm": "bash",
+      "cwd": "/workspace/seer-r209a-1218-90048176/hostrpc-v1/serving-v1/engine5"
+    },
+    {
+      "pid": 212846,
+      "comm": "python",
+      "cwd": "/workspace/seer-r209a-1218-90048176/hostrpc-v1/serving-v1/engine5"
+    },
+    {
+      "pid": 212847,
+      "comm": "tee",
+      "cwd": "/workspace/seer-r209a-1218-90048176/hostrpc-v1/serving-v1/engine5"
+    },
+    {
+      "pid": 212848,
+      "comm": "bash",
+      "cwd": "/workspace/seer-r209a-1218-90048176/hostrpc-v1/serving-v1/engine5"
+    },
+    {
+      "pid": 212849,
+      "comm": "sed",
+      "cwd": "/workspace/seer-r209a-1218-90048176/hostrpc-v1/serving-v1/engine5"
+    },
+    {
+      "pid": 212851,
+      "comm": "bash",
+      "cwd": "/workspace/seer-r209a-1218-90048176/hostrpc-v1/serving-v1/engine5"
+    },
+    {
+      "pid": 212852,
+      "comm": "python",
+      "cwd": "/workspace/seer-r209a-1218-90048176/hostrpc-v1/serving-v1/engine5"
+    },
+    {
+      "pid": 212853,
+      "comm": "tee",
+      "cwd": "/workspace/seer-r209a-1218-90048176/hostrpc-v1/serving-v1/engine5"
+    },
+    {
+      "pid": 212854,
+      "comm": "bash",
+      "cwd": "/workspace/seer-r209a-1218-90048176/hostrpc-v1/serving-v1/engine5"
+    },
+    {
+      "pid": 212855,
+      "comm": "sed",
+      "cwd": "/workspace/seer-r209a-1218-90048176/hostrpc-v1/serving-v1/engine5"
+    },
+    {
+      "pid": 213717,
+      "comm": "bash",
+      "cwd": "/workspace/seer-r209a-1218-90048176/hostrpc-v1/paired-a02"
+    },
+    {
+      "pid": 213761,
+      "comm": "python",
+      "cwd": "/workspace/seer-r209a-1218-90048176/hostrpc-v1/paired-a02"
+    },
+    {
+      "pid": 214455,
+      "comm": "python",
+      "cwd": "/workspace/seer-r209a-1218-90048176/hostrpc-v1/paired-a02"
+    },
+    {
+      "pid": 214456,
+      "comm": "python",
+      "cwd": "/workspace/seer-r209a-1218-90048176/hostrpc-v1/paired-a02"
+    },
+    {
+      "pid": 214457,
+      "comm": "python",
+      "cwd": "/workspace/seer-r209a-1218-90048176/hostrpc-v1/paired-a02"
+    }
+  ],
+  "npu_idle": false,
+  "policy": "Ignore only TTY-backed interactive shells, including initialization-file flags; require two consecutive 60-second checks with no unrelated noninteractive SEER process and no NPU process. Do not kill or alter other tasks."
+}

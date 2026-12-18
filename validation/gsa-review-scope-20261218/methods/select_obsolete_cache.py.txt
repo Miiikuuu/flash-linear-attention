@@ -1,0 +1,13 @@
+"""Select only superseded task-owned kernel binaries; keep new and unchanged kernels."""
+from pathlib import Path
+import hashlib,json,sys
+cache=Path('/workspace/gsa-1986-main-sync-20261218/triton-cache')
+root=Path('/workspace/gsa-review-scope-20261218')
+cutoff=(root/'attempt-44a41f3d/candidate-records/p1-command.txt').stat().st_mtime
+names={'chunk_gsa_fwd_kernel_inter','chunk_gsa_bwd_kernel_dqkvg','chunk_gla_bwd_kernel_intra_npu'}
+groups={p.parent for p in cache.rglob('*.json') if p.stem in names and p.stat().st_mtime<cutoff}
+files={str(p.relative_to(cache)):hashlib.sha256(p.read_bytes()).hexdigest() for d in groups for p in d.rglob('*') if p.is_file() and not p.is_symlink()}
+manifest={'cache_root':str(cache),'reason':'Old pre-revision compiled kernels only; changed JIT sources/options cannot reuse these groups. Current and unchanged kernels retained.','cutoff_epoch':cutoff,'groups':sorted(str(d.relative_to(cache)) for d in groups),'files':files}
+(root/'obsolete-cache-manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
+(root/'obsolete-cache-groups.txt').write_text(''.join(g+'\n' for g in manifest['groups']))
+print({'groups':len(groups),'files':len(files),'bytes':sum((cache/p).stat().st_size for p in files)})

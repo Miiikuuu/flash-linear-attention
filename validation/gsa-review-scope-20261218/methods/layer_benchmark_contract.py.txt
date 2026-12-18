@@ -1,0 +1,75 @@
+"""Separate layer-parameter workload extension; the six earlier cases stay frozen."""
+import hashlib
+import os
+
+import torch
+from benchmark_contract import Workload as OperatorWorkload
+from fla.layers.gsa import GatedSlotAttention
+from fla.ops.gsa import chunk_gsa
+from fla.ops.gsa.naive import naive_recurrent_gsa
+from fla.utils import IS_NPU, device
+
+CASES = {
+    'layer-gsa-dense-fp16': (torch.float16, False),
+    'layer-gsa-packed-fp16': (torch.float16, True),
+    'layer-gsa-dense-bf16': (torch.bfloat16, False),
+    'layer-gsa-packed-bf16': (torch.bfloat16, True),
+}
+
+
+class Workload(OperatorWorkload):
+    def __init__(self, name):
+        assert IS_NPU and os.environ['FLA_CI_ENV'] == '0' and os.environ['TRITON_F32_DEFAULT'] == 'ieee'
+        assert not os.environ.get('TRITON_INTERPRET') and not os.environ.get('FLA_DISABLE_BACKEND_DISPATCH')
+        torch.manual_seed(42)
+        self.name, self.kind = name, 'gsa'
+        self.dtype, self.packed = CASES[name]
+        self.offsets = [0, 64, 128] if self.packed else [0, 128]
+        self.cu = torch.tensor(self.offsets, device=device, dtype=torch.int32) if self.packed else None
+        count = len(self.offsets) - 1
+        layer = GatedSlotAttention(hidden_size=128, num_heads=2, layer_idx=0).to(self.dtype)
+        hidden = torch.randn(1, 128, 128).to(self.dtype)
+        with torch.no_grad():
+            q, k, v = [torch.nn.functional.silu(projection(hidden)).reshape(1, 128, 2, 64)
+                       for projection in [layer.q_proj, layer.k_proj, layer.v_proj]]
+            f = layer.f_proj(hidden).reshape(1, 128, 2, 64)
+            g = torch.nn.functional.logsigmoid(f) / layer.gate_logit_normalizer
+            s = (1 - g.exp()).to(g.dtype)
+        assert layer.scale == 1 and layer.gate_logit_normalizer == 8 and layer.num_slots == 64
+        values = [q, k, v, s, g, torch.randn(count, 2, 64, 64), torch.randn(count, 2, 64, 64)]
+        self.names = ['q', 'k', 'v', 's', 'g', 'hk0', 'hv0']
+        self.inputs = tuple(x.to(device).detach().requires_grad_() for x in values)
+        self.weights = (torch.randn_like(v).to(device), *(torch.randn_like(x).to(device) for x in values[-2:]))
+        self.metadata = {
+            'case': name, 'entry': 'chunk_gsa', 'B': 1, 'T': 128, 'H': 2, 'HQ': 2,
+            'K': 64, 'V': 64, 'M': 64, 'dtype': str(self.dtype), 'scale': 1,
+            'offsets': self.offsets if self.packed else None, 'state_v_first': True,
+            'gate_logit_normalizer': 8, 'seed': 42,
+            'input_sha256': {n: self.digest(x) for n, x in zip(self.names, self.inputs)},
+            'upstream_gradient_sha256': [self.digest(x) for x in self.weights],
+            'distribution': 'Frozen CPU-generated operator inputs from actual GatedSlotAttention default projection weights, SiLU q/k/v, logsigmoid(f)/8 and s=1-exp(g); scale1, value-first states. This times the public operator, not the entire layer or model.',
+            'caller': 'fla/layers/gsa.py:GatedSlotAttention.__init__/forward',
+        }
+
+    @staticmethod
+    def digest(x):
+        return hashlib.sha256(x.detach().cpu().contiguous().view(torch.uint8).numpy().tobytes()).hexdigest()
+
+    def forward(self):
+        q, k, v, s, g, hk0, hv0 = self.inputs
+        out, states = chunk_gsa(q=q, k=k, v=v, s=s, g=g, scale=1,
+                                initial_state=(hk0, hv0), output_final_state=True,
+                                state_v_first=True, cu_seqlens=self.cu)
+        return out, *states
+
+    def reference(self, inputs):
+        outputs, first, second = [], [], []
+        for index, (bos, eos) in enumerate(zip(self.offsets[:-1], self.offsets[1:])):
+            q, k, v, s, g = (x[:, bos:eos] for x in inputs[:5])
+            hk0, hv0 = (x[index:index+1].transpose(-1, -2) for x in inputs[5:])
+            out, (hkt, hvt) = naive_recurrent_gsa(q=q, k=k, v=v, s=s, g=g, scale=1,
+                                                initial_state=(hk0, hv0), output_final_state=True)
+            outputs.append(out)
+            first.append(hkt.transpose(-1, -2))
+            second.append(hvt.transpose(-1, -2))
+        return torch.cat(outputs, 1), torch.cat(first, 0), torch.cat(second, 0)

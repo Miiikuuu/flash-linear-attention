@@ -1,0 +1,22 @@
+{
+  "command": [
+    "/workspace/gsa-1986-main-sync-20261218/env-ci/bin/python",
+    "-m",
+    "pytest",
+    "tests/ops/test_gsa.py",
+    "tests/ops/test_gla.py",
+    "-k",
+    "chunk_stages or (chunk_varlen and D33) or chunk_asymmetric_tail or gla_dv_packed_poisoned_tail",
+    "-v",
+    "-ra",
+    "--junitxml=/workspace/gsa-review-scope-20261218/candidate-records/targeted.xml"
+  ],
+  "child_pid": 7658,
+  "watchdog_sha256": "465d320d0d5118ec395935239da732263685f5b5a619df8e9c30b9df9fd682a8",
+  "child_returncode": 2,
+  "reason": null,
+  "compiler_peak_rss_bytes": 0,
+  "last_compiler_command": null,
+  "compiler_rss_budget_gib": 20.0,
+  "elapsed_seconds": 21.089373409748077
+}

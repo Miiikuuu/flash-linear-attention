@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+r=$1
+sdk=$2
+while [[ ! -f "$r/layer-benchmark.exit" ]]; do sleep 10; done
+[[ $(cat "$r/layer-benchmark.exit") == 0 ]]
+source "$sdk/task-cann-env-v5.sh" "$sdk"
+py=/workspace/gsa-1986-main-sync-20261218/env-ci/bin/python
+export LC_ALL=C.UTF-8 FLA_CI_ENV=0 TRITON_F32_DEFAULT=ieee ASCEND_RT_VISIBLE_DEVICES=0
+export MAX_JOBS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+export TMPDIR="$r/tmp" TRITON_CACHE_DIR="$sdk/triton-cache"
+unset TRITON_INTERPRET FLA_DISABLE_BACKEND_DISPATCH SKIP_TEST_CHUNK_VARLEN ASCEND_LAUNCH_BLOCKING
+for label in base candidate; do
+  cd "$r/$label"
+  export PYTHONPATH="$PWD:$r:$task_sdk/python/site-packages:$task_sdk/$task_arch-linux/python/site-packages:$TBE_IMPL_PATH"
+  "$py" "$r/run_with_disk_budget_v2.py" --report "$r/layer-benchmark-records/$label-bf16-memory-budget.json" --timeout 1800 --compiler-rss-gib 20 -- "$py" "$r/measure_layer_memory.py" "$r" "$label" > "$r/layer-benchmark-records/$label-bf16-memory.log" 2>&1
+done

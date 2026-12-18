@@ -1,0 +1,46 @@
+"""Summarize frozen layer-parameter samples, excluding incorrect baseline rows."""
+import json
+from pathlib import Path
+import statistics
+import xml.etree.ElementTree as ET
+
+root = Path(__file__).resolve().parent
+records = root / 'a5/layer-benchmark-records'
+cases = ET.parse(records / 'candidate-gate.xml').findall('.//testcase')
+assert len(cases) == 4 and not any(c.find(k) is not None for c in cases for k in ['failure', 'error', 'skipped'])
+data = {(label, rd): json.loads((records / f'{label}-{rd}.json').read_text())
+        for label in ['base', 'candidate'] for rd in ['a', 'b']}
+summary = []
+lines = ['| Layer-parameter workload | Forward base → head (µs) | Training base → head (µs) |',
+         '| --- | ---: | ---: |']
+for index, first in enumerate(data['candidate', 'a']['records']):
+    row = {'case': first['case']}
+    cells = []
+    for kind in ['forward', 'forward_backward']:
+        medians = {}
+        for label in ['base', 'candidate']:
+            pair = [data[label, rd]['records'][index] for rd in ['a', 'b']]
+            assert all(r['case'] == first['case'] for r in pair)
+            if not pair[0]['timed']:
+                assert label == 'base' and not pair[1]['timed']
+                medians[label] = None
+                continue
+            assert all(r['input_sha256'] == first['input_sha256'] for r in pair)
+            samples = [v for r in pair for v in r[kind]['samples_ms']]
+            assert len(samples) == 60 and min(samples) > 0
+            medians[label] = statistics.median(samples)
+        before, after = medians['base'], medians['candidate']
+        percent = 100 * (after / before - 1) if before is not None else None
+        row[kind] = {'base_ms': before, 'head_ms': after, 'percent': percent}
+        cells.append(f'{before * 1000:.2f} → {after * 1000:.2f} ({percent:+.2f}%)' if before is not None
+                     else f'N/A (baseline reference fails) → {after * 1000:.2f}')
+    summary.append(row)
+    lines.append('| ' + first['case'] + ' | ' + ' | '.join(cells) + ' |')
+(root / 'layer-performance-summary.json').write_text(json.dumps(summary, indent=2) + '\n')
+(root / 'layer-performance-table.md').write_text('\n'.join(lines) + '\n')
+print('\n'.join(lines))
+for label in ['base', 'candidate']:
+    memory = json.loads((records / f'{label}-bf16-memory.json').read_text())
+    print(label, {r['case']: {kind: [s['increment_bytes'] for s in r[kind]]
+                             for kind in ['forward', 'forward_backward']} if r['measured'] else None
+                  for r in memory['records']})

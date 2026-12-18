@@ -1,0 +1,71 @@
+# Copyright (c) 2023-2026, Songlin Yang, Yu Zhang, Zhiyuan Li
+#
+# This source code is licensed under the MIT license found in the
+# LICENSE file in the root directory of this source tree.
+# For a list of all contributors, visit:
+#   https://github.com/fla-org/flash-linear-attention/graphs/contributors
+
+import hashlib
+import importlib.metadata as metadata
+import json
+import os
+import statistics
+import sys
+import time
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+import torch
+from benchmark_contract import CASES, Workload
+
+root, label, round_name = Path(sys.argv[1]), sys.argv[2], sys.argv[3]
+records = root / 'benchmark-records'
+manifest = json.loads((root / ('base-manifest.json' if label == 'base' else 'candidate-manifest.json')).read_text())
+assert all(hashlib.sha256(Path(p).read_bytes()).hexdigest() == h for p, h in manifest['files'].items())
+assert metadata.version('triton-ascend') == '3.6.0'
+
+def passed(path):
+    budget = json.loads(path.with_name(path.stem + '-budget.json').read_text())
+    assert budget['reason'] is None and budget['child_returncode'] in (0, 1), budget
+    cases = ET.parse(path).findall('.//testcase')
+    assert len(cases) == len(CASES)
+    return {c.attrib['name'].split('[', 1)[1][:-1] for c in cases if not any(c.find(t) is not None for t in ['failure', 'error', 'skipped'])}
+
+candidate_passed = passed(records / 'candidate-gate.xml')
+assert candidate_passed == set(CASES)
+allowed = passed(records / 'base-gate.xml') if label == 'base' else candidate_passed
+
+def measure(call):
+    for _ in range(5):
+        result = call()
+        torch.npu.synchronize()
+        del result
+    samples = []
+    for _ in range(30):
+        torch.npu.synchronize()
+        start = time.perf_counter()
+        result = call()
+        torch.npu.synchronize()
+        samples.append((time.perf_counter() - start) * 1000)
+        del result
+    return {'median_ms': statistics.median(samples), 'samples_ms': samples}
+
+rows = []
+for name in CASES:
+    if name not in allowed:
+        rows.append({'case': name, 'timed': False, 'reason': 'Exact base fails the frozen reference gate; excluded from latency ratios.'})
+        continue
+    work = Workload(name)
+    row = work.check()
+    row.update({'timed': True, 'reference_passed': True, 'forward': measure(work.forward), 'forward_backward': measure(work.train)})
+    rows.append(row)
+    print('BENCHMARKED', label, round_name, name, flush=True)
+report = {
+    'snapshot': label, 'round': round_name, 'revision': manifest['revision'],
+    'source_sha256': manifest['files'], 'device': torch.npu.get_device_name(0),
+    'versions': {p: metadata.version(p) for p in ['torch', 'torch-npu', 'triton-ascend']},
+    'flags': {p: os.environ.get(p) for p in ['FLA_CI_ENV', 'TRITON_F32_DEFAULT', 'TRITON_INTERPRET', 'FLA_DISABLE_BACKEND_DISPATCH']},
+    'method': 'Same-NPU ABBA; synchronized eager public entry; 5 warmups and 30 retained-return samples/round; identical fixed inputs and original reference thresholds; full candidate gate first.',
+    'records': rows,
+}
+(records / f'{label}-{round_name}.json').write_text(json.dumps(report, indent=2) + '\n')

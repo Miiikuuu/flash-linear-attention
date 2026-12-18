@@ -1,0 +1,314 @@
+{
+  "base-gla-dense-fp32": {
+    "device_rows": 25,
+    "selected_kernels": [
+      {
+        "Name": "chunk_h_fwd_kernel",
+        "Duration(us)": "5.723",
+        "aic_mac_ratio": "0.267",
+        "aiv_vec_ratio": "0.096",
+        "aiv_scalar_ratio": "0.246",
+        "cube_utilization(%)": "6.311"
+      },
+      {
+        "Name": "chunk_h_fwd_kernel",
+        "Duration(us)": "5.791",
+        "aic_mac_ratio": "0.266",
+        "aiv_vec_ratio": "0.099",
+        "aiv_scalar_ratio": "0.237",
+        "cube_utilization(%)": "6.247"
+      },
+      {
+        "Name": "chunk_h_bwd_kernel",
+        "Duration(us)": "5.367",
+        "aic_mac_ratio": "0.289",
+        "aiv_vec_ratio": "0.138",
+        "aiv_scalar_ratio": "0.342",
+        "cube_utilization(%)": "6.215"
+      },
+      {
+        "Name": "chunk_gla_bwd_kernel_intra_npu",
+        "Duration(us)": "13.439",
+        "aic_mac_ratio": "0.04",
+        "aiv_vec_ratio": "0.515",
+        "aiv_scalar_ratio": "0.622",
+        "cube_utilization(%)": "29.351"
+      },
+      {
+        "Name": "chunk_gla_bwd_kernel_inter_npu",
+        "Duration(us)": "7.77",
+        "aic_mac_ratio": "0.227",
+        "aiv_vec_ratio": "0.347",
+        "aiv_scalar_ratio": "0.253",
+        "cube_utilization(%)": "11.789"
+      }
+    ],
+    "scope": "Single PipeUtilization training trace; diagnostic, not timing-sample median. Padding/address safety can cost kernel time. Host eager totals include dispatch, many kernels and synchronization; do not infer throughput from these traces."
+  },
+  "base-gsa-dense-fp32": {
+    "device_rows": 44,
+    "selected_kernels": [
+      {
+        "Name": "chunk_h_fwd_kernel",
+        "Duration(us)": "5.201",
+        "aic_mac_ratio": "0.306",
+        "aiv_vec_ratio": "0.163",
+        "aiv_scalar_ratio": "0.249",
+        "cube_utilization(%)": "6.049"
+      },
+      {
+        "Name": "chunk_gsa_fwd_kernel_inter",
+        "Duration(us)": "3.944",
+        "aic_mac_ratio": "0.404",
+        "aiv_vec_ratio": "0.142",
+        "aiv_scalar_ratio": "0.273",
+        "cube_utilization(%)": "11.601"
+      },
+      {
+        "Name": "chunk_gsa_fwd_kernel_intra",
+        "Duration(us)": "6.837",
+        "aic_mac_ratio": "0.042",
+        "aiv_vec_ratio": "0.342",
+        "aiv_scalar_ratio": "0.72",
+        "cube_utilization(%)": "27.666"
+      },
+      {
+        "Name": "chunk_h_fwd_kernel",
+        "Duration(us)": "5.794",
+        "aic_mac_ratio": "0.263",
+        "aiv_vec_ratio": "0.095",
+        "aiv_scalar_ratio": "0.266",
+        "cube_utilization(%)": "6.314"
+      },
+      {
+        "Name": "chunk_h_fwd_kernel",
+        "Duration(us)": "6.017",
+        "aic_mac_ratio": "0.263",
+        "aiv_vec_ratio": "0.097",
+        "aiv_scalar_ratio": "0.274",
+        "cube_utilization(%)": "6.097"
+      },
+      {
+        "Name": "chunk_h_bwd_kernel",
+        "Duration(us)": "5.303",
+        "aic_mac_ratio": "0.291",
+        "aiv_vec_ratio": "0.14",
+        "aiv_scalar_ratio": "0.339",
+        "cube_utilization(%)": "6.246"
+      },
+      {
+        "Name": "chunk_gla_bwd_kernel_intra_npu",
+        "Duration(us)": "13.617",
+        "aic_mac_ratio": "0.039",
+        "aiv_vec_ratio": "0.508",
+        "aiv_scalar_ratio": "0.625",
+        "cube_utilization(%)": "30.182"
+      },
+      {
+        "Name": "chunk_gla_bwd_kernel_inter_npu",
+        "Duration(us)": "7.577",
+        "aic_mac_ratio": "0.235",
+        "aiv_vec_ratio": "0.349",
+        "aiv_scalar_ratio": "0.241",
+        "cube_utilization(%)": "11.821"
+      },
+      {
+        "Name": "chunk_h_fwd_kernel",
+        "Duration(us)": "5.217",
+        "aic_mac_ratio": "0.302",
+        "aiv_vec_ratio": "0.157",
+        "aiv_scalar_ratio": "0.306",
+        "cube_utilization(%)": "6.12"
+      },
+      {
+        "Name": "chunk_h_bwd_kernel",
+        "Duration(us)": "5.272",
+        "aic_mac_ratio": "0.296",
+        "aiv_vec_ratio": "0.138",
+        "aiv_scalar_ratio": "0.419",
+        "cube_utilization(%)": "6.175"
+      },
+      {
+        "Name": "chunk_gsa_bwd_kernel_dA",
+        "Duration(us)": "12.397",
+        "aic_mac_ratio": "0.031",
+        "aiv_vec_ratio": "0.575",
+        "aiv_scalar_ratio": "0.462",
+        "cube_utilization(%)": "38.104"
+      },
+      {
+        "Name": "chunk_gsa_bwd_kernel_dqkvg",
+        "Duration(us)": "7.127",
+        "aic_mac_ratio": "0.605",
+        "aiv_vec_ratio": "0.246",
+        "aiv_scalar_ratio": "0.348",
+        "cube_utilization(%)": "12.699"
+      },
+      {
+        "Name": "chunk_gsa_bwd_kernel_intra_dvg",
+        "Duration(us)": "7.037",
+        "aic_mac_ratio": "0.042",
+        "aiv_vec_ratio": "0.461",
+        "aiv_scalar_ratio": "0.675",
+        "cube_utilization(%)": "26.83"
+      }
+    ],
+    "scope": "Single PipeUtilization training trace; diagnostic, not timing-sample median. Padding/address safety can cost kernel time. Host eager totals include dispatch, many kernels and synchronization; do not infer throughput from these traces."
+  },
+  "candidate-gla-dense-fp32": {
+    "device_rows": 25,
+    "selected_kernels": [
+      {
+        "Name": "chunk_h_fwd_kernel",
+        "Duration(us)": "23.614",
+        "aic_mac_ratio": "0.059",
+        "aiv_vec_ratio": "0.885",
+        "aiv_scalar_ratio": "0.231",
+        "cube_utilization(%)": "6.95"
+      },
+      {
+        "Name": "chunk_h_fwd_kernel",
+        "Duration(us)": "23.802",
+        "aic_mac_ratio": "0.058",
+        "aiv_vec_ratio": "0.878",
+        "aiv_scalar_ratio": "0.239",
+        "cube_utilization(%)": "6.928"
+      },
+      {
+        "Name": "chunk_h_bwd_kernel",
+        "Duration(us)": "22.868",
+        "aic_mac_ratio": "0.061",
+        "aiv_vec_ratio": "0.929",
+        "aiv_scalar_ratio": "0.255",
+        "cube_utilization(%)": "6.919"
+      },
+      {
+        "Name": "chunk_gla_bwd_kernel_intra_npu",
+        "Duration(us)": "13.941",
+        "aic_mac_ratio": "0.039",
+        "aiv_vec_ratio": "0.51",
+        "aiv_scalar_ratio": "0.625",
+        "cube_utilization(%)": "29.386"
+      },
+      {
+        "Name": "chunk_gla_bwd_kernel_inter_npu",
+        "Duration(us)": "32.438",
+        "aic_mac_ratio": "0.048",
+        "aiv_vec_ratio": "0.152",
+        "aiv_scalar_ratio": "0.913",
+        "cube_utilization(%)": "13.502"
+      }
+    ],
+    "scope": "Single PipeUtilization training trace; diagnostic, not timing-sample median. Padding/address safety can cost kernel time. Host eager totals include dispatch, many kernels and synchronization; do not infer throughput from these traces."
+  },
+  "candidate-gsa-dense-fp32": {
+    "device_rows": 44,
+    "selected_kernels": [
+      {
+        "Name": "chunk_h_fwd_kernel",
+        "Duration(us)": "16.102",
+        "aic_mac_ratio": "0.088",
+        "aiv_vec_ratio": "0.831",
+        "aiv_scalar_ratio": "0.625",
+        "cube_utilization(%)": "6.769"
+      },
+      {
+        "Name": "chunk_gsa_fwd_kernel_inter",
+        "Duration(us)": "4.653",
+        "aic_mac_ratio": "0.288",
+        "aiv_vec_ratio": "0.153",
+        "aiv_scalar_ratio": "0.339",
+        "cube_utilization(%)": "22.155"
+      },
+      {
+        "Name": "chunk_gsa_fwd_kernel_intra",
+        "Duration(us)": "7.032",
+        "aic_mac_ratio": "0.047",
+        "aiv_vec_ratio": "0.323",
+        "aiv_scalar_ratio": "0.623",
+        "cube_utilization(%)": "24.306"
+      },
+      {
+        "Name": "chunk_h_fwd_kernel",
+        "Duration(us)": "23.708",
+        "aic_mac_ratio": "0.059",
+        "aiv_vec_ratio": "0.882",
+        "aiv_scalar_ratio": "0.236",
+        "cube_utilization(%)": "6.911"
+      },
+      {
+        "Name": "chunk_h_fwd_kernel",
+        "Duration(us)": "23.632",
+        "aic_mac_ratio": "0.059",
+        "aiv_vec_ratio": "0.884",
+        "aiv_scalar_ratio": "0.237",
+        "cube_utilization(%)": "6.903"
+      },
+      {
+        "Name": "chunk_h_bwd_kernel",
+        "Duration(us)": "22.91",
+        "aic_mac_ratio": "0.06",
+        "aiv_vec_ratio": "0.927",
+        "aiv_scalar_ratio": "0.258",
+        "cube_utilization(%)": "6.955"
+      },
+      {
+        "Name": "chunk_gla_bwd_kernel_intra_npu",
+        "Duration(us)": "13.511",
+        "aic_mac_ratio": "0.039",
+        "aiv_vec_ratio": "0.503",
+        "aiv_scalar_ratio": "0.623",
+        "cube_utilization(%)": "30.247"
+      },
+      {
+        "Name": "chunk_gla_bwd_kernel_inter_npu",
+        "Duration(us)": "32.219",
+        "aic_mac_ratio": "0.047",
+        "aiv_vec_ratio": "0.152",
+        "aiv_scalar_ratio": "0.912",
+        "cube_utilization(%)": "13.687"
+      },
+      {
+        "Name": "chunk_h_fwd_kernel",
+        "Duration(us)": "16.268",
+        "aic_mac_ratio": "0.087",
+        "aiv_vec_ratio": "0.827",
+        "aiv_scalar_ratio": "0.628",
+        "cube_utilization(%)": "6.799"
+      },
+      {
+        "Name": "chunk_h_bwd_kernel",
+        "Duration(us)": "23.36",
+        "aic_mac_ratio": "0.06",
+        "aiv_vec_ratio": "0.567",
+        "aiv_scalar_ratio": "0.448",
+        "cube_utilization(%)": "6.931"
+      },
+      {
+        "Name": "chunk_gsa_bwd_kernel_dA",
+        "Duration(us)": "19.245",
+        "aic_mac_ratio": "0.026",
+        "aiv_vec_ratio": "0.78",
+        "aiv_scalar_ratio": "0.297",
+        "cube_utilization(%)": "28.949"
+      },
+      {
+        "Name": "chunk_gsa_bwd_kernel_dqkvg",
+        "Duration(us)": "7.747",
+        "aic_mac_ratio": "0.56",
+        "aiv_vec_ratio": "0.236",
+        "aiv_scalar_ratio": "0.243",
+        "cube_utilization(%)": "12.609"
+      },
+      {
+        "Name": "chunk_gsa_bwd_kernel_intra_dvg",
+        "Duration(us)": "7.067",
+        "aic_mac_ratio": "0.045",
+        "aiv_vec_ratio": "0.45",
+        "aiv_scalar_ratio": "0.602",
+        "cube_utilization(%)": "24.792"
+      }
+    ],
+    "scope": "Single PipeUtilization training trace; diagnostic, not timing-sample median. Padding/address safety can cost kernel time. Host eager totals include dispatch, many kernels and synchronization; do not infer throughput from these traces."
+  }
+}

@@ -1,0 +1,1 @@
+/workspace/gsa-1808-a3-20261204-v6/env-task/bin/python -m pytest tests/ops/test_retention.py::test_chunk tests/ops/test_retention.py::test_chunk_varlen tests/ops/test_simple_gla.py::test_chunk tests/ops/test_simple_gla.py::test_chunk_varlen tests/ops/test_linear_attn.py::test_chunk 

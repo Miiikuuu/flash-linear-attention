@@ -1,0 +1,88 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ulimit -c 0
+r=$1
+sdk=$2
+while [[ ! -f "$r/common-dv-review.exit" ]]; do sleep 10; done
+[[ $(cat "$r/common-dv-review.exit") == 0 ]]
+source "$sdk/task-cann-env-v5.sh" "$sdk"
+py="$sdk/env-task/bin/python"
+export LC_ALL=C.UTF-8 FLA_CI_ENV=0 TRITON_F32_DEFAULT=ieee ASCEND_RT_VISIBLE_DEVICES=0
+export MAX_JOBS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+export TMPDIR="$r/tmp" TRITON_CACHE_DIR="$sdk/triton-cache"
+unset TRITON_INTERPRET FLA_DISABLE_BACKEND_DISPATCH SKIP_TEST_CHUNK_VARLEN ASCEND_LAUNCH_BLOCKING
+for pair in legacy:3.2.2 post2:3.2.2.post2; do
+  label=${pair%:*}
+  version=${pair#*:}
+  compiler=
+  if [[ $label == post2 ]]; then compiler="$sdk/review-p1-1985/compiler-3.2.2.post2"; fi
+  records="$r/$label-review-records"
+  mkdir "$records"
+  export EXPECTED_TA_VERSION="$version"
+  cd "$r/integration-final"
+  export PYTHONPATH="$PWD:$compiler:$task_sdk/python/site-packages:$task_sdk/$task_arch-linux/python/site-packages:$TBE_IMPL_PATH"
+  "$py" - "$r/integration-final-manifest.json" <<'PY' > "$records/environment.json" 2> "$records/environment.err"
+import hashlib,importlib.metadata as m,json,os,sys
+from pathlib import Path
+import torch,torch_npu,triton,fla
+from fla.utils import IS_NPU,IS_ASCEND_950PR,TRITON_ASCEND_ABOVE_3_2_2,TRITON_ASCEND_ABOVE_3_2_2_POST2
+from fla.ops.gla.backends.triton_ascend import GLA_DQK_INTRA_COMPILE_KWARGS
+manifest=json.loads(Path(sys.argv[1]).read_text())
+assert IS_NPU and IS_ASCEND_950PR and torch.npu.is_available()
+assert Path(fla.__file__).resolve()==Path.cwd()/'fla/__init__.py'
+assert all(hashlib.sha256(Path(p).read_bytes()).hexdigest()==h for p,h in manifest['files'].items())
+version=m.version('triton-ascend');assert version==os.environ['EXPECTED_TA_VERSION']
+guard=TRITON_ASCEND_ABOVE_3_2_2 and not TRITON_ASCEND_ABOVE_3_2_2_POST2
+assert guard==(version=='3.2.2')
+assert GLA_DQK_INTRA_COMPILE_KWARGS=={'enable_dynamic_cv_pipeline':False}
+assert torch.ones(2,device='npu').sum().item()==2
+print(json.dumps({'revision':manifest['revision'],'gsa_head':manifest['gsa_head'],'common_dv_head':manifest['common_dv_head'],'source_sha256':manifest['files'],'device':torch.npu.get_device_name(0),'versions':{p:m.version(p) for p in ['torch','torch-npu','triton-ascend']},'triton_module':triton.__file__,'binding_guard':guard,'gla_intra_kwargs':GLA_DQK_INTRA_COMPILE_KWARGS,'flags':{k:os.environ.get(k) for k in ['FLA_CI_ENV','TRITON_F32_DEFAULT','TRITON_INTERPRET','FLA_DISABLE_BACKEND_DISPATCH','SKIP_TEST_CHUNK_VARLEN']}},indent=2))
+PY
+  run() {
+    local group=$1
+    shift
+    printf '%q ' "$py" "$@" > "$records/$group-command.txt"
+    printf '\n' >> "$records/$group-command.txt"
+    set +e
+    "$py" "$r/run_with_disk_budget_v2.py" --report "$records/$group-budget.json" --timeout 10800 --compiler-rss-gib 20 -- "$py" "$@" -v -ra --junitxml="$records/$group.xml" > "$records/$group.log" 2>&1
+    status=$?
+    set -e
+    printf '%s\n' "$status" > "$records/$group.exit"
+    return "$status"
+  }
+  run gsa -m pytest tests/ops/test_gsa.py
+  run gla -m pytest tests/ops/test_gla.py
+  run states -m pytest tests/ops/common/test_chunk_h.py
+  cd "$r/common-dv-review"
+  export PYTHONPATH="$PWD:$compiler:$task_sdk/python/site-packages:$task_sdk/$task_arch-linux/python/site-packages:$TBE_IMPL_PATH"
+  "$py" - "$r/common-dv-review-manifest.json" <<'PY' > "$records/standalone-source.json"
+import hashlib,json,sys
+from pathlib import Path
+import fla
+m=json.loads(Path(sys.argv[1]).read_text());assert Path(fla.__file__).resolve()==Path.cwd()/'fla/__init__.py'
+assert all(hashlib.sha256(Path(p).read_bytes()).hexdigest()==h for p,h in m['files'].items())
+print(json.dumps(m,indent=2))
+PY
+  run direct -m pytest tests/ops/common/test_chunk_o.py
+  run scalar_gamma -m pytest tests/ops/test_simple_gla.py::test_chunk_g_gamma
+  if [[ $label == legacy ]]; then
+    if run binding_removed "$r/control_dv_binding_removed.py" tests/ops/common/test_chunk_o.py; then
+      printf 'Negative control unexpectedly passed\n' > "$records/negative-control-unexpected.txt"
+      exit 1
+    fi
+    "$py" - "$records" <<'PY'
+import json,sys,xml.etree.ElementTree as ET
+from pathlib import Path
+r=Path(sys.argv[1]);budget=json.loads((r/'binding_removed-budget.json').read_text())
+assert budget['reason'] is None and budget['child_returncode']==1
+cases=ET.parse(r/'binding_removed.xml').findall('.//testcase')
+assert len(cases)==13
+failed=[c for c in cases if c.find('failure') is not None]
+assert len(failed)==9 and not any(c.find('error') is not None or c.find('skipped') is not None for c in cases)
+assert all(any(t in c.attrib['name'] for t in ['gamma','dense-launch-chunks','packed-launch-chunks']) for c in failed)
+assert all('AssertionError' in c.find('failure').attrib.get('message','') for c in failed)
+PY
+  fi
+  printf 'finished\n' > "$records/finished"
+done
+printf 'finished\n' > "$r/legacy-review.finished"

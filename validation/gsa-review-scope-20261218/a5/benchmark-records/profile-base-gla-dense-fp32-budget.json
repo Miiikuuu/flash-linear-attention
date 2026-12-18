@@ -1,0 +1,25 @@
+{
+  "command": [
+    "/workspace/gsa-1986-main-sync-20261218/env-ci/bin/python",
+    ".agents/skills/fla-ascend-performance/scripts/profile_npu.py",
+    "--name",
+    "base-gla-dense-fp32",
+    "--out-dir",
+    "/workspace/gsa-review-scope-20261218/profiles",
+    "--metrics",
+    "PipeUtilization",
+    "--analyze",
+    "--kernel-filter",
+    "chunk_gla",
+    "--exec-file",
+    "/workspace/gsa-review-scope-20261218/profile_workload.py"
+  ],
+  "child_pid": 365860,
+  "watchdog_sha256": "465d320d0d5118ec395935239da732263685f5b5a619df8e9c30b9df9fd682a8",
+  "child_returncode": 0,
+  "reason": null,
+  "compiler_peak_rss_bytes": 0,
+  "last_compiler_command": null,
+  "compiler_rss_budget_gib": 20.0,
+  "elapsed_seconds": 12.012803272809833
+}

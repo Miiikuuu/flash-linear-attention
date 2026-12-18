@@ -1,0 +1,50 @@
+"""Measure retained-return allocator increments after the frozen BF16 numerical gates."""
+import hashlib
+import importlib.metadata as metadata
+import json
+import os
+from pathlib import Path
+import sys
+import xml.etree.ElementTree as ET
+
+import torch
+from layer_benchmark_contract import Workload
+
+root, label = Path(sys.argv[1]), sys.argv[2]
+manifest = json.loads((root / ('base-manifest.json' if label == 'base' else 'candidate-manifest.json')).read_text())
+assert all(hashlib.sha256(Path(p).read_bytes()).hexdigest() == h for p, h in manifest['files'].items())
+records = root / 'layer-benchmark-records'
+gate = ET.parse(records / f'{label}-gate.xml').findall('.//testcase')
+rows = []
+for name in ['layer-gsa-dense-bf16', 'layer-gsa-packed-bf16']:
+    case = next(c for c in gate if c.attrib['name'].endswith('[' + name + ']'))
+    if any(case.find(tag) is not None for tag in ['failure', 'error', 'skipped']):
+        rows.append({'case': name, 'measured': False, 'reason': 'Frozen numerical gate did not pass.'})
+        continue
+    work = Workload(name)
+    row = dict(work.check(), measured=True)
+    for kind, call in [('forward', work.forward), ('forward_backward', work.train)]:
+        for _ in range(5):
+            value = call()
+            torch.npu.synchronize()
+            del value
+        samples = []
+        for _ in range(3):
+            torch.npu.synchronize()
+            before = torch.npu.memory_allocated()
+            torch.npu.reset_peak_memory_stats()
+            value = call()
+            torch.npu.synchronize()
+            samples.append({'allocated_before': before,
+                            'peak_allocated': torch.npu.max_memory_allocated(),
+                            'increment_bytes': torch.npu.max_memory_allocated() - before})
+            del value
+        row[kind] = samples
+    rows.append(row)
+report = {'revision': manifest['revision'], 'source_sha256': manifest['files'],
+          'device': torch.npu.get_device_name(0),
+          'versions': {p: metadata.version(p) for p in ['torch', 'torch-npu', 'triton-ascend']},
+          'flags': {p: os.environ.get(p) for p in ['FLA_CI_ENV', 'TRITON_F32_DEFAULT', 'TRITON_INTERPRET', 'FLA_DISABLE_BACKEND_DISPATCH']},
+          'method': 'Public operator, retained returns; five warmups then three incremental PyTorch NPU allocated-memory peaks; no global cache flush. Not whole-HBM usage or an isolated temporary allocation measurement.',
+          'records': rows}
+(records / f'{label}-bf16-memory.json').write_text(json.dumps(report, indent=2) + '\n')

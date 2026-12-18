@@ -1,0 +1,8 @@
+{
+  "reason": "Stopped only own second optional CUDA service after confirming official varlen tests force IEEE, so changed launch default did not change effective FP32 precision; avoid repeating same compiler memory pressure.",
+  "passed_in_raw_log": 3,
+  "unverified": 2,
+  "complete_pytest_result": false,
+  "no_numeric_failure_claim": true,
+  "public_source": "15cde9b40dcb28b63b0f80427c9b038db9f9607f"
+}

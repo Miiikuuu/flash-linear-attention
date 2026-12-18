@@ -1,0 +1,28 @@
+"""Validate a completed remote tar stream before updating local canonical records."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import tarfile
+
+parser = argparse.ArgumentParser()
+parser.add_argument('platform', choices=['a2', 'a3', 'a5'])
+args = parser.parse_args()
+root = Path(__file__).resolve().parent
+archive_path = root / (args.platform + '-all-native-final.tar.gz')
+with tarfile.open(archive_path) as archive:
+    expected = json.load(archive.extractfile('export-file-sha256.json'))
+    actual = {}
+    for member in archive.getmembers():
+        if member.isfile() and member.name != 'export-file-sha256.json':
+            actual[member.name] = hashlib.sha256(archive.extractfile(member).read()).hexdigest()
+    assert actual == expected
+    destination = root / args.platform
+    archive.extractall(destination, filter='data')
+assert all(hashlib.sha256((destination / name).read_bytes()).hexdigest() == digest for name, digest in expected.items())
+receipt = {'platform': args.platform, 'archive': archive_path.name,
+           'archive_sha256': hashlib.sha256(archive_path.read_bytes()).hexdigest(),
+           'archive_bytes': archive_path.stat().st_size, 'verified_files': len(expected),
+           'all_archived_and_extracted_bytes_match_remote': True}
+(root / (args.platform + '-final-export-receipt.json')).write_text(json.dumps(receipt, indent=2) + '\n')
+print(json.dumps(receipt, indent=2))

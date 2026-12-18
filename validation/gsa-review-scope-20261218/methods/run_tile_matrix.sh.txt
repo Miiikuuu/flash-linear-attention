@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ulimit -c 0
+r=$1
+sdk=$2
+platform=$3
+if [[ $platform == a2 ]]; then sentinel="$r/final-integration.exit"; else sentinel="$r/common-dv-review.exit"; fi
+if [[ $platform == a5 ]]; then sentinel="$r/legacy-review.exit"; fi
+while [[ ! -f "$sentinel" ]]; do sleep 10; done
+[[ $(cat "$sentinel") == 0 ]]
+source "$sdk/task-cann-env-v5.sh" "$sdk"
+export LC_ALL=C.UTF-8 FLA_CI_ENV=0 TRITON_F32_DEFAULT=ieee ASCEND_RT_VISIBLE_DEVICES=0
+export MAX_JOBS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+export TMPDIR="$r/tmp" TRITON_CACHE_DIR="$sdk/triton-cache"
+if [[ $platform == a2 ]]; then export TRITON_CACHE_DIR=/workspace/gsa-1986-main-sync-20261218/triton-cache; fi
+unset TRITON_INTERPRET FLA_DISABLE_BACKEND_DISPATCH SKIP_TEST_CHUNK_VARLEN ASCEND_LAUNCH_BLOCKING FLA_CACHE_MODE
+records="$r/tile-matrix-records"
+mkdir "$records"
+versions=(current:3.6.0)
+if [[ $platform == a3 ]]; then versions=(legacy:3.2.2); fi
+if [[ $platform == a5 ]]; then versions=(current:3.6.0 legacy:3.2.2 post2:3.2.2.post2); fi
+for pair in "${versions[@]}"; do
+  label=${pair%:*}
+  version=${pair#*:}
+  py=/workspace/gsa-1986-main-sync-20261218/env-ci/bin/python
+  src="$r/candidate"
+  manifest="$r/candidate-manifest.json"
+  compiler=
+  if [[ $version != 3.6.0 ]]; then py="$sdk/env-task/bin/python"; fi
+  if [[ $platform == a5 && $version != 3.6.0 ]]; then src="$r/integration-final"; manifest="$r/integration-final-manifest.json"; fi
+  if [[ $label == post2 ]]; then compiler="$sdk/review-p1-1985/compiler-3.2.2.post2"; fi
+  cd "$src"
+  export PYTHONPATH="$PWD:$compiler:$task_sdk/python/site-packages:$task_sdk/$task_arch-linux/python/site-packages:$TBE_IMPL_PATH"
+  "$py" - "$version" <<'PY'
+import importlib.metadata as m,sys
+assert m.version('triton-ascend')==sys.argv[1]
+PY
+  for bk in 32 64; do
+    for bv in 32 64; do
+      name="$label-bk$bk-bv$bv"
+      set +e
+      "$py" "$r/run_with_disk_budget_v2.py" --report "$records/$name-budget.json" --timeout 3600 --compiler-rss-gib 20 -- "$py" "$r/check_tile_config.py" --manifest "$manifest" --bk "$bk" --bv "$bv" --report "$records/$name.json" tests/ops/test_gsa.py::test_chunk_stages tests/ops/test_gsa.py::test_chunk_fp16_cancellation 'tests/ops/test_gsa.py::test_chunk[B2-T65-H2-HQ2-D32-V48-M32-gateNone-torch.bfloat16-checkpoint2-chunk64-state_v_firstTrue]' -v -ra --junitxml="$records/$name.xml" > "$records/$name.log" 2>&1
+      status=$?
+      set -e
+      printf '%s\n' "$status" > "$records/$name.exit"
+      [[ $status == 0 ]]
+    done
+  done
+done
+printf 'finished\n' > "$records/finished"

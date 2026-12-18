@@ -1,0 +1,19 @@
+{
+  "command": [
+    "/workspace/gsa-1986-main-sync-20261218/env-ci/bin/python",
+    "-m",
+    "pytest",
+    "tests/utils/test_env.py",
+    "-v",
+    "-ra",
+    "--junitxml=/workspace/gsa-review-scope-20261218/final-integration-records/host.xml"
+  ],
+  "child_pid": 56679,
+  "watchdog_sha256": "465d320d0d5118ec395935239da732263685f5b5a619df8e9c30b9df9fd682a8",
+  "child_returncode": -15,
+  "reason": "disk free budget exceeded",
+  "compiler_peak_rss_bytes": 0,
+  "last_compiler_command": null,
+  "compiler_rss_budget_gib": 20.0,
+  "elapsed_seconds": 0.005545370280742645
+}

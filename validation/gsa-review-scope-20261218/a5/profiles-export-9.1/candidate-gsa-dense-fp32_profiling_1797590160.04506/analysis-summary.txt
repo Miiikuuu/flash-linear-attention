@@ -1,0 +1,221 @@
+
+=== op_statistic top 15 (/workspace/gsa-review-scope-20261218/profiles-export-9.1/candidate-gsa-dense-fp32_profiling_1797590160.04506/a1166e839caf_365928_20261218103600046_ascend_pt/ASCEND_PROFILER_OUTPUT/op_statistic.csv) ===
+OP Type                                          Core              Count    Total(us)   Ratio%
+chunk_h_fwd_kernel                               AI_CORE               4        79.71   25.667
+chunk_h_bwd_kernel                               AI_CORE               2        46.27   14.899
+ZerosLike                                        AI_VECTOR_CORE       19       36.083   11.619
+chunk_gla_bwd_kernel_inter_npu                   AI_CORE               1       32.219   10.375
+chunk_gsa_bwd_kernel_dA                          AI_CORE               1       19.245    6.197
+chunk_gla_bwd_kernel_intra_npu                   AI_CORE               1       13.511    4.351
+chunk_local_cumsum_vector_kernel_npu             AI_VECTOR_CORE        3       11.188    3.603
+chunk_gla_bwd_kernel_dv_npu                      AI_CORE               1       10.884    3.505
+chunk_gsa_bwd_kernel_dqkvg                       AI_CORE               1        7.747    2.495
+chunk_gsa_bwd_kernel_intra_dvg                   AI_CORE               1        7.067    2.276
+chunk_gsa_fwd_kernel_intra                       AI_CORE               1        7.032    2.264
+chunk_gla_fwd_A_kernel_intra_sub_inter_npu       AI_CORE               1        6.442    2.074
+chunk_gla_fwd_kernel_o_npu                       AI_CORE               1         5.86    1.887
+Add                                              AI_VECTOR_CORE        2        5.699    1.835
+chunk_gla_fwd_A_kernel_intra_sub_intra_npu       AI_VECTOR_CORE        1        5.448    1.754
+
+=== kernel_details (/workspace/gsa-review-scope-20261218/profiles-export-9.1/candidate-gsa-dense-fp32_profiling_1797590160.04506/a1166e839caf_365928_20261218103600046_ascend_pt/ASCEND_PROFILER_OUTPUT/kernel_details.csv) ===
+columns present: ['aic_fixpipe_ratio', 'aic_fixpipe_time(us)', 'aic_icache_miss_rate', 'aic_mac_ratio', 'aic_mte1_ratio', 'aic_mte1_time(us)', 'aic_mte2_ratio', 'aic_mte2_time(us)', 'aic_mte3_ratio', 'aic_mte3_time(us)', 'aic_scalar_ratio', 'aic_scalar_time(us)', 'aiv_icache_miss_rate', 'aiv_mte2_ratio', 'aiv_mte2_time(us)', 'aiv_mte3_ratio', 'aiv_mte3_time(us)', 'aiv_scalar_ratio', 'aiv_scalar_time(us)', 'aiv_vec_ratio', 'cube_utilization(%)']
+
+  chunk_gla_bwd_kernel_inter_npu  Duration=32.219 us  core=AI_CORE
+    Cube(MAC): {'aic_mac_ratio': '0.047', 'cube_utilization(%)': '13.687'}
+    Vector: {'aiv_vec_ratio': '0.152'}
+    Scalar: {'aic_scalar_time(us)': '1.291', 'aic_scalar_ratio': '0.04', 'aiv_scalar_time(us)': '29.099', 'aiv_scalar_ratio': '0.912'}
+    MTE1: {'aic_mte1_time(us)': '0.297', 'aic_mte1_ratio': '0.009'}
+    MTE2: {'aic_mte2_time(us)': '1.388', 'aic_mte2_ratio': '0.043', 'aiv_mte2_time(us)': '28.726', 'aiv_mte2_ratio': '0.9'}
+    MTE3: {'aic_mte3_time(us)': '0.001', 'aic_mte3_ratio': '0.0', 'aiv_mte3_time(us)': '0.559', 'aiv_mte3_ratio': '0.018'}
+    Fixpipe: {'aic_fixpipe_time(us)': '0.3', 'aic_fixpipe_ratio': '0.009'}
+    L2/cache: {'aic_icache_miss_rate': '0.083', 'aiv_icache_miss_rate': '0.002'}
+
+  chunk_h_fwd_kernel  Duration=23.708 us  core=AI_CORE
+    Cube(MAC): {'aic_mac_ratio': '0.059', 'cube_utilization(%)': '6.911'}
+    Vector: {'aiv_vec_ratio': '0.882'}
+    Scalar: {'aic_scalar_time(us)': '1.158', 'aic_scalar_ratio': '0.049', 'aiv_scalar_time(us)': '5.52', 'aiv_scalar_ratio': '0.236'}
+    MTE1: {'aic_mte1_time(us)': '0.195', 'aic_mte1_ratio': '0.008'}
+    MTE2: {'aic_mte2_time(us)': '0.001', 'aic_mte2_ratio': '0.0', 'aiv_mte2_time(us)': '5.003', 'aiv_mte2_ratio': '0.213'}
+    MTE3: {'aic_mte3_time(us)': '0.001', 'aic_mte3_ratio': '0.0', 'aiv_mte3_time(us)': '0.565', 'aiv_mte3_ratio': '0.024'}
+    Fixpipe: {'aic_fixpipe_time(us)': '2.217', 'aic_fixpipe_ratio': '0.095'}
+    L2/cache: {'aic_icache_miss_rate': '0.085', 'aiv_icache_miss_rate': '0.014'}
+
+  chunk_h_fwd_kernel  Duration=23.632 us  core=AI_CORE
+    Cube(MAC): {'aic_mac_ratio': '0.059', 'cube_utilization(%)': '6.903'}
+    Vector: {'aiv_vec_ratio': '0.884'}
+    Scalar: {'aic_scalar_time(us)': '1.129', 'aic_scalar_ratio': '0.049', 'aiv_scalar_time(us)': '5.523', 'aiv_scalar_ratio': '0.237'}
+    MTE1: {'aic_mte1_time(us)': '0.195', 'aic_mte1_ratio': '0.008'}
+    MTE2: {'aic_mte2_time(us)': '0.001', 'aic_mte2_ratio': '0.0', 'aiv_mte2_time(us)': '4.681', 'aiv_mte2_ratio': '0.201'}
+    MTE3: {'aic_mte3_time(us)': '0.001', 'aic_mte3_ratio': '0.0', 'aiv_mte3_time(us)': '0.483', 'aiv_mte3_ratio': '0.021'}
+    Fixpipe: {'aic_fixpipe_time(us)': '2.254', 'aic_fixpipe_ratio': '0.097'}
+    L2/cache: {'aic_icache_miss_rate': '0.083', 'aiv_icache_miss_rate': '0.015'}
+
+  chunk_h_bwd_kernel  Duration=23.36 us  core=AI_CORE
+    Cube(MAC): {'aic_mac_ratio': '0.06', 'cube_utilization(%)': '6.931'}
+    Vector: {'aiv_vec_ratio': '0.567'}
+    Scalar: {'aic_scalar_time(us)': '1.063', 'aic_scalar_ratio': '0.046', 'aiv_scalar_time(us)': '10.345', 'aiv_scalar_ratio': '0.448'}
+    MTE1: {'aic_mte1_time(us)': '0.195', 'aic_mte1_ratio': '0.008'}
+    MTE2: {'aic_mte2_time(us)': '0.001', 'aic_mte2_ratio': '0.0', 'aiv_mte2_time(us)': '8.673', 'aiv_mte2_ratio': '0.376'}
+    MTE3: {'aic_mte3_time(us)': '0.001', 'aic_mte3_ratio': '0.0', 'aiv_mte3_time(us)': '0.506', 'aiv_mte3_ratio': '0.022'}
+    Fixpipe: {'aic_fixpipe_time(us)': '0.235', 'aic_fixpipe_ratio': '0.01'}
+    L2/cache: {'aic_icache_miss_rate': '0.096', 'aiv_icache_miss_rate': '0.009'}
+
+  chunk_h_bwd_kernel  Duration=22.91 us  core=AI_CORE
+    Cube(MAC): {'aic_mac_ratio': '0.06', 'cube_utilization(%)': '6.955'}
+    Vector: {'aiv_vec_ratio': '0.927'}
+    Scalar: {'aic_scalar_time(us)': '1.141', 'aic_scalar_ratio': '0.05', 'aiv_scalar_time(us)': '5.849', 'aiv_scalar_ratio': '0.258'}
+    MTE1: {'aic_mte1_time(us)': '0.194', 'aic_mte1_ratio': '0.009'}
+    MTE2: {'aic_mte2_time(us)': '0.001', 'aic_mte2_ratio': '0.0', 'aiv_mte2_time(us)': '5.248', 'aiv_mte2_ratio': '0.232'}
+    MTE3: {'aic_mte3_time(us)': '0.001', 'aic_mte3_ratio': '0.0', 'aiv_mte3_time(us)': '0.513', 'aiv_mte3_ratio': '0.023'}
+    Fixpipe: {'aic_fixpipe_time(us)': '0.234', 'aic_fixpipe_ratio': '0.01'}
+    L2/cache: {'aic_icache_miss_rate': '0.07', 'aiv_icache_miss_rate': '0.016'}
+
+  chunk_gsa_bwd_kernel_dA  Duration=19.245 us  core=AI_CORE
+    Cube(MAC): {'aic_mac_ratio': '0.026', 'cube_utilization(%)': '28.949'}
+    Vector: {'aiv_vec_ratio': '0.78'}
+    Scalar: {'aic_scalar_time(us)': '6.527', 'aic_scalar_ratio': '0.344', 'aiv_scalar_time(us)': '5.633', 'aiv_scalar_ratio': '0.297'}
+    MTE1: {'aic_mte1_time(us)': '0.112', 'aic_mte1_ratio': '0.006'}
+    MTE2: {'aic_mte2_time(us)': '0.004', 'aic_mte2_ratio': '0.0', 'aiv_mte2_time(us)': '2.85', 'aiv_mte2_ratio': '0.15'}
+    MTE3: {'aic_mte3_time(us)': '0.004', 'aic_mte3_ratio': '0.0', 'aiv_mte3_time(us)': '0.335', 'aiv_mte3_ratio': '0.018'}
+    Fixpipe: {'aic_fixpipe_time(us)': '0.105', 'aic_fixpipe_ratio': '0.006'}
+    L2/cache: {'aic_icache_miss_rate': '0.07', 'aiv_icache_miss_rate': '0.021'}
+
+  chunk_h_fwd_kernel  Duration=16.268 us  core=AI_CORE
+    Cube(MAC): {'aic_mac_ratio': '0.087', 'cube_utilization(%)': '6.799'}
+    Vector: {'aiv_vec_ratio': '0.827'}
+    Scalar: {'aic_scalar_time(us)': '1.211', 'aic_scalar_ratio': '0.076', 'aiv_scalar_time(us)': '10.027', 'aiv_scalar_ratio': '0.628'}
+    MTE1: {'aic_mte1_time(us)': '0.197', 'aic_mte1_ratio': '0.012'}
+    MTE2: {'aic_mte2_time(us)': '0.001', 'aic_mte2_ratio': '0.0', 'aiv_mte2_time(us)': '9.183', 'aiv_mte2_ratio': '0.575'}
+    MTE3: {'aic_mte3_time(us)': '0.001', 'aic_mte3_ratio': '0.0', 'aiv_mte3_time(us)': '0.568', 'aiv_mte3_ratio': '0.036'}
+    Fixpipe: {'aic_fixpipe_time(us)': '1.99', 'aic_fixpipe_ratio': '0.125'}
+    L2/cache: {'aic_icache_miss_rate': '0.09', 'aiv_icache_miss_rate': '0.008'}
+
+  chunk_h_fwd_kernel  Duration=16.102 us  core=AI_CORE
+    Cube(MAC): {'aic_mac_ratio': '0.088', 'cube_utilization(%)': '6.769'}
+    Vector: {'aiv_vec_ratio': '0.831'}
+    Scalar: {'aic_scalar_time(us)': '1.067', 'aic_scalar_ratio': '0.068', 'aiv_scalar_time(us)': '9.818', 'aiv_scalar_ratio': '0.625'}
+    MTE1: {'aic_mte1_time(us)': '0.197', 'aic_mte1_ratio': '0.013'}
+    MTE2: {'aic_mte2_time(us)': '0.001', 'aic_mte2_ratio': '0.0', 'aiv_mte2_time(us)': '9.303', 'aiv_mte2_ratio': '0.592'}
+    MTE3: {'aic_mte3_time(us)': '0.001', 'aic_mte3_ratio': '0.0', 'aiv_mte3_time(us)': '0.642', 'aiv_mte3_ratio': '0.041'}
+    Fixpipe: {'aic_fixpipe_time(us)': '1.955', 'aic_fixpipe_ratio': '0.125'}
+    L2/cache: {'aic_icache_miss_rate': '0.079', 'aiv_icache_miss_rate': '0.009'}
+
+  chunk_gla_bwd_kernel_intra_npu  Duration=13.511 us  core=AI_CORE
+    Cube(MAC): {'aic_mac_ratio': '0.039', 'cube_utilization(%)': '30.247'}
+    Vector: {'aiv_vec_ratio': '0.503'}
+    Scalar: {'aic_scalar_time(us)': '2.547', 'aic_scalar_ratio': '0.193', 'aiv_scalar_time(us)': '8.25', 'aiv_scalar_ratio': '0.623'}
+    MTE1: {'aic_mte1_time(us)': '0.167', 'aic_mte1_ratio': '0.013'}
+    MTE2: {'aic_mte2_time(us)': '0.677', 'aic_mte2_ratio': '0.051', 'aiv_mte2_time(us)': '6.784', 'aiv_mte2_ratio': '0.512'}
+    MTE3: {'aic_mte3_time(us)': '0.002', 'aic_mte3_ratio': '0.0', 'aiv_mte3_time(us)': '0.437', 'aiv_mte3_ratio': '0.033'}
+    Fixpipe: {'aic_fixpipe_time(us)': '0.114', 'aic_fixpipe_ratio': '0.009'}
+    L2/cache: {'aic_icache_miss_rate': '0.001', 'aiv_icache_miss_rate': '0.062'}
+
+  chunk_gla_bwd_kernel_dv_npu  Duration=10.884 us  core=AI_CORE
+    Cube(MAC): {'aic_mac_ratio': '0.044', 'cube_utilization(%)': '49.603'}
+    Vector: {'aiv_vec_ratio': '0.688'}
+    Scalar: {'aic_scalar_time(us)': '1.681', 'aic_scalar_ratio': '0.159', 'aiv_scalar_time(us)': '7.3', 'aiv_scalar_ratio': '0.691'}
+    MTE1: {'aic_mte1_time(us)': '0.149', 'aic_mte1_ratio': '0.014'}
+    MTE2: {'aic_mte2_time(us)': '0.291', 'aic_mte2_ratio': '0.028', 'aiv_mte2_time(us)': '7.127', 'aiv_mte2_ratio': '0.675'}
+    MTE3: {'aic_mte3_time(us)': '0.001', 'aic_mte3_ratio': '0.0', 'aiv_mte3_time(us)': '0.184', 'aiv_mte3_ratio': '0.017'}
+    Fixpipe: {'aic_fixpipe_time(us)': '0.236', 'aic_fixpipe_ratio': '0.022'}
+    L2/cache: {'aic_icache_miss_rate': '0.037', 'aiv_icache_miss_rate': '0.011'}
+
+  chunk_gsa_bwd_kernel_dqkvg  Duration=7.747 us  core=AI_CORE
+    Cube(MAC): {'aic_mac_ratio': '0.56', 'cube_utilization(%)': '12.609'}
+    Vector: {'aiv_vec_ratio': '0.236'}
+    Scalar: {'aic_scalar_time(us)': '1.374', 'aic_scalar_ratio': '0.186', 'aiv_scalar_time(us)': '1.8', 'aiv_scalar_ratio': '0.243'}
+    MTE1: {'aic_mte1_time(us)': '0.646', 'aic_mte1_ratio': '0.087'}
+    MTE2: {'aic_mte2_time(us)': '1.065', 'aic_mte2_ratio': '0.144', 'aiv_mte2_time(us)': '1.341', 'aiv_mte2_ratio': '0.181'}
+    MTE3: {'aic_mte3_time(us)': '0.001', 'aic_mte3_ratio': '0.0', 'aiv_mte3_time(us)': '1.19', 'aiv_mte3_ratio': '0.16'}
+    Fixpipe: {'aic_fixpipe_time(us)': '5.255', 'aic_fixpipe_ratio': '0.71'}
+    L2/cache: {'aic_icache_miss_rate': '0.005', 'aiv_icache_miss_rate': '0.048'}
+
+  chunk_gsa_bwd_kernel_intra_dvg  Duration=7.067 us  core=AI_CORE
+    Cube(MAC): {'aic_mac_ratio': '0.045', 'cube_utilization(%)': '24.792'}
+    Vector: {'aiv_vec_ratio': '0.45'}
+    Scalar: {'aic_scalar_time(us)': '3.0', 'aic_scalar_ratio': '0.446', 'aiv_scalar_time(us)': '4.058', 'aiv_scalar_ratio': '0.602'}
+    MTE1: {'aic_mte1_time(us)': '0.1', 'aic_mte1_ratio': '0.015'}
+    MTE2: {'aic_mte2_time(us)': '0.426', 'aic_mte2_ratio': '0.063', 'aiv_mte2_time(us)': '2.78', 'aiv_mte2_ratio': '0.412'}
+    MTE3: {'aic_mte3_time(us)': '0.003', 'aic_mte3_ratio': '0.0', 'aiv_mte3_time(us)': '0.177', 'aiv_mte3_ratio': '0.026'}
+    Fixpipe: {'aic_fixpipe_time(us)': '0.07', 'aic_fixpipe_ratio': '0.01'}
+    L2/cache: {'aic_icache_miss_rate': '0.084', 'aiv_icache_miss_rate': '0.019'}
+
+  chunk_gsa_fwd_kernel_intra  Duration=7.032 us  core=AI_CORE
+    Cube(MAC): {'aic_mac_ratio': '0.047', 'cube_utilization(%)': '24.306'}
+    Vector: {'aiv_vec_ratio': '0.323'}
+    Scalar: {'aic_scalar_time(us)': '3.308', 'aic_scalar_ratio': '0.495', 'aiv_scalar_time(us)': '4.177', 'aiv_scalar_ratio': '0.623'}
+    MTE1: {'aic_mte1_time(us)': '0.102', 'aic_mte1_ratio': '0.015'}
+    MTE2: {'aic_mte2_time(us)': '0.433', 'aic_mte2_ratio': '0.065', 'aiv_mte2_time(us)': '2.99', 'aiv_mte2_ratio': '0.446'}
+    MTE3: {'aic_mte3_time(us)': '0.003', 'aic_mte3_ratio': '0.0', 'aiv_mte3_time(us)': '0.164', 'aiv_mte3_ratio': '0.025'}
+    Fixpipe: {'aic_fixpipe_time(us)': '0.071', 'aic_fixpipe_ratio': '0.011'}
+    L2/cache: {'aic_icache_miss_rate': '0.089', 'aiv_icache_miss_rate': '0.015'}
+
+  chunk_gla_fwd_A_kernel_intra_sub_inter_npu  Duration=6.442 us  core=AI_CORE
+    Cube(MAC): {'aic_mac_ratio': '0.036', 'cube_utilization(%)': '62.73'}
+    Vector: {'aiv_vec_ratio': '0.104'}
+    Scalar: {'aic_scalar_time(us)': '2.818', 'aic_scalar_ratio': '0.461', 'aiv_scalar_time(us)': '3.825', 'aiv_scalar_ratio': '0.624'}
+    MTE1: {'aic_mte1_time(us)': '0.05', 'aic_mte1_ratio': '0.008'}
+    MTE2: {'aic_mte2_time(us)': '0.002', 'aic_mte2_ratio': '0.0', 'aiv_mte2_time(us)': '1.43', 'aiv_mte2_ratio': '0.233'}
+    MTE3: {'aic_mte3_time(us)': '0.002', 'aic_mte3_ratio': '0.0', 'aiv_mte3_time(us)': '0.101', 'aiv_mte3_ratio': '0.016'}
+    Fixpipe: {'aic_fixpipe_time(us)': '0.234', 'aic_fixpipe_ratio': '0.038'}
+    L2/cache: {'aic_icache_miss_rate': '0.049', 'aiv_icache_miss_rate': '0.068'}
+
+  chunk_gla_fwd_kernel_o_npu  Duration=5.86 us  core=AI_CORE
+    Cube(MAC): {'aic_mac_ratio': '0.08', 'cube_utilization(%)': '40.079'}
+    Vector: {'aiv_vec_ratio': '0.122'}
+    Scalar: {'aic_scalar_time(us)': '3.53', 'aic_scalar_ratio': '0.633', 'aiv_scalar_time(us)': '4.287', 'aiv_scalar_ratio': '0.764'}
+    MTE1: {'aic_mte1_time(us)': '0.076', 'aic_mte1_ratio': '0.014'}
+    MTE2: {'aic_mte2_time(us)': '0.149', 'aic_mte2_ratio': '0.027', 'aiv_mte2_time(us)': '0.265', 'aiv_mte2_ratio': '0.047'}
+    MTE3: {'aic_mte3_time(us)': '0.003', 'aic_mte3_ratio': '0.001', 'aiv_mte3_time(us)': '0.052', 'aiv_mte3_ratio': '0.009'}
+    Fixpipe: {'aic_fixpipe_time(us)': '0.09', 'aic_fixpipe_ratio': '0.016'}
+    L2/cache: {'aic_icache_miss_rate': '0.078', 'aiv_icache_miss_rate': '0.101'}
+
+  chunk_gla_fwd_A_kernel_intra_sub_intra_npu  Duration=5.448 us  core=AI_VECTOR_CORE
+    Cube(MAC): {'aic_mac_ratio': '0.0', 'cube_utilization(%)': '0'}
+    Vector: {'aiv_vec_ratio': '0.602'}
+    Scalar: {'aic_scalar_time(us)': '0.0', 'aic_scalar_ratio': '0.0', 'aiv_scalar_time(us)': '3.082', 'aiv_scalar_ratio': '0.597'}
+    MTE1: {'aic_mte1_time(us)': '0.0', 'aic_mte1_ratio': '0.0'}
+    MTE2: {'aic_mte2_time(us)': '0.0', 'aic_mte2_ratio': '0.0', 'aiv_mte2_time(us)': '2.698', 'aiv_mte2_ratio': '0.523'}
+    MTE3: {'aic_mte3_time(us)': '0.0', 'aic_mte3_ratio': '0.0', 'aiv_mte3_time(us)': '1.942', 'aiv_mte3_ratio': '0.376'}
+    Fixpipe: {'aic_fixpipe_time(us)': '0.0', 'aic_fixpipe_ratio': '0.0'}
+    L2/cache: {'aic_icache_miss_rate': '0.0', 'aiv_icache_miss_rate': '0.061'}
+
+  chunk_gsa_fwd_kernel_inter  Duration=4.653 us  core=AI_CORE
+    Cube(MAC): {'aic_mac_ratio': '0.288', 'cube_utilization(%)': '22.155'}
+    Vector: {'aiv_vec_ratio': '0.153'}
+    Scalar: {'aic_scalar_time(us)': '1.449', 'aic_scalar_ratio': '0.332', 'aiv_scalar_time(us)': '1.487', 'aiv_scalar_ratio': '0.339'}
+    MTE1: {'aic_mte1_time(us)': '0.206', 'aic_mte1_ratio': '0.047'}
+    MTE2: {'aic_mte2_time(us)': '0.47', 'aic_mte2_ratio': '0.108', 'aiv_mte2_time(us)': '0.427', 'aiv_mte2_ratio': '0.097'}
+    MTE3: {'aic_mte3_time(us)': '0.001', 'aic_mte3_ratio': '0.0', 'aiv_mte3_time(us)': '0.65', 'aiv_mte3_ratio': '0.148'}
+    Fixpipe: {'aic_fixpipe_time(us)': '1.934', 'aic_fixpipe_ratio': '0.443'}
+    L2/cache: {'aic_icache_miss_rate': '0.066', 'aiv_icache_miss_rate': '0.132'}
+
+  softmax_fwd_kernel  Duration=4.229 us  core=AI_VECTOR_CORE
+    Cube(MAC): {'aic_mac_ratio': '0.0', 'cube_utilization(%)': '0'}
+    Vector: {'aiv_vec_ratio': '0.304'}
+    Scalar: {'aic_scalar_time(us)': '0.0', 'aic_scalar_ratio': '0.0', 'aiv_scalar_time(us)': '1.786', 'aiv_scalar_ratio': '0.454'}
+    MTE1: {'aic_mte1_time(us)': '0.0', 'aic_mte1_ratio': '0.0'}
+    MTE2: {'aic_mte2_time(us)': '0.0', 'aic_mte2_ratio': '0.0', 'aiv_mte2_time(us)': '0.987', 'aiv_mte2_ratio': '0.251'}
+    MTE3: {'aic_mte3_time(us)': '0.0', 'aic_mte3_ratio': '0.0', 'aiv_mte3_time(us)': '0.873', 'aiv_mte3_ratio': '0.222'}
+    Fixpipe: {'aic_fixpipe_time(us)': '0.0', 'aic_fixpipe_ratio': '0.0'}
+    L2/cache: {'aic_icache_miss_rate': '0.0', 'aiv_icache_miss_rate': '0.046'}
+
+  chunk_local_cumsum_vector_kernel_npu  Duration=3.86 us  core=AI_VECTOR_CORE
+    Cube(MAC): {'aic_mac_ratio': '0.0', 'cube_utilization(%)': '0'}
+    Vector: {'aiv_vec_ratio': '0.476'}
+    Scalar: {'aic_scalar_time(us)': '0.0', 'aic_scalar_ratio': '0.0', 'aiv_scalar_time(us)': '0.949', 'aiv_scalar_ratio': '0.264'}
+    MTE1: {'aic_mte1_time(us)': '0.0', 'aic_mte1_ratio': '0.0'}
+    MTE2: {'aic_mte2_time(us)': '0.0', 'aic_mte2_ratio': '0.0', 'aiv_mte2_time(us)': '0.191', 'aiv_mte2_ratio': '0.053'}
+    MTE3: {'aic_mte3_time(us)': '0.0', 'aic_mte3_ratio': '0.0', 'aiv_mte3_time(us)': '0.282', 'aiv_mte3_ratio': '0.078'}
+    Fixpipe: {'aic_fixpipe_time(us)': '0.0', 'aic_fixpipe_ratio': '0.0'}
+    L2/cache: {'aic_icache_miss_rate': '0.0', 'aiv_icache_miss_rate': '0.111'}
+
+  softmax_bwd_kernel  Duration=3.786 us  core=AI_VECTOR_CORE
+    Cube(MAC): {'aic_mac_ratio': '0.0', 'cube_utilization(%)': '0'}
+    Vector: {'aiv_vec_ratio': '0.286'}
+    Scalar: {'aic_scalar_time(us)': '0.0', 'aic_scalar_ratio': '0.0', 'aiv_scalar_time(us)': '1.212', 'aiv_scalar_ratio': '0.342'}
+    MTE1: {'aic_mte1_time(us)': '0.0', 'aic_mte1_ratio': '0.0'}
+    MTE2: {'aic_mte2_time(us)': '0.0', 'aic_mte2_ratio': '0.0', 'aiv_mte2_time(us)': '1.041', 'aiv_mte2_ratio': '0.294'}
+    MTE3: {'aic_mte3_time(us)': '0.0', 'aic_mte3_ratio': '0.0', 'aiv_mte3_time(us)': '0.815', 'aiv_mte3_ratio': '0.23'}
+    Fixpipe: {'aic_fixpipe_time(us)': '0.0', 'aic_fixpipe_ratio': '0.0'}
+    L2/cache: {'aic_icache_miss_rate': '0.0', 'aiv_icache_miss_rate': '0.044'}

@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ulimit -c 0
+r=$1
+sdk=$2
+py=$3
+cache=$4
+[[ $(cat "$r/original-large.exit") == 0 ]]
+source "$sdk/task-cann-env-v5.sh" "$sdk"
+export LC_ALL=C.UTF-8 FLA_CI_ENV=0 TRITON_F32_DEFAULT=ieee ASCEND_RT_VISIBLE_DEVICES=0
+export MAX_JOBS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+export TMPDIR="$r/tmp" TRITON_CACHE_DIR="$cache" REVIEW_ROOT="$r"
+unset TRITON_INTERPRET FLA_DISABLE_BACKEND_DISPATCH SKIP_TEST_CHUNK_VARLEN ASCEND_LAUNCH_BLOCKING
+records="$r/layer-state-diagnostic-records"
+mkdir "$records"
+npu-smi info > "$records/npu-before.txt"
+for snapshot in base candidate; do
+  cd "$r/$snapshot"
+  [[ ! -e tests/ops/test_review_layer_state_diagnostic.py ]]
+  cp "$r/test_review_layer_state_diagnostic.py" tests/ops/test_review_layer_state_diagnostic.py
+  export REVIEW_SNAPSHOT="$snapshot"
+  export PYTHONPATH="$PWD:$r:$task_sdk/python/site-packages:$task_sdk/$task_arch-linux/python/site-packages:$TBE_IMPL_PATH"
+  set +e
+  "$py" "$r/run_with_disk_budget_v2.py" --report "$records/$snapshot-budget.json" --timeout 3600 --compiler-rss-gib 20 -- "$py" -m pytest tests/ops/test_review_layer_state_diagnostic.py -v -ra --junitxml="$records/$snapshot.xml" > "$records/$snapshot.log" 2>&1
+  status=$?
+  set -e
+  printf '%s\n' "$status" > "$records/$snapshot.exit"
+  [[ $status == 0 || $status == 1 ]]
+done
+npu-smi info > "$records/npu-after.txt"
+printf 'finished\n' > "$records/finished"

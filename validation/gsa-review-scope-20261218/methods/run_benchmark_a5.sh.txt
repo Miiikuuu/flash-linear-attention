@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ulimit -c 0
+r=$1
+sdk=$2
+py=$3
+cache=$4
+while [[ ! -f "$r/common-dv-review.exit" ]]; do sleep 10; done
+[[ $(cat "$r/common-dv-review.exit") == 0 && -f "$r/common-dv-review-records/finished" ]]
+source "$sdk/task-cann-env-v5.sh" "$sdk"
+export LC_ALL=C.UTF-8 FLA_CI_ENV=0 TRITON_F32_DEFAULT=ieee ASCEND_RT_VISIBLE_DEVICES=0
+export MAX_JOBS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+export TMPDIR="$r/tmp" TRITON_CACHE_DIR="$cache"
+unset TRITON_INTERPRET FLA_DISABLE_BACKEND_DISPATCH SKIP_TEST_CHUNK_VARLEN ASCEND_LAUNCH_BLOCKING
+mkdir "$r/benchmark-records"
+"$py" - "$r" <<'PY' > "$r/benchmark-records/gate-receipt.json"
+import json,sys,hashlib,xml.etree.ElementTree as ET
+from pathlib import Path
+r=Path(sys.argv[1]);report={}
+for sub,groups in [('candidate-records',{'p1':(2,0),'targeted':(15,0),'host':(12,0),'gsa':(76,5),'gla':(45,0),'states':(8,0)}),('final-integration-records',{'integration':(18,0),'callers':(24,0)})]:
+ for group,(total,skips) in groups.items():
+  d=r/sub;assert (d/f'{group}.exit').read_text().strip()=='0'
+  budget=json.loads((d/f'{group}-budget.json').read_text())
+  assert budget['reason'] is None and budget['child_returncode']==0,budget
+  cases=ET.parse(d/f'{group}.xml').findall('.//testcase')
+  actual_skips=sum(c.find('skipped') is not None for c in cases)
+  assert len(cases)==total and actual_skips==skips,(group,len(cases),actual_skips)
+  assert not any(c.find(t) is not None for c in cases for t in ['failure','error'])
+  report[group]={'passed':total-skips,'skipped':skips,'xml_sha256':hashlib.sha256((d/f'{group}.xml').read_bytes()).hexdigest()}
+report['benchmark_harness_sha256']={p:hashlib.sha256((r/p).read_bytes()).hexdigest() for p in ['benchmark_contract.py','test_review_benchmark_gate.py','measure_contract.py','profile_workload.py','run_benchmark_a5.sh']}
+print(json.dumps(report,indent=2))
+PY
+if [[ ! -d "$r/base" ]]; then "$py" "$r/unpack_snapshot.py" "$r/base.tar.gz" "$r/base" "$r/candidate"; fi
+for snapshot in base candidate; do
+  [[ ! -e "$r/$snapshot/tests/ops/test_review_benchmark_gate.py" ]]
+  cp "$r/test_review_benchmark_gate.py" "$r/$snapshot/tests/ops/test_review_benchmark_gate.py"
+  cd "$r/$snapshot"
+  export PYTHONPATH="$PWD:$r:$task_sdk/python/site-packages:$task_sdk/$task_arch-linux/python/site-packages:$TBE_IMPL_PATH"
+  "$py" - "$r/$snapshot-manifest.json" <<'PY' > "$r/benchmark-records/$snapshot-environment.json"
+import hashlib,importlib.metadata as m,json,sys,os
+from pathlib import Path
+import torch,torch_npu,fla
+from fla.utils import IS_NPU
+manifest=json.loads(Path(sys.argv[1]).read_text());assert IS_NPU
+assert Path(fla.__file__).resolve()==Path.cwd()/'fla/__init__.py'
+assert all(hashlib.sha256(Path(p).read_bytes()).hexdigest()==h for p,h in manifest['files'].items())
+assert m.version('triton-ascend')=='3.6.0'
+print(json.dumps({'revision':manifest['revision'],'source_sha256':manifest['files'],'overlay_sha256':hashlib.sha256(Path('tests/ops/test_review_benchmark_gate.py').read_bytes()).hexdigest(),'versions':{p:m.version(p) for p in ['torch','torch-npu','triton-ascend']},'device':torch.npu.get_device_name(0),'flags':{p:os.environ.get(p) for p in ['FLA_CI_ENV','TRITON_F32_DEFAULT','TRITON_INTERPRET','FLA_DISABLE_BACKEND_DISPATCH']},'loaded_libraries':sorted({line.split()[-1] for line in Path('/proc/self/maps').read_text().splitlines() if any(k in line for k in ['libascendcl.so','libhccl.so','libruntime.so','libtorch_npu.so'])})},indent=2))
+PY
+  set +e
+  "$py" "$r/run_with_disk_budget_v2.py" --report "$r/benchmark-records/$snapshot-gate-budget.json" --timeout 7200 --compiler-rss-gib 20 -- "$py" -m pytest tests/ops/test_review_benchmark_gate.py -v -ra --junitxml="$r/benchmark-records/$snapshot-gate.xml" > "$r/benchmark-records/$snapshot-gate.log" 2>&1
+  status=$?
+  set -e
+  printf '%s\n' "$status" > "$r/benchmark-records/$snapshot-gate.exit"
+  if [[ $snapshot == candidate ]]; then [[ $status == 0 ]]; fi
+done
+npu-smi info > "$r/benchmark-records/npu-before-timing.txt"
+for pair in base:a candidate:a candidate:b base:b; do
+  snapshot=${pair%:*}
+  round=${pair#*:}
+  cd "$r/$snapshot"
+  export PYTHONPATH="$PWD:$r:$task_sdk/python/site-packages:$task_sdk/$task_arch-linux/python/site-packages:$TBE_IMPL_PATH"
+  "$py" "$r/run_with_disk_budget_v2.py" --report "$r/benchmark-records/$snapshot-$round-budget.json" --timeout 3600 --compiler-rss-gib 20 -- "$py" "$r/measure_contract.py" "$r" "$snapshot" "$round" > "$r/benchmark-records/$snapshot-$round.log" 2>&1
+done
+npu-smi info > "$r/benchmark-records/npu-after-timing.txt"
+printf 'finished\n' > "$r/benchmark-records/timing-finished"
+for snapshot in base candidate; do
+  for case in gsa-dense-fp32 gla-dense-fp32; do
+    if [[ $snapshot == base ]]; then
+      "$py" - "$r/benchmark-records/base-gate.xml" "$case" <<'PY' || continue
+import sys,xml.etree.ElementTree as ET
+case=next(c for c in ET.parse(sys.argv[1]).findall('.//testcase') if c.attrib['name'].endswith('['+sys.argv[2]+']'))
+sys.exit(any(case.find(t) is not None for t in ['failure','error','skipped']))
+PY
+    fi
+    cd "$r/$snapshot"
+    export PYTHONPATH="$PWD:$r:$task_sdk/python/site-packages:$task_sdk/$task_arch-linux/python/site-packages:$TBE_IMPL_PATH"
+    export REVIEW_PROFILE_CASE="$case"
+    "$py" "$r/run_with_disk_budget_v2.py" --report "$r/benchmark-records/profile-$snapshot-$case-budget.json" --timeout 1800 --compiler-rss-gib 20 -- "$py" .agents/skills/fla-ascend-performance/scripts/profile_npu.py --name "$snapshot-$case" --out-dir "$r/profiles" --metrics PipeUtilization --analyze --kernel-filter "chunk_${case%%-*}" --exec-file "$r/profile_workload.py" > "$r/benchmark-records/profile-$snapshot-$case.log" 2>&1
+  done
+done
+printf 'finished\n' > "$r/benchmark-records/finished"

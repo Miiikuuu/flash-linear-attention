@@ -1,0 +1,17 @@
+{
+  "acceptance_complete": false,
+  "source": "15cde9b40dcb28b63b0f80427c9b038db9f9607f",
+  "pending_groups": {
+    "a2-legacy-full": "Additional3.2.2 full suite and integration are running; current3.6.0 qualification is complete.",
+    "a2-legacy-tiles": "Queued after additional legacy full suite.",
+    "a2-original-large": "Queued after legacy tiles.",
+    "a3-original-large": "Waits for unrelated SEER/VLLM jobs/NPU to be idle; existing3.2.2 normal core/configuration gates complete."
+  },
+  "unresolved": [
+    "BF16 scale1/layer-projection/random-FP32-initial-state stress fails original0.005 on base and candidate; no passing full-layer claim.",
+    "Fresh15c H100/CUDA full matrix not verified; no queued controller ticket polled or retried.",
+    "Additional A2 legacy/large and A3 large supplemental groups pending in this frozen snapshot.",
+    "Maintainer large-change signoff, merge and task-owner acceptance outstanding."
+  ],
+  "scope": "Review-fix record snapshot; completed normal three-platform124core+5originalskips, integration and legacy950 boundaries checked. Pending supplemental results are not counted as passed."
+}

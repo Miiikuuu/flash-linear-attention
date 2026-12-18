@@ -1,0 +1,128 @@
+# Copyright (c) 2023-2026, Songlin Yang, Yu Zhang, Zhiyuan Li
+#
+# This source code is licensed under the MIT license found in the
+# LICENSE file in the root directory of this source tree.
+# For a list of all contributors, visit:
+#   https://github.com/fla-org/flash-linear-attention/graphs/contributors
+
+"""Frozen public-entry benchmark contracts shared by qualification, timing and profiling."""
+import hashlib
+import os
+
+import torch
+from fla.ops.gla import chunk_gla
+from fla.ops.gla.naive import naive_recurrent_gla
+from fla.ops.gsa import chunk_gsa
+from fla.ops.gsa.naive import naive_recurrent_gsa
+from fla.utils import IS_NPU, assert_close, device
+
+CASES = {
+    'gsa-dense-fp16': ('gsa', torch.float16, False),
+    'gsa-packed-fp16': ('gsa', torch.float16, True),
+    'gsa-dense-fp32': ('gsa', torch.float32, False),
+    'gsa-packed-fp32': ('gsa', torch.float32, True),
+    'gla-dense-fp32': ('gla', torch.float32, False),
+    'gla-packed-fp32': ('gla', torch.float32, True),
+}
+
+
+class Workload:
+    def __init__(self, name):
+        assert IS_NPU and os.environ['FLA_CI_ENV'] == '0' and os.environ['TRITON_F32_DEFAULT'] == 'ieee'
+        assert not os.environ.get('TRITON_INTERPRET') and not os.environ.get('FLA_DISABLE_BACKEND_DISPATCH')
+        torch.manual_seed(42)
+        self.name = name
+        self.kind, self.dtype, self.packed = CASES[name]
+        self.offsets = [0, 64, 128] if self.packed else [0, 128]
+        self.cu = torch.tensor(self.offsets, device=device, dtype=torch.int32) if self.packed else None
+        count = len(self.offsets) - 1
+        q = torch.randn(1, 128, 2, 64, dtype=self.dtype)
+        k = torch.randn_like(q)
+        v = torch.randn_like(q)
+        if self.kind == 'gsa':
+            s = torch.randn_like(q)
+            g = (torch.nn.functional.logsigmoid(torch.randn_like(s).float()) / 8).to(self.dtype)
+            values = [q, k, v, s, g, torch.randn(count, 2, 64, 64), torch.randn(count, 2, 64, 64)]
+            self.names = ['q', 'k', 'v', 's', 'g', 'hk0', 'hv0']
+        else:
+            g = torch.nn.functional.logsigmoid(torch.randn_like(q)) / 8
+            values = [q, k, v, g, torch.randn(count, 2, 64, 64)]
+            self.names = ['q', 'k', 'v', 'g', 'h0']
+        if self.packed:
+            start = 5 if self.kind == 'gsa' else 4
+            values[start:] = [x.transpose(-1, -2).contiguous() for x in values[start:]]
+        self.inputs = tuple(x.to(device).detach().requires_grad_() for x in values)
+        self.weights = (torch.randn_like(v).to(device), *(torch.randn_like(x).to(device) for x in values[-(2 if self.kind == 'gsa' else 1):]))
+        self.metadata = {
+            'case': name, 'entry': 'chunk_gsa' if self.kind == 'gsa' else 'chunk_gla',
+            'B': 1, 'T': 128, 'H': 2, 'HQ': 2, 'K': 64, 'V': 64,
+            'M': 64 if self.kind == 'gsa' else None, 'dtype': str(self.dtype),
+            'offsets': self.offsets if self.packed else None, 'state_v_first': self.packed,
+            'gate_logit_normalizer': 8, 'seed': 42,
+            'input_sha256': {n: self.digest(x) for n, x in zip(self.names, self.inputs)},
+            'upstream_gradient_sha256': [self.digest(x) for x in self.weights],
+        }
+
+    @staticmethod
+    def digest(x):
+        return hashlib.sha256(x.detach().cpu().contiguous().numpy().tobytes()).hexdigest()
+
+    def forward(self):
+        if self.kind == 'gsa':
+            q, k, v, s, g, hk0, hv0 = self.inputs
+            out, states = chunk_gsa(
+                q=q, k=k, v=v, s=s, g=g, initial_state=(hk0, hv0),
+                output_final_state=True, state_v_first=self.packed, cu_seqlens=self.cu,
+            )
+            return (out, *states)
+        q, k, v, g, h0 = self.inputs
+        out, state = chunk_gla(
+            q=q, k=k, v=v, g=g, initial_state=h0,
+            output_final_state=True, state_v_first=self.packed, cu_seqlens=self.cu,
+        )
+        return out, state
+
+    def train(self):
+        return torch.autograd.grad(self.forward(), self.inputs, grad_outputs=self.weights)
+
+    def reference(self, inputs):
+        outputs, first_states, second_states = [], [], []
+        for index, (bos, eos) in enumerate(zip(self.offsets[:-1], self.offsets[1:])):
+            q, k, v = (x[:, bos:eos] for x in inputs[:3])
+            if self.kind == 'gsa':
+                s, g = (x[:, bos:eos] for x in inputs[3:5])
+                hk0, hv0 = (x[index:index+1] for x in inputs[5:])
+                if self.packed:
+                    hk0, hv0 = hk0.transpose(-1, -2), hv0.transpose(-1, -2)
+                out, (hkt, hvt) = naive_recurrent_gsa(
+                    q=q, k=k, v=v, s=s, g=g, initial_state=(hk0, hv0), output_final_state=True,
+                )
+                first_states.append(hkt.transpose(-1, -2) if self.packed else hkt)
+                second_states.append(hvt.transpose(-1, -2) if self.packed else hvt)
+            else:
+                g, h0 = inputs[3][:, bos:eos], inputs[4][index:index+1]
+                if self.packed:
+                    h0 = h0.transpose(-1, -2)
+                out, ht = naive_recurrent_gla(q=q, k=k, v=v, gk=g, initial_state=h0, output_final_state=True)
+                first_states.append(ht.transpose(-1, -2) if self.packed else ht)
+            outputs.append(out)
+        result = (torch.cat(outputs, dim=1), torch.cat(first_states, dim=0))
+        return (*result, torch.cat(second_states, dim=0)) if self.kind == 'gsa' else result
+
+    def check(self):
+        cpu_inputs = tuple(x.detach().cpu().requires_grad_() for x in self.inputs)
+        reference = self.reference(cpu_inputs)
+        expected_grads = torch.autograd.grad(reference, cpu_inputs, grad_outputs=tuple(x.cpu() for x in self.weights))
+        saved = tuple(x.detach().clone() for x in self.inputs)
+        actual = self.forward()
+        actual_grads = torch.autograd.grad(actual, self.inputs, grad_outputs=self.weights)
+        for index, (ref, tri) in enumerate(zip(reference, actual)):
+            assert torch.isfinite(tri).all()
+            assert_close(f'{self.name}:output{index}', ref, tri.float().cpu(), 0.005)
+        for name, ref, tri in zip(self.names, expected_grads, actual_grads):
+            assert torch.isfinite(tri).all()
+            tolerance = 0.008 if self.kind == 'gsa' and self.dtype == torch.float16 and name in ['s', 'g'] else 0.005
+            assert_close(f'{self.name}:d{name}', ref, tri.float().cpu(), tolerance)
+        for before, after in zip(saved, self.inputs):
+            torch.testing.assert_close(before, after, rtol=0, atol=0)
+        return self.metadata

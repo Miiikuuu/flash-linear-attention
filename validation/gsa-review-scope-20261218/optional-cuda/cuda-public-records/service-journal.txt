@@ -1,0 +1,4 @@
+Dec 18 18:14:23 xiaozhouchao systemd[8493]: Started cann-gsa-cuda-public-review.service - [systemd-run] /bin/bash /home/xiaozhouchao/Workspace/CANN/task/gsa-local-codex-handoff/submission/review-1986-scope-fixes-20261218/run_cuda_public.sh.
+Dec 18 18:27:41 xiaozhouchao systemd[8493]: cann-gsa-cuda-public-review.service: The kernel OOM killer killed some processes in this unit.
+Dec 18 18:27:41 xiaozhouchao systemd[8493]: cann-gsa-cuda-public-review.service: Failed with result 'oom-kill'.
+Dec 18 18:27:41 xiaozhouchao systemd[8493]: cann-gsa-cuda-public-review.service: Consumed 13min 13.030s CPU time over 13min 18.065s wall clock time, 3G memory peak.

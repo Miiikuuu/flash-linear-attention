@@ -1,0 +1,1 @@
+/workspace/gsa-1986-main-sync-20261218/env-ci/bin/python -m pytest tests/ops/test_gsa.py::test_chunk_fp16_cancellation 

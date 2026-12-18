@@ -1,0 +1,20 @@
+{
+  "command": [
+    "/workspace/gsa-1808-a3-20261204-v6/env-task/bin/python",
+    "-m",
+    "pytest",
+    "tests/utils/test_env.py",
+    "tests/utils/test_hardware.py::test_ascend_dynamic_cv_option",
+    "-v",
+    "-ra",
+    "--junitxml=/workspace/gsa-review-scope-20261218/candidate-records/host.xml"
+  ],
+  "child_pid": 60683,
+  "watchdog_sha256": "465d320d0d5118ec395935239da732263685f5b5a619df8e9c30b9df9fd682a8",
+  "child_returncode": 0,
+  "reason": null,
+  "compiler_peak_rss_bytes": 0,
+  "last_compiler_command": null,
+  "compiler_rss_budget_gib": 20.0,
+  "elapsed_seconds": 11.029786470113322
+}
