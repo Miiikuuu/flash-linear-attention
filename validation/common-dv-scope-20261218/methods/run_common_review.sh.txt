@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ulimit -c 0
+r=$1
+sdk=$2
+py=$3
+cache=$4
+expected=$5
+while [[ ! -f "$r/final-integration.exit" ]]; do sleep 10; done
+source "$sdk/task-cann-env-v5.sh" "$sdk"
+export LC_ALL=C.UTF-8 FLA_CI_ENV=0 TRITON_F32_DEFAULT=ieee ASCEND_RT_VISIBLE_DEVICES=0
+export MAX_JOBS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+export EXPECTED_TA_VERSION="$expected"
+export TMPDIR="$r/tmp" TRITON_CACHE_DIR="$cache"
+unset TRITON_INTERPRET FLA_DISABLE_BACKEND_DISPATCH SKIP_TEST_CHUNK_VARLEN ASCEND_LAUNCH_BLOCKING
+mkdir "$r/common-dv-review-records"
+"$py" "$r/unpack_snapshot.py" "$r/common-dv-review.tar.gz" "$r/common-dv-review" "$r/candidate"
+cd "$r/common-dv-review"
+export PYTHONPATH="$PWD:$task_sdk/python/site-packages:$task_sdk/$task_arch-linux/python/site-packages:$TBE_IMPL_PATH"
+"$py" - "$r/common-dv-review-manifest.json" <<'PY' > "$r/common-dv-review-records/environment.json"
+import hashlib,importlib.metadata as m,json,os,sys
+from pathlib import Path
+import torch,torch_npu,fla
+from fla.utils import IS_NPU,IS_ASCEND_950PR,TRITON_ASCEND_ABOVE_3_2_2,TRITON_ASCEND_ABOVE_3_2_2_POST2
+manifest=json.loads(Path(sys.argv[1]).read_text());assert IS_NPU
+assert Path(fla.__file__).resolve()==Path.cwd()/'fla/__init__.py'
+assert all(hashlib.sha256(Path(p).read_bytes()).hexdigest()==h for p,h in manifest['files'].items())
+assert m.version('triton-ascend')==os.environ['EXPECTED_TA_VERSION']
+print(json.dumps({'revision':manifest['revision'],'source_sha256':manifest['files'],'device':torch.npu.get_device_name(0),'binding_guard':IS_ASCEND_950PR and TRITON_ASCEND_ABOVE_3_2_2 and not TRITON_ASCEND_ABOVE_3_2_2_POST2,'versions':{p:m.version(p) for p in ['torch','torch-npu','triton-ascend']},'flags':{k:os.environ.get(k) for k in ['FLA_CI_ENV','TRITON_F32_DEFAULT','TRITON_INTERPRET','FLA_DISABLE_BACKEND_DISPATCH','SKIP_TEST_CHUNK_VARLEN']}},indent=2))
+PY
+run() {
+ local label=$1
+ shift
+ printf '%q ' "$py" -m pytest "$@" > "$r/common-dv-review-records/$label-command.txt"
+ printf '\n' >> "$r/common-dv-review-records/$label-command.txt"
+ set +e
+ "$py" "$r/run_with_disk_budget_v2.py" --report "$r/common-dv-review-records/$label-budget.json" --timeout 3600 --compiler-rss-gib 20 -- "$py" -m pytest "$@" -v -ra --junitxml="$r/common-dv-review-records/$label.xml" > "$r/common-dv-review-records/$label.log" 2>&1
+ status=$?
+ set -e
+ printf '%s\n' "$status" > "$r/common-dv-review-records/$label.exit"
+ return "$status"
+}
+run host tests/utils/test_env.py
+run head tests/ops/common/test_chunk_o.py
+run scalar_gamma tests/ops/test_simple_gla.py::test_chunk_g_gamma
+if [[ $expected == 3.6.0 ]]; then
+  if [[ ! -d "$r/base" ]]; then "$py" "$r/unpack_snapshot.py" "$r/base.tar.gz" "$r/base" "$r/common-dv-review"; fi
+  mkdir -p "$r/base/tests/ops/common"
+  [[ ! -e "$r/base/tests/ops/common/test_chunk_o.py" ]]
+  cp "$r/common-dv-review/tests/ops/common/test_chunk_o.py" "$r/base/tests/ops/common/test_chunk_o.py"
+  cd "$r/base"
+  export PYTHONPATH="$PWD:$task_sdk/python/site-packages:$task_sdk/$task_arch-linux/python/site-packages:$TBE_IMPL_PATH"
+  run base tests/ops/common/test_chunk_o.py
+  npu-smi info > "$r/common-dv-review-records/npu-before-timing.txt"
+  for pair in base:a head:a head:b base:b; do
+    label=${pair%:*}
+    round=${pair#*:}
+    if [[ $label == base ]]; then cd "$r/base"; else cd "$r/common-dv-review"; fi
+    export PYTHONPATH="$PWD:$task_sdk/python/site-packages:$task_sdk/$task_arch-linux/python/site-packages:$TBE_IMPL_PATH"
+    "$py" "$r/run_with_disk_budget_v2.py" --report "$r/common-dv-review-records/$label-$round-budget.json" --timeout 1800 --compiler-rss-gib 20 -- "$py" "$r/benchmark_common_review.py" "$r" "$label" "$round" > "$r/common-dv-review-records/$label-$round.log" 2>&1
+  done
+  npu-smi info > "$r/common-dv-review-records/npu-after-timing.txt"
+fi
+printf 'finished\n' > "$r/common-dv-review-records/finished"

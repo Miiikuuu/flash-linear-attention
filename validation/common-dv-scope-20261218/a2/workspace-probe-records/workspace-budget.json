@@ -1,0 +1,36 @@
+{
+  "command": [
+    "/workspace/gsa-1986-main-sync-20261218/env-ci/bin/python",
+    "/workspace/gsa-review-scope-20261218/probe_workspace_options.py",
+    "workspace",
+    "tests/ops/common/test_chunk_o_workspace.py",
+    "-v",
+    "-ra",
+    "--junitxml=/workspace/gsa-review-scope-20261218/workspace-probe-records/workspace.xml"
+  ],
+  "child_pid": 74297,
+  "watchdog_sha256": "465d320d0d5118ec395935239da732263685f5b5a619df8e9c30b9df9fd682a8",
+  "child_returncode": 0,
+  "reason": null,
+  "compiler_peak_rss_bytes": 333213696,
+  "last_compiler_command": [
+    "/workspace/gsa-1986-review-20261210/cann-sdk-9.1.0/aarch64-linux/bin/bisheng",
+    "/workspace/gsa-review-scope-20261218/tmp/tmpurquk262/kernel_mix_aiv.ll",
+    "-o",
+    "/workspace/gsa-review-scope-20261218/tmp/tmpurquk262/kernel_mix_aiv.o",
+    "--cce-aicore-arch=dav-c220-vec",
+    "--cce-aicore-only",
+    "-O2",
+    "-cce-bitcode-is-aicore",
+    "-Wno-override-module",
+    "-mllvm",
+    "-enable-mix=true",
+    "-cce-link-aicore-ll-module",
+    "/workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/triton/backends/ascend/bishengir/lib/meta_op.aiv.c220.O0.bc",
+    "-mllvm",
+    "-cce-aicore-dcci-insert-for-scalar=false",
+    "--cce-aicore-input-parameter-size=1536"
+  ],
+  "compiler_rss_budget_gib": 20.0,
+  "elapsed_seconds": 28.139078529551625
+}

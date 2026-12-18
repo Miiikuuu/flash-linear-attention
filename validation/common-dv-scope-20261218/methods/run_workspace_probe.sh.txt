@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ulimit -c 0
+r=$1
+while [[ ! -f "$r/tile-matrix.exit" ]]; do sleep 10; done
+[[ $(cat "$r/tile-matrix.exit") == 0 ]]
+sdk=/workspace/gsa-1986-review-20261210
+source "$sdk/task-cann-env-v5.sh" "$sdk"
+py=/workspace/gsa-1986-main-sync-20261218/env-ci/bin/python
+export LC_ALL=C.UTF-8 FLA_CI_ENV=0 TRITON_F32_DEFAULT=ieee ASCEND_RT_VISIBLE_DEVICES=0
+export MAX_JOBS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 ASCEND_LAUNCH_BLOCKING=1
+export TMPDIR="$r/tmp" TRITON_CACHE_DIR=/workspace/gsa-1986-main-sync-20261218/triton-cache
+unset TRITON_INTERPRET FLA_DISABLE_BACKEND_DISPATCH SKIP_TEST_CHUNK_VARLEN
+cd "$r/base"
+export PYTHONPATH="$PWD:$task_sdk/python/site-packages:$task_sdk/$task_arch-linux/python/site-packages:$TBE_IMPL_PATH"
+records="$r/workspace-probe-records"
+mkdir "$records"
+"$py" - "$r/base-manifest.json" <<'PY' > "$records/environment.json"
+import hashlib,importlib.metadata as m,json,sys,os
+from pathlib import Path
+import fla,torch,torch_npu
+from fla.utils import IS_NPU
+manifest=json.loads(Path(sys.argv[1]).read_text());assert IS_NPU
+assert Path(fla.__file__).resolve()==Path.cwd()/'fla/__init__.py'
+assert all(hashlib.sha256(Path(p).read_bytes()).hexdigest()==h for p,h in manifest['files'].items())
+assert m.version('triton-ascend')=='3.6.0'
+print(json.dumps({'revision':manifest['revision'],'source_sha256':manifest['files'],'device':torch.npu.get_device_name(0),'versions':{p:m.version(p) for p in ['torch','torch-npu','triton-ascend']},'overlay_sha256':hashlib.sha256(Path('tests/ops/common/test_chunk_o_workspace.py').read_bytes()).hexdigest(),'flags':{k:os.environ.get(k) for k in ['FLA_CI_ENV','TRITON_F32_DEFAULT','TRITON_INTERPRET','FLA_DISABLE_BACKEND_DISPATCH','ASCEND_LAUNCH_BLOCKING']}},indent=2))
+PY
+for option in native workspace multibuffer; do
+ set +e
+ "$py" "$r/run_with_disk_budget_v2.py" --report "$records/$option-budget.json" --timeout 600 --compiler-rss-gib 20 -- "$py" "$r/probe_workspace_options.py" "$option" tests/ops/common/test_chunk_o_workspace.py -v -ra --junitxml="$records/$option.xml" > "$records/$option.log" 2>&1
+ status=$?
+ set -e
+ printf '%s\n' "$status" > "$records/$option.exit"
+done
+printf 'finished\n' > "$records/finished"

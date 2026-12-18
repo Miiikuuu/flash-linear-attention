@@ -1,0 +1,17 @@
+{
+  "command": [
+    "/workspace/gsa-1986-main-sync-20261218/env-ci/bin/python",
+    "/workspace/gsa-review-scope-20261218/benchmark_common_review.py",
+    "/workspace/gsa-review-scope-20261218",
+    "base",
+    "a"
+  ],
+  "child_pid": 326366,
+  "watchdog_sha256": "465d320d0d5118ec395935239da732263685f5b5a619df8e9c30b9df9fd682a8",
+  "child_returncode": 0,
+  "reason": null,
+  "compiler_peak_rss_bytes": 0,
+  "last_compiler_command": null,
+  "compiler_rss_budget_gib": 20.0,
+  "elapsed_seconds": 10.01012597978115
+}

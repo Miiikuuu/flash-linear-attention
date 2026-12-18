@@ -1,0 +1,44 @@
+[
+  {
+    "case": "dense-gamma-fp16",
+    "base_ms": 0.0719679519534111,
+    "head_ms": 0.07478217594325542,
+    "change_percent": 3.910384988676796
+  },
+  {
+    "case": "packed-gamma-fp16",
+    "base_ms": 0.0774310901761055,
+    "head_ms": 0.08153705857694149,
+    "change_percent": 5.302738720968003
+  },
+  {
+    "case": "dense-gamma-fp32",
+    "base_ms": 0.07418659515678883,
+    "head_ms": 0.07632886990904808,
+    "change_percent": 2.887684422949577
+  },
+  {
+    "case": "dense-gamma-bf16-vfirst",
+    "base_ms": 0.07238914258778095,
+    "head_ms": 0.07636426016688347,
+    "change_percent": 5.491317395122053
+  },
+  {
+    "case": "packed-time-fp32",
+    "base_ms": 0.07829698733985424,
+    "head_ms": 0.0813119113445282,
+    "change_percent": 3.8506258121879577
+  },
+  {
+    "case": "dense-time-fp16",
+    "base_ms": 0.07616891525685787,
+    "head_ms": 0.08011981844902039,
+    "change_percent": 5.187028302607732
+  },
+  {
+    "case": "dense-gateless-fp16",
+    "base_ms": 0.07179751992225647,
+    "head_ms": 0.07402594201266766,
+    "change_percent": 3.1037591449177615
+  }
+]
