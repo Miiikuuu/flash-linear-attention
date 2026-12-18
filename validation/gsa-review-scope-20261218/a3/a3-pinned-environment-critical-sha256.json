@@ -1,0 +1,25 @@
+{
+  "source": "Existing isolatedA3 pinnedstack",
+  "sha256": {
+    "/workspace/gsa-1808-a3-20261204-v6/task-cann-env-v5.sh": "e39529d3fca581ce328eacfc7e6b8af1da4845d952b76db9145366e9bbad6916",
+    "/workspace/gsa-1808-a3-20261204-v6/env-task/pyvenv.cfg": "e2617ad761fe574f592377b6fffe272be39ec66cd2f8bc1e8359c6ba95394a85",
+    "/usr/local/python3.12.16/bin/python3.12": "5297c2058946c84d293ec42cfbf45646fee97d3fd2dfa253da5c627a89526e96",
+    "/usr/local/python3.12.16/lib/libpython3.12.so.1.0": "396b8055c0c0235be8a28f3c751583e92c45c3c6e4bc4f2244cbacd0c100ccad",
+    "/workspace/gsa-1808-a3-20261204-v6/env-task/lib/python3.12/site-packages/torch/__init__.py": "3caf7f40140ede2465bde40b9003af10cbbc8f7bcf436fa1de026471daa1b288",
+    "/workspace/gsa-1808-a3-20261204-v6/env-task/lib/python3.12/site-packages/torch/version.py": "ff8ea659d7cbeaf99c9a3fb1307fcc6ec324ce9b9f752464dd7934f32a1e73c8",
+    "/workspace/gsa-1808-a3-20261204-v6/env-task/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so": "6ca3092065e55a876af9542b0e520dcf4e4c54c8f13873c8fae9f8ec7a30e57e",
+    "/workspace/gsa-1808-a3-20261204-v6/env-task/lib/python3.12/site-packages/torch_npu/__init__.py": "967690b75576c1dfb76ed3cef3bd8a876fe94ec3195e4afa3116ef7d31e9b160",
+    "/workspace/gsa-1808-a3-20261204-v6/env-task/lib/python3.12/site-packages/torch_npu/version.py": "a3c2905cc26d6a68631fec723b3eac1e0a02cb9ff9bba3eca6d06b0d23734937",
+    "/workspace/gsa-1808-a3-20261204-v6/env-task/lib/python3.12/site-packages/torch_npu/lib/libtorch_npu.so": "5ef79538e9a2c8d20c4aa3c94ce6dcdafcb479cff8bf4621c0652d841923a003",
+    "/workspace/gsa-1808-a3-20261204-v6/env-task/lib/python3.12/site-packages/triton/__init__.py": "e4073cc92ae1d07cd705daf68e46acd50f3d5f3e0c33a66abb810c32ecb9ac58",
+    "/workspace/gsa-1808-a3-20261204-v6/env-task/lib/python3.12/site-packages/triton/backends/ascend/compiler.py": "253bdb0d9bf2d092c8c1ae40cc610b2d00c534b127f9d258e9e8e1a221934002",
+    "/workspace/gsa-1808-a3-20261204-v6/env-task/lib/python3.12/site-packages/triton/backends/ascend/bishengir/bin/bishengir-compile": "89655a56941efe9a184e4d5dfccb783ad88458707827ff6fdd146e7bd2d4af5c",
+    "/workspace/gsa-1808-a3-20261204-v6/cann-sdk-9.1.0/opp/version.info": "841279757459d4eabc1c8cfea69d3e1dc0fc9db3eb0c18100294cd5c1301b9e6",
+    "/workspace/gsa-1808-a3-20261204-v6/cann-sdk-9.1.0/compiler/version.info": "f20359296d5a7127f841aa35f4a788137f444dc36d72641e948cb9e39e47e4f4",
+    "/workspace/gsa-1808-a3-20261204-v6/cann-sdk-9.1.0/lib64/libascendcl.so": "123d67c313f743e5d6f2e856f40c24d5edac376975cf0a7a1019e079b4171480",
+    "/workspace/gsa-1808-a3-20261204-v6/cann-sdk-9.1.0/lib64/libruntime.so": "7bc2b610dff552df2f114c95701156b4aba43ffcba24e06e3c249e1cf57bbc21",
+    "/workspace/gsa-1808-a3-20261204-v6/cann-sdk-9.1.0/aarch64-linux/lib64/libhccl.so": "e7742392619bd0f7bfd1b55552070f9811b25ed3017eefd49ed2c1f9f45fc647",
+    "/workspace/gsa-1808-a3-20261204-v6/cann-sdk-9.1.0/tools/ccec_compiler/bin/bisheng": "1cb33347c991d8ec143c0ba080ca126d9cc84167c4edea3e4953ff5865c5f60a"
+  },
+  "scope": "Critical interpreter, package/native runtime/compiler files; SSH stream receipt separately binds transfer."
+}

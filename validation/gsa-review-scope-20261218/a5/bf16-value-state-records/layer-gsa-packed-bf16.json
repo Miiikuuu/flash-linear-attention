@@ -1,0 +1,177 @@
+{
+  "revision": "15cde9b40dcb28b63b0f80427c9b038db9f9607f",
+  "fixture_sha256": "97c80f799e2616643a0745124e2b8c4b5f3fc8e75b7ef1c02b5f4382ab7fdc22",
+  "device": "Ascend950PR_9579",
+  "versions": {
+    "torch": "2.10.0+cpu",
+    "torch-npu": "2.10.0.post7",
+    "triton-ascend": "3.6.0"
+  },
+  "flags": {
+    "FLA_CI_ENV": "0",
+    "TRITON_F32_DEFAULT": "ieee",
+    "TRITON_INTERPRET": null,
+    "FLA_DISABLE_BACKEND_DISPATCH": null
+  },
+  "metadata": {
+    "case": "layer-gsa-packed-bf16",
+    "entry": "chunk_gsa",
+    "B": 1,
+    "T": 128,
+    "H": 2,
+    "HQ": 2,
+    "K": 64,
+    "V": 64,
+    "M": 64,
+    "dtype": "torch.bfloat16",
+    "scale": 1,
+    "offsets": [
+      0,
+      64,
+      128
+    ],
+    "state_v_first": true,
+    "gate_logit_normalizer": 8,
+    "seed": 42,
+    "input_sha256": {
+      "q": "ee75b229cb6d0984e80a96ab8775071f6b473e3d0b9de42730225a40fc28237d",
+      "k": "3f1518bb33650eb5392356ec631f3cc42d5cbaba8f95c5d7389359340f25a1b4",
+      "v": "a51fb06baa48921ab9c9631aea0ddeed8638c0c718fc45da6069ffd9a9f27661",
+      "s": "54999af43de703e795a6961877996734f87bd1a3f2f7003f0cac9754d3918e62",
+      "g": "f3b0c89d2aec90149f858e4361bb41ff43507a498e4041ce733b8ded08d0da03",
+      "hk0": "274341237c95ebbc116a7b27774dd1e8dab1459a876c687b1c8db5a9093b608e",
+      "hv0": "f7b5a08abb5ed23fd6d3759fa9bdd6fcf8d66304a86896ae6f1e1e5a96a45d8c"
+    },
+    "upstream_gradient_sha256": [
+      "ebdc5b92796e9ea235d72b081e4e3e5c586eaf05c1d3c69cdd1dfd5551d73346",
+      "3a6a3c7939e6fdf8c7f470814992a32bc2ca2739f2cd07c367c6149a6710f98f",
+      "b422ac69a3147debf727427b47065db110559222152a5f41ec7d0dcda7475d75"
+    ],
+    "distribution": "Frozen CPU-generated operator inputs from actual GatedSlotAttention default projection weights, SiLU q/k/v, logsigmoid(f)/8 and s=1-exp(g); scale1, value-first states. This times the public operator, not the entire layer or model.",
+    "caller": "fla/layers/gsa.py:GatedSlotAttention.__init__/forward"
+  },
+  "case": "layer-gsa-packed-bf16",
+  "metrics": {
+    "o": {
+      "relative_rms": 0.005246086755255347,
+      "max_abs": 0.015625,
+      "tolerance": 0.005,
+      "failure": "               o diff: 0.015625 ratio: 0.005246"
+    },
+    "hkt": {
+      "relative_rms": 2.0960330560738583e-07,
+      "max_abs": 1.6391277313232422e-07,
+      "tolerance": 0.005
+    },
+    "hvt": {
+      "relative_rms": 2.230877828288268e-07,
+      "max_abs": 1.7881393432617188e-07,
+      "tolerance": 0.005
+    },
+    "dq": {
+      "relative_rms": 0.005983065363051785,
+      "max_abs": 0.0625,
+      "tolerance": 0.005,
+      "failure": "              dq diff: 0.062500 ratio: 0.005983"
+    },
+    "dk": {
+      "relative_rms": 0.0031781346156048644,
+      "max_abs": 0.015625,
+      "tolerance": 0.005
+    },
+    "dv": {
+      "relative_rms": 0.0008612995705104998,
+      "max_abs": 0.00390625,
+      "tolerance": 0.005
+    },
+    "ds": {
+      "relative_rms": 0.0029197357441052806,
+      "max_abs": 0.0625,
+      "tolerance": 0.005
+    },
+    "dg": {
+      "relative_rms": 0.006044948831394525,
+      "max_abs": 0.125,
+      "tolerance": 0.005,
+      "failure": "              dg diff: 0.125000 ratio: 0.006045"
+    },
+    "dhk0": {
+      "relative_rms": 0.005249184193032221,
+      "max_abs": 0.014387309551239014,
+      "tolerance": 0.005,
+      "failure": "            dhk0 diff: 0.014387 ratio: 0.005249"
+    },
+    "dhv0": {
+      "relative_rms": 0.006212652255438914,
+      "max_abs": 0.01083528995513916,
+      "tolerance": 0.005,
+      "failure": "            dhv0 diff: 0.010835 ratio: 0.006213"
+    }
+  },
+  "failed_metrics": [
+    "o",
+    "dq",
+    "dg",
+    "dhk0",
+    "dhv0"
+  ],
+  "dhv0_predictions": {
+    "saved_softmax": {
+      "relative_rms_vs_reference": 0.00638674182559061,
+      "relative_rms_vs_device": 0.0020315734040912384,
+      "residual_over_actual_error": 0.3268214464187622
+    },
+    "saved_softmax_bf16": {
+      "relative_rms_vs_reference": 0.006212621634301825,
+      "relative_rms_vs_device": 2.16045172848388e-07,
+      "residual_over_actual_error": 3.475541961961426e-05
+    },
+    "cpu_000": {
+      "relative_rms_vs_reference": 2.8618138863081576e-07,
+      "relative_rms_vs_device": 0.006216188604402527,
+      "residual_over_actual_error": 1.0000050067901611
+    },
+    "cpu_001": {
+      "relative_rms_vs_reference": 0.0017696468477926886,
+      "relative_rms_vs_device": 0.0058588978477861885,
+      "residual_over_actual_error": 0.942527174949646
+    },
+    "cpu_010": {
+      "relative_rms_vs_reference": 0.005262335472936264,
+      "relative_rms_vs_device": 0.007137564988632206,
+      "residual_over_actual_error": 1.148227334022522
+    },
+    "cpu_011": {
+      "relative_rms_vs_reference": 0.004827207613869458,
+      "relative_rms_vs_device": 0.00713587506988082,
+      "residual_over_actual_error": 1.147955060005188
+    },
+    "cpu_100": {
+      "relative_rms_vs_reference": 0.002220539789144563,
+      "relative_rms_vs_device": 0.005453742680719114,
+      "residual_over_actual_error": 0.8773494958877563
+    },
+    "cpu_101": {
+      "relative_rms_vs_reference": 0.0028642216083636443,
+      "relative_rms_vs_device": 0.005774719107906453,
+      "residual_over_actual_error": 0.9289851188659668
+    },
+    "cpu_110": {
+      "relative_rms_vs_reference": 0.006335223863889428,
+      "relative_rms_vs_device": 0.0022173537779666035,
+      "residual_over_actual_error": 0.35670822858810425
+    },
+    "cpu_111": {
+      "relative_rms_vs_reference": 0.006162511644492271,
+      "relative_rms_vs_device": 0.0010479674739883925,
+      "residual_over_actual_error": 0.16858763992786407
+    }
+  },
+  "softmax_vs_stored_logits": 7.58229651811308e-08,
+  "cpu_bits": [
+    "round FP32 key initial state to BF16",
+    "round recurrent logits to BF16",
+    "round probabilities to BF16"
+  ],
+  "meaning": "Public code and reference remain unchanged. Each CPU prediction uses the same upstream gradients. The CPU cases isolate rounding boundaries and never count as device passes."
+}

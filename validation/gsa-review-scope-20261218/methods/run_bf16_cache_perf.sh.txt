@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ulimit -c 0
+r=$1
+sdk=$2
+ci=/workspace/gsa-1986-main-sync-20261218
+py="$ci/env-ci/bin/python"
+records="$r/bf16-cache-perf-records"
+src="$r/bf16-cache-perf-source"
+export LC_ALL=C.UTF-8 MAX_JOBS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+export FLA_CI_ENV=0 TRITON_F32_DEFAULT=ieee ASCEND_RT_VISIBLE_DEVICES=0 PYTHONDONTWRITEBYTECODE=1
+export TMPDIR="$r/tmp" TRITON_CACHE_DIR="$ci/triton-cache" REVIEW_ROOT="$r" REVIEW_OUTPUT="$records"
+unset TRITON_INTERPRET FLA_DISABLE_BACKEND_DISPATCH SKIP_TEST_CHUNK_VARLEN ASCEND_LAUNCH_BLOCKING FLA_CACHE_MODE
+source "$sdk/task-cann-env-v5.sh" "$sdk"
+export PATH="$task_sdk/tools/profiler/bin:$PATH"
+cd "$r"
+[[ ! -e "$src" && ! -e "$records" ]]
+sha256sum -c <<'HASH'
+6206c1ef6b5682c68407aa9add1ea5ec89d53f677509e8e1b0689c89b3eba2ff  base.tar.gz
+e096a6742c7ce56da358f609f732866c685e6041afdd300d148ba4fde845b4ab  base-manifest.json
+3c85b159d35d6a1783becd550916ba280695c7640e240f2a9ceaca3b99c627b7  candidate.tar.gz
+052f261c31eab8309c5f85b0df91fbfa603a6e90faab29088a225bd708e79efd  candidate-manifest.json
+465d320d0d5118ec395935239da732263685f5b5a619df8e9c30b9df9fd682a8  run_with_disk_budget_v2.py
+5cdda8ac7c5d57c30543d4eb7d796880a56bb01dc55decad234884b7c8044af1  layer_benchmark_contract.py
+d03fb6057fbfabf1f4d63b9086da53ddf3139257d21e78de4d9456887e4bc91a  benchmark_contract.py
+f383a948ca59e03385b26b8682b2f5e4d9e8a566651d0db40944ae71d13d4f4c  test_review_bf16_cache_performance.py
+da1db67c14923c5b01a1803b29a3d5a86055b0ee89bde89d8f8fbc9407d67322  profile_bf16_cache.py
+HASH
+mkdir "$src" "$records"
+sha256sum "$(command -v msprof)" > "$records/msprof.txt"
+run_one() {
+    local label=$1 stage=$2 status
+    shift 2
+    cd "$src/$label"
+    export REVIEW_SNAPSHOT="$label"
+    export PYTHONPATH="$PWD:$r:$task_sdk/python/site-packages:$task_sdk/$task_arch-linux/python/site-packages:$TBE_IMPL_PATH"
+    npu-smi info > "$records/$label-$stage-npu-before.txt"
+    grep -q 'No running processes' "$records/$label-$stage-npu-before.txt"
+    set +e
+    "$py" "$r/run_with_disk_budget_v2.py" --report "$records/$label-$stage-budget.json" --timeout 3600 --compiler-rss-gib 20 \
+        -- "$py" "$@" > "$records/$label-$stage.log" 2>&1
+    status=$?
+    set -e
+    printf '%s\n' "$status" > "$records/$label-$stage.exit"
+    echo "$label-$stage exit=$status"
+    return "$status"
+}
+for label in base candidate; do
+    mkdir "$src/$label"
+    tar -xzf "$r/$label.tar.gz" -C "$src/$label"
+    cp "$r/test_review_bf16_cache_performance.py" "$src/$label/tests/ops/"
+    run_one "$label" gate -m pytest tests/ops/test_review_bf16_cache_performance.py -v -ra --junitxml="$records/$label-gate.xml"
+done
+for pair in base:a candidate:a candidate:b base:b; do
+    run_one "${pair%:*}" "${pair#*:}" "$r/test_review_bf16_cache_performance.py" "${pair#*:}"
+done
+for label in base candidate; do
+    run_one "$label" profile .agents/skills/fla-ascend-performance/scripts/profile_npu.py --name "$label-cache" \
+        --out-dir "$src/profiles" --metrics PipeUtilization --analyze --kernel-filter chunk_gsa --exec-file "$r/profile_bf16_cache.py"
+    "$py" - "$src/profiles" "$label" "$records" <<'PY'
+import csv
+import hashlib
+import json
+from pathlib import Path
+import sys
+profiles, label, output = sys.argv[1:]
+path, = Path(profiles).glob(label + '-cache*/**/ASCEND_PROFILER_OUTPUT/kernel_details.csv')
+rows = list(csv.DictReader(path.open()))
+assert rows and any('chunk_gsa' in row['Name'] for row in rows)
+destination = Path(output) / (label + '-kernel_details.csv')
+destination.write_bytes(path.read_bytes())
+print(label, len(rows), 'kernel rows')
+(Path(output) / (label + '-trace.json')).write_text(json.dumps({
+    'kernel_rows': len(rows), 'sha256': hashlib.sha256(path.read_bytes()).hexdigest(),
+    'file': destination.name, 'trace': str(path.relative_to(profiles)),
+    'collector_sha256': hashlib.sha256(Path('.agents/skills/fla-ascend-performance/scripts/profile_npu.py').read_bytes()).hexdigest(),
+}, indent=2) + '\n')
+PY
+done
+npu-smi info > "$records/npu-after.txt"
+printf 'finished\n' > "$records/finished"

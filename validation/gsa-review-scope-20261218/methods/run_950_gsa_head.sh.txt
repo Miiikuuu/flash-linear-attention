@@ -1,0 +1,89 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ulimit -c 0
+r=$1
+sdk=$2
+py="$sdk/env-task/bin/python"
+records="$r/gsa-head-legacy-records"
+src="$r/gsa-head-legacy-source"
+export LC_ALL=C.UTF-8 FLA_CI_ENV=0 TRITON_F32_DEFAULT=ieee ASCEND_RT_VISIBLE_DEVICES=0
+export MAX_JOBS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+export TMPDIR="$r/tmp" TRITON_CACHE_DIR="$sdk/triton-cache"
+unset TRITON_INTERPRET FLA_DISABLE_BACKEND_DISPATCH SKIP_TEST_CHUNK_VARLEN ASCEND_LAUNCH_BLOCKING FLA_CACHE_MODE
+source "$sdk/task-cann-env-v5.sh" "$sdk"
+[[ ! -e "$records" && ! -e "$src" ]]
+mkdir "$records"
+npu-smi info > "$records/npu-before.txt"
+grep -q "No running processes" "$records/npu-before.txt"
+cd "$r"
+sha256sum -c <<'HASH'
+3c85b159d35d6a1783becd550916ba280695c7640e240f2a9ceaca3b99c627b7  candidate.tar.gz
+052f261c31eab8309c5f85b0df91fbfa603a6e90faab29088a225bd708e79efd  candidate-manifest.json
+465d320d0d5118ec395935239da732263685f5b5a619df8e9c30b9df9fd682a8  run_with_disk_budget_v2.py
+HASH
+mkdir "$src"
+tar -xzf "$r/candidate.tar.gz" -C "$src"
+cd "$src"
+export PYTHONPATH="$PWD:$task_sdk/python/site-packages:$task_sdk/$task_arch-linux/python/site-packages:$TBE_IMPL_PATH"
+"$py" - "$r/candidate-manifest.json" <<'PY' > "$records/environment.json" 2> "$records/environment.err"
+import hashlib
+import importlib.metadata as metadata
+import json
+import os
+import sys
+from pathlib import Path
+
+import fla
+import torch
+import torch_npu
+import triton
+from fla.ops.gla.backends.triton_ascend import GLA_DQK_INTRA_COMPILE_KWARGS
+from fla.utils import IS_ASCEND_950PR, IS_NPU
+
+manifest = json.loads(Path(sys.argv[1]).read_text())
+assert manifest['revision'] == '15cde9b40dcb28b63b0f80427c9b038db9f9607f'
+assert Path(fla.__file__).resolve() == Path.cwd() / 'fla/__init__.py'
+assert all(hashlib.sha256(Path(name).read_bytes()).hexdigest() == h for name, h in manifest['files'].items())
+assert IS_NPU and IS_ASCEND_950PR and torch.npu.is_available()
+versions = {name: metadata.version(name) for name in ['torch', 'torch-npu', 'triton-ascend', 'pytest', 'transformers']}
+assert versions['torch'].split('+')[0] == '2.9.0'
+assert versions['torch-npu'] == '2.9.0.post6' and versions['triton-ascend'] == '3.2.2'
+assert GLA_DQK_INTRA_COMPILE_KWARGS == {'enable_dynamic_cv_pipeline': False}
+flags = {key: os.environ.get(key) for key in (
+    'FLA_CI_ENV', 'TRITON_F32_DEFAULT', 'TRITON_INTERPRET', 'FLA_DISABLE_BACKEND_DISPATCH', 'SKIP_TEST_CHUNK_VARLEN', 'MAX_JOBS',
+)}
+assert flags['FLA_CI_ENV'] == '0' and flags['TRITON_F32_DEFAULT'] == 'ieee' and flags['MAX_JOBS'] == '1'
+assert all(flags[k] is None for k in ['TRITON_INTERPRET', 'FLA_DISABLE_BACKEND_DISPATCH', 'SKIP_TEST_CHUNK_VARLEN'])
+assert torch.ones(2, device='npu').sum().item() == 2
+torch.npu.synchronize()
+cann_version = (Path(os.environ['ASCEND_HOME_PATH']) / 'opp/version.info').read_text()
+assert 'Version=9.1.0' in cann_version
+libs = sorted({line.split()[-1] for line in Path('/proc/self/maps').read_text().splitlines()
+               if any(key in line for key in ['libascendcl.so', 'libhccl.so', 'libruntime.so', 'libtorch_npu.so'])})
+assert any('libascendcl.so' in p for p in libs) and not any('cann-9.2' in p for p in libs)
+print(json.dumps({
+    'revision': manifest['revision'], 'source_sha256': manifest['files'], 'device': torch.npu.get_device_name(0),
+    'versions': versions, 'triton_module': triton.__file__, 'torch_npu_module': torch_npu.__file__, 'flags': flags,
+    'cann_version_info': cann_version, 'loaded_libraries': libs, 'intra_kwargs': GLA_DQK_INTRA_COMPILE_KWARGS,
+}, indent=2))
+PY
+run_suite() {
+    local group=$1 test_file=$2 status
+    npu-smi info > "$records/$group-npu-before.txt"
+    grep -q "No running processes" "$records/$group-npu-before.txt"
+    local -a command=("$py" -m pytest "$test_file" -v -ra --junitxml="$records/$group.xml")
+    printf '%q ' "${command[@]}" > "$records/$group-command.txt"
+    printf '\n' >> "$records/$group-command.txt"
+    set +e
+    "$py" "$r/run_with_disk_budget_v2.py" --report "$records/$group-budget.json" --timeout 10800 --compiler-rss-gib 20 \
+        -- "${command[@]}" > "$records/$group.log" 2>&1
+    status=$?
+    set -e
+    printf '%s\n' "$status" > "$records/$group.exit"
+    return "$status"
+}
+run_suite gsa tests/ops/test_gsa.py
+run_suite gla tests/ops/test_gla.py
+run_suite states tests/ops/common/test_chunk_h.py
+npu-smi info > "$records/npu-after.txt"
+printf 'finished\n' > "$records/finished"

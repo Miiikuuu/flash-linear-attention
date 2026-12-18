@@ -1,0 +1,178 @@
+# Copyright (c) 2023-2026, Songlin Yang, Yu Zhang, Zhiyuan Li
+#
+# This source code is licensed under the MIT license found in the
+# LICENSE file in the root directory of this source tree.
+# For a list of all contributors, visit:
+#   https://github.com/fla-org/flash-linear-attention/graphs/contributors
+
+
+"""Paired BF16 public calls with the two separately verified state origins."""
+import hashlib
+import importlib.metadata as metadata
+import json
+import os
+import statistics
+import sys
+import time
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+import pytest
+import torch
+
+import fla
+from fla.ops.gsa import chunk_gsa
+from fla.ops.gsa.naive import naive_recurrent_gsa
+from fla.utils import IS_NPU
+from layer_benchmark_contract import Workload
+
+ROOT = Path(os.environ['REVIEW_ROOT'])
+LABEL = os.environ['REVIEW_SNAPSHOT']
+RECORDS = Path(os.environ['REVIEW_OUTPUT'])
+CASES = [(case, mode) for mode in ('no-initial-state', 'coherent-cache')
+         for case in ('layer-gsa-dense-bf16', 'layer-gsa-packed-bf16')]
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def environment():
+    manifest_path = ROOT / f'{LABEL}-manifest.json'
+    manifest = json.loads(manifest_path.read_text())
+    assert IS_NPU and torch.npu.is_available() and torch.npu.get_device_name(0) == 'Ascend950PR_9579'
+    assert Path(fla.__file__).resolve() == Path.cwd() / 'fla/__init__.py'
+    assert all(digest(Path(path)) == checksum for path, checksum in manifest['files'].items())
+    versions = {name: metadata.version(name) for name in ('torch', 'torch-npu', 'triton-ascend')}
+    assert versions == {'torch': '2.10.0+cpu', 'torch-npu': '2.10.0.post7', 'triton-ascend': '3.6.0'}
+    flags = {k: os.environ.get(k) for k in ['FLA_CI_ENV', 'TRITON_F32_DEFAULT', 'TRITON_INTERPRET',
+                                           'FLA_DISABLE_BACKEND_DISPATCH', 'SKIP_TEST_CHUNK_VARLEN', 'MAX_JOBS']}
+    assert list(flags.values()) == ['0', 'ieee', None, None, None, '1']
+    cann = (Path(os.environ['ASCEND_HOME_PATH']) / 'opp/version.info').read_text().splitlines()[0]
+    assert cann == 'Version=9.1.0'
+    return {
+        'revision': manifest['revision'], 'manifest_sha256': digest(manifest_path),
+        'device': torch.npu.get_device_name(0), 'versions': versions, 'flags': flags, 'cann': cann,
+        'methods': {name: digest(ROOT / name) for name in [
+            'benchmark_contract.py', 'layer_benchmark_contract.py', 'test_review_bf16_cache_performance.py',
+            'profile_bf16_cache.py', 'run_bf16_cache_perf.sh', 'run_with_disk_budget_v2.py',
+        ]},
+    }
+
+
+class CacheWorkload(Workload):
+    def __init__(self, case, mode):
+        super().__init__(case)
+        self.mode = mode
+        self.metadata['state_origin'] = mode
+        if mode == 'no-initial-state':
+            self.inputs = self.inputs[:5]
+            self.names = self.names[:5]
+            fixture = ROOT / 'layer-state-diagnostic-records' / f'{LABEL}-{case}-{mode}.json'
+            record = json.loads(fixture.read_text())
+            assert not record['failed_metrics'] and len(record['metrics']) == 8
+            expected = record
+        else:
+            assert mode == 'coherent-cache'
+            with torch.no_grad():
+                _, hk, hv = self.no_state_reference(tuple(x.detach().cpu() for x in self.inputs[:5]), prefill=True)
+            self.inputs = (*self.inputs[:5], *(x.to(self.inputs[0].device).detach().requires_grad_() for x in (hk, hv)))
+            fixture = ROOT / 'layer-coherent-cache-records' / f'{LABEL}-{case}.json'
+            record = json.loads(fixture.read_text())
+            assert record['passed']
+            expected = record['metadata']
+        self.metadata['input_sha256'] = {name: self.digest(x) for name, x in zip(self.names, self.inputs)}
+        assert all(self.metadata[k] == expected[k] for k in ('input_sha256', 'upstream_gradient_sha256'))
+        self.metadata['fixture_sha256'] = digest(fixture)
+
+    def no_state_reference(self, inputs, prefill=False):
+        output, keys, values = [], [], []
+        for start, end in zip(self.offsets[:-1], self.offsets[1:]):
+            stop = min(end, start + 64) if prefill else end
+            q, k, v, s, g = (x[:, start:stop] for x in inputs)
+            o, (hk, hv) = naive_recurrent_gsa(q=q, k=k, v=v, s=s, g=g, scale=1,
+                                              initial_state=None, output_final_state=True)
+            output.append(o)
+            keys.append(hk.transpose(-1, -2))
+            values.append(hv.transpose(-1, -2))
+        return torch.cat(output, 1), torch.cat(keys, 0), torch.cat(values, 0)
+
+    def reference(self, inputs):
+        if self.mode == 'no-initial-state':
+            return self.no_state_reference(inputs)
+        return super().reference(inputs)
+
+    def forward(self):
+        if self.mode == 'coherent-cache':
+            return super().forward()
+        q, k, v, s, g = self.inputs
+        o, states = chunk_gsa(q=q, k=k, v=v, s=s, g=g, scale=1, initial_state=None,
+                              output_final_state=True, state_v_first=True, cu_seqlens=self.cu)
+        return o, *states
+
+
+@pytest.mark.parametrize(('case', 'mode'), CASES, ids=[f'{case}-{mode}' for case, mode in CASES])
+def test_bf16_state_origin(case, mode):
+    report = environment()
+    report['metadata'] = CacheWorkload(case, mode).check()
+    (RECORDS / f'{LABEL}-{case}-{mode}.json').write_text(json.dumps(report, indent=2) + '\n')
+
+
+def check_gates():
+    for label in ('base', 'candidate'):
+        name = f'{label}-gate'
+        assert int((RECORDS / f'{name}.exit').read_text()) == 0
+        budget = json.loads((RECORDS / f'{name}-budget.json').read_text())
+        assert budget['reason'] is None and budget['child_returncode'] == 0
+        cases = ET.parse(RECORDS / f'{name}.xml').findall('.//testcase')
+        assert len(cases) == 4 and not any(t.find(k) is not None for t in cases for k in ('skipped', 'error', 'failure'))
+        assert {t.attrib['name'] for t in cases} == {f'test_bf16_state_origin[{case}-{mode}]' for case, mode in CASES}
+    for case, mode in CASES:
+        a, b = [json.loads((RECORDS / f'{label}-{case}-{mode}.json').read_text()) for label in ('base', 'candidate')]
+        assert all(a[k] == b[k] for k in ('flags', 'cann', 'methods', 'versions', 'device'))
+        assert all(a['metadata'][k] == b['metadata'][k] for k in a['metadata'] if k != 'fixture_sha256')
+
+
+def measure(call):
+    for _ in range(5):
+        result = call()
+        torch.npu.synchronize()
+        del result
+    samples = []
+    for _ in range(30):
+        torch.npu.synchronize()
+        start = time.perf_counter_ns()
+        result = call()
+        torch.npu.synchronize()
+        samples.append((time.perf_counter_ns() - start) / 1e6)
+        del result
+    peaks = []
+    for _ in range(3):
+        torch.npu.synchronize()
+        before = torch.npu.memory_allocated()
+        torch.npu.reset_peak_memory_stats()
+        result = call()
+        torch.npu.synchronize()
+        peak = torch.npu.max_memory_allocated()
+        peaks.append({'before': before, 'peak': peak, 'increment': peak - before})
+        del result
+    return {'median_ms': statistics.median(samples), 'samples_ms': samples, 'allocator_bytes': peaks}
+
+
+def run_round(phase):
+    assert phase in ('a', 'b')
+    check_gates()
+    report = environment()
+    report.update(phase=phase, records=[], start_ns=time.time_ns())
+    for case, mode in CASES:
+        work = CacheWorkload(case, mode)
+        row = work.check()
+        gate = json.loads((RECORDS / f'{LABEL}-{case}-{mode}.json').read_text())
+        assert row == gate['metadata']
+        report['records'].append(dict(row, forward=measure(work.forward), forward_backward=measure(work.train)))
+    report['end_ns'] = time.time_ns()
+    (RECORDS / f'{LABEL}-{phase}.json').write_text(json.dumps(report, indent=2, allow_nan=False) + '\n')
+
+
+if __name__ == '__main__':
+    run_round(sys.argv[1])

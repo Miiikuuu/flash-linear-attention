@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 ulimit -c 0
-r=/home/xiaozhouchao/Workspace/CANN/task/gsa-local-codex-handoff/submission/review-1986-scope-fixes-20261218
-src=/home/xiaozhouchao/Workspace/CANN/task/gsa-local-codex-handoff/flash-linear-attention-gsa-review-fixes-20261218
-py=/home/xiaozhouchao/Workspace/CANN/task/gsa-local-codex-handoff/gsa-cuda-env/bin/python
+r=~/Workspace/CANN/task/gsa-local-codex-handoff/submission/review-1986-scope-fixes-20261218
+src=~/Workspace/CANN/task/gsa-local-codex-handoff/flash-linear-attention-gsa-review-fixes-20261218
+py=~/Workspace/CANN/task/gsa-local-codex-handoff/gsa-cuda-env/bin/python
 mkdir "$r/cuda-public-records" "$r/cuda-tmp" "$r/cuda-cache"
 exec > "$r/cuda-public-records/launch.log" 2>&1
 export FLA_CI_ENV=0 TRITON_F32_DEFAULT=ieee MAX_JOBS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1

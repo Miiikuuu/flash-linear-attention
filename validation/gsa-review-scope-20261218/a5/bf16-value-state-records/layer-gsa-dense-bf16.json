@@ -1,0 +1,171 @@
+{
+  "revision": "15cde9b40dcb28b63b0f80427c9b038db9f9607f",
+  "fixture_sha256": "1aefe26424c78d3958dc540124a1e6cc20d0195c2c82a74e72901ec6329a6e03",
+  "device": "Ascend950PR_9579",
+  "versions": {
+    "torch": "2.10.0+cpu",
+    "torch-npu": "2.10.0.post7",
+    "triton-ascend": "3.6.0"
+  },
+  "flags": {
+    "FLA_CI_ENV": "0",
+    "TRITON_F32_DEFAULT": "ieee",
+    "TRITON_INTERPRET": null,
+    "FLA_DISABLE_BACKEND_DISPATCH": null
+  },
+  "metadata": {
+    "case": "layer-gsa-dense-bf16",
+    "entry": "chunk_gsa",
+    "B": 1,
+    "T": 128,
+    "H": 2,
+    "HQ": 2,
+    "K": 64,
+    "V": 64,
+    "M": 64,
+    "dtype": "torch.bfloat16",
+    "scale": 1,
+    "offsets": null,
+    "state_v_first": true,
+    "gate_logit_normalizer": 8,
+    "seed": 42,
+    "input_sha256": {
+      "q": "ee75b229cb6d0984e80a96ab8775071f6b473e3d0b9de42730225a40fc28237d",
+      "k": "3f1518bb33650eb5392356ec631f3cc42d5cbaba8f95c5d7389359340f25a1b4",
+      "v": "a51fb06baa48921ab9c9631aea0ddeed8638c0c718fc45da6069ffd9a9f27661",
+      "s": "54999af43de703e795a6961877996734f87bd1a3f2f7003f0cac9754d3918e62",
+      "g": "f3b0c89d2aec90149f858e4361bb41ff43507a498e4041ce733b8ded08d0da03",
+      "hk0": "26057360593587227ec81383d9a612bf127fa0dddb087cc23eecdcd6508a3e26",
+      "hv0": "2725b5f8450a617ea8f6984e5a569caf2bbc49020423308732152e30add2be4b"
+    },
+    "upstream_gradient_sha256": [
+      "f3d6e41ce55a2a6cbb52d48cf2e0c910fdbbf2c2febf0385e4f8bf9c80035eef",
+      "2ad9f55787333a2e23b00fbb4bc50fdf1bbcecf79b2e89d54db4fd9d2583f28e",
+      "82a9f8ffeffbfe9e2d1bbc6f88098153070b375a7013751deb570ff2a9f51335"
+    ],
+    "distribution": "Frozen CPU-generated operator inputs from actual GatedSlotAttention default projection weights, SiLU q/k/v, logsigmoid(f)/8 and s=1-exp(g); scale1, value-first states. This times the public operator, not the entire layer or model.",
+    "caller": "fla/layers/gsa.py:GatedSlotAttention.__init__/forward"
+  },
+  "case": "layer-gsa-dense-bf16",
+  "metrics": {
+    "o": {
+      "relative_rms": 0.004478465407437413,
+      "max_abs": 0.01171875,
+      "tolerance": 0.005
+    },
+    "hkt": {
+      "relative_rms": 1.9148293511810273e-07,
+      "max_abs": 1.4901161193847656e-07,
+      "tolerance": 0.005
+    },
+    "hvt": {
+      "relative_rms": 2.129875170568997e-07,
+      "max_abs": 1.1920928955078125e-07,
+      "tolerance": 0.005
+    },
+    "dq": {
+      "relative_rms": 0.006557063487581035,
+      "max_abs": 0.0625,
+      "tolerance": 0.005,
+      "failure": "              dq diff: 0.062500 ratio: 0.006557"
+    },
+    "dk": {
+      "relative_rms": 0.003160656778339755,
+      "max_abs": 0.0078125,
+      "tolerance": 0.005
+    },
+    "dv": {
+      "relative_rms": 0.0008551632516323372,
+      "max_abs": 0.0078125,
+      "tolerance": 0.005
+    },
+    "ds": {
+      "relative_rms": 0.002908445712130212,
+      "max_abs": 0.03125,
+      "tolerance": 0.005
+    },
+    "dg": {
+      "relative_rms": 0.005646333471400332,
+      "max_abs": 0.125,
+      "tolerance": 0.005,
+      "failure": "              dg diff: 0.125000 ratio: 0.005646"
+    },
+    "dhk0": {
+      "relative_rms": 0.005962266287231086,
+      "max_abs": 0.01886129379272461,
+      "tolerance": 0.005,
+      "failure": "            dhk0 diff: 0.018861 ratio: 0.005962"
+    },
+    "dhv0": {
+      "relative_rms": 0.00640695047961973,
+      "max_abs": 0.008538246154785156,
+      "tolerance": 0.005,
+      "failure": "            dhv0 diff: 0.008538 ratio: 0.006407"
+    }
+  },
+  "failed_metrics": [
+    "dq",
+    "dg",
+    "dhk0",
+    "dhv0"
+  ],
+  "dhv0_predictions": {
+    "saved_softmax": {
+      "relative_rms_vs_reference": 0.006985007681190629,
+      "relative_rms_vs_device": 0.002089146442062772,
+      "residual_over_actual_error": 0.3260163366794586
+    },
+    "saved_softmax_bf16": {
+      "relative_rms_vs_reference": 0.006406951639585218,
+      "relative_rms_vs_device": 2.0565321514576218e-07,
+      "residual_over_actual_error": 3.2092670153360814e-05
+    },
+    "cpu_000": {
+      "relative_rms_vs_reference": 2.8040075355155935e-07,
+      "relative_rms_vs_device": 0.006408166341417115,
+      "residual_over_actual_error": 1.0000094175338745
+    },
+    "cpu_001": {
+      "relative_rms_vs_reference": 0.0019267802491965671,
+      "relative_rms_vs_device": 0.006096530076214081,
+      "residual_over_actual_error": 0.9513779878616333
+    },
+    "cpu_010": {
+      "relative_rms_vs_reference": 0.005997219929973539,
+      "relative_rms_vs_device": 0.007872533041122612,
+      "residual_over_actual_error": 1.2285268306732178
+    },
+    "cpu_011": {
+      "relative_rms_vs_reference": 0.005410204894917206,
+      "relative_rms_vs_device": 0.007671271735831898,
+      "residual_over_actual_error": 1.1971197128295898
+    },
+    "cpu_100": {
+      "relative_rms_vs_reference": 0.0022755818716077105,
+      "relative_rms_vs_device": 0.005664601677802142,
+      "residual_over_actual_error": 0.8839744329452515
+    },
+    "cpu_101": {
+      "relative_rms_vs_reference": 0.0028479437876254465,
+      "relative_rms_vs_device": 0.005931708697932309,
+      "residual_over_actual_error": 0.9256571531295776
+    },
+    "cpu_110": {
+      "relative_rms_vs_reference": 0.006975368367980663,
+      "relative_rms_vs_device": 0.0021328709609625164,
+      "residual_over_actual_error": 0.3328395187854767
+    },
+    "cpu_111": {
+      "relative_rms_vs_reference": 0.006417683640285411,
+      "relative_rms_vs_device": 0.0006186445210350556,
+      "residual_over_actual_error": 0.09654087573289871
+    }
+  },
+  "softmax_vs_stored_logits": 7.544020826971094e-08,
+  "cpu_bits": [
+    "round FP32 key initial state to BF16",
+    "round recurrent logits to BF16",
+    "round probabilities to BF16"
+  ],
+  "meaning": "Public code and reference remain unchanged. Each CPU prediction uses the same upstream gradients. The CPU cases isolate rounding boundaries and never count as device passes."
+}

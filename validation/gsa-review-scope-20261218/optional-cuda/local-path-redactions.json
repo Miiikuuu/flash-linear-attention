@@ -1,0 +1,34 @@
+{
+  "methods/run_cuda_public.sh.txt": {
+    "original_sha256": "eaa03c066edb55f0dacef1a6ca9ab389df1c61acaf3794d93beaed7d26a472a9",
+    "public_sha256": "ed3bacbac3c4a58263227de3afbb9d67ae1d8f7de44aea1a036216936546bb33"
+  },
+  "methods/run_cuda_public_default.sh.txt": {
+    "original_sha256": "6a3849f6c15dff26101a59ccf7b32760f06a47087b08c4a542fdf72f3eb72e2a",
+    "public_sha256": "b1eab20d8c1ce3741493ebaca7e94ded12749a93a30afb02169b79eaf596e594"
+  },
+  "optional-cuda/cuda-public-default-records/launch.log": {
+    "original_sha256": "d6bbf80140adcd74bfc57f5c1aa6039b9c25fe20b3ec915822ceb0771385a455",
+    "public_sha256": "e4768da4c390d0a4597a0795f974f5da7a0e768c16daa6a4e1b117d257724f4b"
+  },
+  "optional-cuda/cuda-public-default-records/service-journal.txt": {
+    "original_sha256": "b60d58c205d040887afbd5fe52839a9a7498b2000efd38e55d203248c9392ccc",
+    "public_sha256": "fc4eb31d30de6176564ac229db23856a5fb55f9c6aed6a6a6fa2adcae286b393"
+  },
+  "optional-cuda/cuda-public-default-records/tests.log": {
+    "original_sha256": "290e01517eb43160d924099e3c47e208bd5b5d2d0cdf982e0c43df522aabeaae",
+    "public_sha256": "498dd8941b52f4f922e98fbb67d5570d59dd9b0982a23947161fd2b398dd2186"
+  },
+  "optional-cuda/cuda-public-records/launch.log": {
+    "original_sha256": "a6602a10e15f73cad81d14209b617833e16a5add7db4352119d33a044229a357",
+    "public_sha256": "77ac00547e1fc6e3ae2474bcf988da541cfc459fb608c47a6534287976c57870"
+  },
+  "optional-cuda/cuda-public-records/service-journal.txt": {
+    "original_sha256": "87da712cd8fa2439fda87994a759708185a4bf2cf7fce6fc8cb0230fe3c8792d",
+    "public_sha256": "7e30d960d822e215fc067273b68af037466e8e9c40187a860eb11e5b00cb7bf0"
+  },
+  "optional-cuda/cuda-public-records/tests.log": {
+    "original_sha256": "290e01517eb43160d924099e3c47e208bd5b5d2d0cdf982e0c43df522aabeaae",
+    "public_sha256": "498dd8941b52f4f922e98fbb67d5570d59dd9b0982a23947161fd2b398dd2186"
+  }
+}

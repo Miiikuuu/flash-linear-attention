@@ -1,0 +1,60 @@
+{
+  "revision": "15cde9b40dcb28b63b0f80427c9b038db9f9607f",
+  "manifest_sha256": "052f261c31eab8309c5f85b0df91fbfa603a6e90faab29088a225bd708e79efd",
+  "device": "Ascend950PR_9579",
+  "versions": {
+    "torch": "2.10.0+cpu",
+    "torch-npu": "2.10.0.post7",
+    "triton-ascend": "3.6.0"
+  },
+  "flags": {
+    "FLA_CI_ENV": "0",
+    "TRITON_F32_DEFAULT": "ieee",
+    "TRITON_INTERPRET": null,
+    "FLA_DISABLE_BACKEND_DISPATCH": null,
+    "SKIP_TEST_CHUNK_VARLEN": null,
+    "MAX_JOBS": "1"
+  },
+  "cann": "Version=9.1.0",
+  "methods": {
+    "benchmark_contract.py": "d03fb6057fbfabf1f4d63b9086da53ddf3139257d21e78de4d9456887e4bc91a",
+    "layer_benchmark_contract.py": "5cdda8ac7c5d57c30543d4eb7d796880a56bb01dc55decad234884b7c8044af1",
+    "test_review_bf16_cache_performance.py": "f383a948ca59e03385b26b8682b2f5e4d9e8a566651d0db40944ae71d13d4f4c",
+    "profile_bf16_cache.py": "da1db67c14923c5b01a1803b29a3d5a86055b0ee89bde89d8f8fbc9407d67322",
+    "run_bf16_cache_perf.sh": "14776654c74d45a3844ec246658930b0afe90e240bd05550b5b7877f7188cb82",
+    "run_with_disk_budget_v2.py": "465d320d0d5118ec395935239da732263685f5b5a619df8e9c30b9df9fd682a8"
+  },
+  "metadata": {
+    "case": "layer-gsa-dense-bf16",
+    "entry": "chunk_gsa",
+    "B": 1,
+    "T": 128,
+    "H": 2,
+    "HQ": 2,
+    "K": 64,
+    "V": 64,
+    "M": 64,
+    "dtype": "torch.bfloat16",
+    "scale": 1,
+    "offsets": null,
+    "state_v_first": true,
+    "gate_logit_normalizer": 8,
+    "seed": 42,
+    "input_sha256": {
+      "q": "ee75b229cb6d0984e80a96ab8775071f6b473e3d0b9de42730225a40fc28237d",
+      "k": "3f1518bb33650eb5392356ec631f3cc42d5cbaba8f95c5d7389359340f25a1b4",
+      "v": "a51fb06baa48921ab9c9631aea0ddeed8638c0c718fc45da6069ffd9a9f27661",
+      "s": "54999af43de703e795a6961877996734f87bd1a3f2f7003f0cac9754d3918e62",
+      "g": "f3b0c89d2aec90149f858e4361bb41ff43507a498e4041ce733b8ded08d0da03"
+    },
+    "upstream_gradient_sha256": [
+      "f3d6e41ce55a2a6cbb52d48cf2e0c910fdbbf2c2febf0385e4f8bf9c80035eef",
+      "2ad9f55787333a2e23b00fbb4bc50fdf1bbcecf79b2e89d54db4fd9d2583f28e",
+      "82a9f8ffeffbfe9e2d1bbc6f88098153070b375a7013751deb570ff2a9f51335"
+    ],
+    "distribution": "Frozen CPU-generated operator inputs from actual GatedSlotAttention default projection weights, SiLU q/k/v, logsigmoid(f)/8 and s=1-exp(g); scale1, value-first states. This times the public operator, not the entire layer or model.",
+    "caller": "fla/layers/gsa.py:GatedSlotAttention.__init__/forward",
+    "state_origin": "no-initial-state",
+    "fixture_sha256": "75dc5b3b07a3755dc48ba9af35813acdc1411e2d62f8bfcc8f90d8a3a9429b6a"
+  }
+}

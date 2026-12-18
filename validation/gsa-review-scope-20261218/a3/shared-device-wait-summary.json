@@ -1,0 +1,7 @@
+{
+  "quiet_checks": 0,
+  "npu_idle": false,
+  "other_process_count": 30,
+  "original_sha256": "502a9a517a316e22591bfedc1e411b25ad2855c00f9bca15f0adcd8ee8e21da8",
+  "purpose": "Historical shared-device wait only. The large tests ran on a different idle A3."
+}

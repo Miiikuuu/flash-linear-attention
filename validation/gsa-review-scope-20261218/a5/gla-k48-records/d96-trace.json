@@ -1,0 +1,7 @@
+{
+  "kernel_rows": 27,
+  "sha256": "cc122b9b25481c7a01b13e5b9c3492c6ccc71c54f08de17ff4adfc3c7ed2677f",
+  "file": "d96-kernel_details.csv",
+  "trace": "d96-k48_profiling_1797606461.4722784/a1166e839caf_640456_20261218150741473_ascend_pt/ASCEND_PROFILER_OUTPUT/kernel_details.csv",
+  "collector_sha256": "12da3090b71e71c5b815b61082f0a174d50b9c5575c9f96ca7f3bd0e7650745a"
+}

@@ -1,43 +1,70 @@
-# GSA review follow-up, December 18
+# Ascend GSA validation for PR #1986
 
-**Scoped review-fix evidence, not completed task acceptance. Normal three-platform gates pass; the separately frozen BF16 random-initial-state stress has numerical failures on both base and candidate. Additional A2 configuration/large and A3 large-case supplements remain unverified in this snapshot.**
+**The standalone PR head passed 124 tests on each of A2, A3 and 950PR with Triton-Ascend 3.2.2.** Each ordinary run retained the same five upstream skips. All five cases passed separately on each device. A separate BF16 stress test with random initial states failed on the base and the PR head. [PR #1986](https://github.com/fla-org/flash-linear-attention/pull/1986) remains in draft. [Task #1808](https://github.com/triton-lang/triton-ascend/issues/1808) is awaiting acceptance.
 
-Candidate `15cde9b40dcb28b63b0f80427c9b038db9f9607f`, exact main base `f78cbeb89d98d84ebcb63ef9dce50d12da2e3456`. Final integration `994ef88aabac9d26b538bf65b692755bc2cb1698` combines it with narrowed common-DV head `7e8e7d3ad95dac77e550fa3bc0cf155bc524b349` from #1985. The original PR/source history and earlier evidence remain intact.
+| Source | Revision |
+| --- | --- |
+| Main used for comparison | `f78cbeb89d98d84ebcb63ef9dce50d12da2e3456` |
+| Standalone GSA head | `15cde9b40dcb28b63b0f80427c9b038db9f9607f` |
+| Independent [#1985](https://github.com/fla-org/flash-linear-attention/pull/1985) | `7e8e7d3ad95dac77e550fa3bc0cf155bc524b349` |
+| Tested integration snapshot | `994ef88aabac9d26b538bf65b692755bc2cb1698` |
 
-## Reviewed behavior
+A fresh Git merge of the two PR heads gives tree `db3876be8d890565e453cbf40ae5cb320eab81df`. Its `fla/` and `tests/` subtrees match the tested integration exactly. [The sole difference](integration-tree-comparison.json) is an additional 13-line A2 workflow step in the older integration snapshot. The clean merge retains the standalone GSA workflow. Native integration results apply to the identical runtime and test code. They provide no evidence of an official multi-card workflow run.
 
-The previous Ascend K64 backward cap split a cancelling FP16 attention score into two 32-key partials, stored as +inf/-inf before reduction. The new public regression reproduces nonfinite ds on unchanged D96 production for dense and packed/empty-segment calls. Restoring stock 64-key backward tiles cancels in FP32 before the existing FP16 store, without introducing another precision buffer. The regression compares outputs, states and all supported input gradients at the original 0.005 tolerance.
+## Native results
 
-Forward retains all four Ascend BK/BV32/64 configurations without unsupported warp/stage parameters. The four additional dot-operand copies are removed. Non-NPU configuration lists and numerical branches retain their prior behavior. The approved [RFC1984 decision](https://github.com/fla-org/flash-linear-attention/issues/1984#issuecomment-7828619891) remains the only new precision policy: an Ascend BF16-only FP32 inter temporary, adding B*T*H_work*M*4 transient bytes, with H_work=HQ for expanded query heads. Public dtypes and APIs remain unchanged; the BF16-storage prototype is not adopted.
+These are single-device author runs with CANN 9.1.0, `FLA_CI_ENV=0`, IEEE FP32, production dispatch and autotuning. The pytest NaN fixture, reference implementations, test bodies and tolerances are unchanged. The verifier compares the decorated GSA and GLA functions against main after removing only the two new GSA and one new GLA parameter rows.
 
-GLA intra dq/k passes None outside the characterized 950PR DynamicCV range. Only 950PR with 3.2.2 through post2 inclusive requests enable_dynamic_cv_pipeline=False through the existing capability helper, anchored to [triton-ascend#3809](https://github.com/triton-lang/triton-ascend/issues/3809). No workspace/multibuffer defaults leak into this kernel. Post2 is the last characterized affected build; no first-fixed release is inferred. Current 3.6.0 and A3 legacy actual kwargs are None. The separate scalar-gamma binding fix remains in #1985; the independent A2 workspace abort is [triton-ascend#3972](https://github.com/triton-lang/triton-ascend/issues/3972), outside either adopted fix.
+| Device | Triton-Ascend | torch-npu | GSA passed / skipped | GLA passed | Shared states passed | Failures / errors |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| [A2](a2/legacy-review-records) | 3.2.2 | 2.9.0 | 71 / 5 | 45 | 8 | 0 / 0 |
+| [A3](a3/candidate-records) | 3.2.2 | 2.9.0 | 71 / 5 | 45 | 8 | 0 / 0 |
+| [950PR](a5/gsa-head-legacy-records) | 3.2.2 | 2.9.0.post6 | 71 / 5 | 45 | 8 | 0 / 0 |
+| [A2](a2/candidate-records) | 3.6.0 | 2.10.0.post7 | 71 / 5 | 45 | 8 | 0 / 0 |
+| [950PR](a5/candidate-records) | 3.6.0 | 2.10.0.post7 | 71 / 5 | 45 | 8 | 0 / 0 |
 
-CI changes are pure target-list additions relative to f78: two A2 and three A5 lines. Existing schedule/cache conditions and job-wide CI policy remain unchanged, and GLA executes once. Author native validation is strict0.
+The 3.2.2 runs use PyTorch 2.9.0. The 3.6.0 runs use PyTorch 2.10.0. All 129 test identities and skip outcomes match across the three 3.2.2 runs. Of the 76 GSA cases, 57 upstream tests and 14 additional regression cases passed. The 57 include eight recurrent inference cases that check token-by-token state handoff. All successful groups have a zero child exit and no watchdog stop.
 
-## Native qualification
+**950PR compatibility.** Plain torch-npu 2.9.0 failed during initialization with `Unsupported soc version: Ascend950PR 9579` before FLA executed. The 950PR workaround uses the actual vendor 2.9.0.post6 wheel. Its acceptance by the task owner is unconfirmed. The [earlier release](https://github.com/Miiikuuu/flash-linear-attention/releases/tag/gsa-ascend-validation-20261204) preserves the failure log and `SOFTWARE_STACK_EXCEPTION.txt`. The compiler column records the installed distribution. The legacy stack also reports a Triton module version warning for 3.2.0.
 
-All accepted NPU runs use CANN9.1.0, FLA_CI_ENV=0, IEEE FP32, normal backend dispatch/production autotuning and the original pytest NaN allocation fixture. No interpreter, varlen skip or dispatch override. CPU/host checks are reported separately.
+**Large cases.** On Triton-Ascend 3.2.2, [A2](a2/original-large-records), [A3](a3/original-large-records) and [950PR](a5/original-large-records) each passed the five cases excluded by the upstream Hopper memory guard. [The isolated process](methods/check_original_large.py.txt) changes only the test module's Hopper admission check and restores it on exit. It runs the original bodies, inputs, assertions and production kernels. The verifier compares the five selected node IDs with the ordinary skips and checks that every parameter agrees across devices. The results stay separate from the 71 ordinary passes.
 
-| NPU and compiler | Full GSA | Full GLA | Shared states | Final integration / callers / gamma / host |
-| --- | --- | --- | --- | --- |
-| A2 / TA3.6.0 | 71 pass, 5 original skips | 45 pass | 8 pass | 18 / 24 / 8 / 10 pass |
-| 950PR / TA3.6.0 | 71 pass, 5 original skips | 45 pass | 8 pass | 18 / 24 / 8 / 10 pass |
-| A3 / TA3.2.2 | 71 pass, 5 original skips | 45 pass | 8 pass | 18 / 24 / 8 / 10 pass |
-| A2 / TA3.2.2 | 71 pass, 5 original skips | 45 pass | 8 pass | 18 / 24 / 8 / 10 pass |
+The A3 supplement ran on a separate idle Ascend910_9382 after the shared device was occupied. [The runtime receipt](a3/migration-integrity.json) binds 19 runtime and compiler files to the original pinned environment. The [loaded libraries](a3/migrated-environment.json) used the isolated CANN 9.1.0 SDK. All five cases passed in 583.58 seconds. The three warnings concerned pytest assertion rewriting, tensor format and the 64 KiB UB fallback. The historical [shared-device wait summary](a3/shared-device-wait-summary.json) retains the original digest and omits unrelated process details.
 
-Each platform also passes P1 two, targeted15 and host12. Current stacks use Torch2.10/torch-npu2.10.0.post7; A3 uses Torch2.9/torch-npu2.9.0. Runtime library paths, complete source-file hashes, exact commands, XML and watchdog receipts are retained per group. Each accepted group has child0/watchdog reasonNone. The five skips are the original unsupported CI configurations, not newly excluded failures.
+**Integration.** A2 on both versions, A3 on 3.2.2 and 950PR on 3.6.0 each passed two cancellation regressions, 15 targeted checks and 12 host checks. With #1985, each passed 18 integration tests, 24 caller tests, eight scalar-gamma tests and ten host checks. Some groups rerun selected cases. Their counts should not be added to the ordinary suite total.
 
-The five original Hopper-memory-guarded large cases pass on 950PR/3.2.2 at15c (five pass, zero skips/failures/errors, child0/watchdog reasonNone). This isolated supplement changes only test admission, retaining original bodies/inputs/oracles/tolerances, production autotuning and NaN poisoning. A2 is queued after its configuration diagnostics. A3 migration to a user-provided dedicated NPU was interrupted after1,358,954,496compressed bytes when all SSH control services ended and Chrome became unavailable; its partial SDK was never used to launch a test. Existing normal A3 qualification stays bound to the completed old resource. Their five original skips remain in each ordinary suite. Earlier supplemental evidence remains bound to its older source.
+The integrated 950PR on 3.2.2 and 3.2.2.post2 passed the same 124 tests with five original skips, plus 13 direct and eight scalar-gamma tests on each version. Standalone #1985 passed 13 direct, eight public gamma and eight host checks on all three platforms. Removing the binding guard on 950PR with 3.2.2 reproduced nine scalar-gamma failures and four passing controls. [Separate common-DV evidence](../common-dv-scope-20261218/README.md) includes both launches above 4096 blocks.
 
-Standalone #1985 has host8/direct13/publicgamma8 passing on all three platforms. The independent same-950PR boundaries additionally pass those 29 cases at 3.2.2 and post2 with Torch2.9/torch-npu2.9.0.post6. Removing only the 3.2.2 binding flag yields nine scalar-gamma assertion failures and four passing controls, including both >4096-block launches. [Previously published full bindings and records](../common-dv-scope-20261218/README.md) remain unchanged.
+**Tile diagnostics.** Each of the four BK/BV pairs from 32 and 64 passed eight unchanged references on six device and compiler combinations, for 192 checks. A2 ran 3.2.2 and 3.6.0, A3 ran 3.2.2, and 950PR ran 3.2.2, 3.2.2.post2 and 3.6.0. The two older 950PR tile runs used the integrated head. These tests deliberately pin each tile in isolation. Ordinary qualification uses normal autotuning.
 
-Full integrated994 legacy950 suites pass on both3.2.2 andpost2 with Torch2.9/NPU2.9post6: GSA71+5originalskips, GLA45, states8, direct13 and publicgamma8 on each. All four forward tile configurations pass eight unchanged references on A2/current3.6, A3/legacy3.2.2 and950PR/current3.6/legacy3.2.2/post2 (160 diagnostics). Additional A2/3.2.2 full core and final integration are complete:124core+5originalskips, P1two/targeted15/host12 and18integration/24callers/8gamma/10host all pass. Their59 exported files were byte-hashed and checked against XML, child exits, watchdogs and source bindings. Configuration/large-case results remain unverified after connection loss. Configuration pins are separate diagnostics after normal production qualification/timing, not substitutes for production autotuning.
+## Review changes
 
-## Exact-base paired performance
+- In K64 FP16 backward, splitting the key dimension into two tiles stored cancelling partials as positive and negative infinity. The previous production code reproduced nonfinite `ds` in dense and packed calls with an empty segment. The restored 64-key tile allows cancellation in FP32 before the existing FP16 store. Both regressions now pass at 0.005.
+- Forward preserves all four Ascend tile choices. Unsupported warp and stage options and four unnecessary dot-operand copies were removed. Non-NPU configuration lists retain their previous behavior.
+- [RFC #1984](https://github.com/fla-org/flash-linear-attention/issues/1984#issuecomment-7828619891) approves the Ascend BF16-only FP32 inter temporary. It requires `4 * B * T * H_work * M` transient bytes, with `H_work = HQ` for expanded query heads. The combined logits are rounded to BF16 before softmax on this head. Public types and signatures stay unchanged.
+- GLA intra dq/k uses compiler defaults outside 950PR with Triton-Ascend 3.2.2 through 3.2.2.post2. Within the measured range, a capability check disables only DynamicCV. [Issue #3809](https://github.com/triton-lang/triton-ascend/issues/3809) tracks the compiler behavior. The first fixed release is unknown. [The separate A2 workspace abort](https://github.com/triton-lang/triton-ascend/issues/3972) remains outside this fix.
+- The A2 and A5 workflows add two and three test paths respectively. Scheduling, caching and job-wide CI policy are unchanged. GLA runs once.
 
-Six frozen public-entry workloads use B1/T128/H2/K=V=M64 and gate normalizer8, dense or packed offsets [0,64,128], explicit initial/final states. They are operator microbenchmarks, not full-layer/model measurements. Public default scale is used here; the separate layer-parameter stress uses actual projection modules, scale1 and s=1-exp(g), but explicitly enables random FP32 initial states. It is not default fresh training or a full-layer measurement.
+## BF16 initial-state sensitivity
 
-On the same950PR/current software stack, pure f78 and candidate each pass all six unchanged reference gates before timing. ABBA, five warmups and thirty synchronized retained-return samples per round, sixty pooled samples per side; all input/upstream-gradient hashes match. Forward and forward+backward medians in microseconds:
+The stress test uses SiLU q/k/v projections from a CPU-initialized `GatedSlotAttention` layer, `g = logsigmoid(f) / 8`, `s = 1 - exp(g)`, scale 1, value-first states and standard-normal FP32 initial states. Shapes are B=1, T=128, H=2 and K=V=M=64. The packed offsets are [0, 64, 128]. This measures an operator with layer-generated inputs. Fresh training ordinarily starts with no initial state.
+
+On 950PR with Triton-Ascend 3.6.0, both FP16 cases passed on both revisions. Both BF16 cases failed on both revisions at the original 0.005 threshold. The dense and packed base output relative RMS errors were 0.007530 and 0.007628. Both failing runs exited 1 with no watchdog stop. No performance numbers were collected for these failing cases.
+
+| PR head, random FP32 states | Output | dq | dg | dhk0 | dhv0 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Dense | 0.004478 | 0.006557 | 0.005646 | 0.005962 | 0.006407 |
+| Packed | 0.005246 | 0.005983 | 0.006045 | 0.005249 | 0.006213 |
+
+[The full comparisons](a5/layer-state-diagnostic-records) retain all ten metrics per case. For the same tokens and upstream gradients, both revisions passed all eight comparisons per call with no initial state and all ten with [FP32 states from a 64-token recurrent prefill](a5/layer-coherent-cache-records). Each of these contracts is independent.
+
+[An additional diagnostic](a5/bf16-value-state-records) reran the unmodified head and reproduced all 20 dense and packed measurements, including the failures. Reconstructing `dhv0` from the saved probabilities rounded to BF16 matched the NPU to within 2.2e-7 relative RMS. In a CPU recurrence, rounding just the combined logits to BF16 yielded 0.005997 and 0.005262 against the reference. Rounding the initial key state and probabilities while leaving the logits in FP32 yielded 0.002848 and 0.002864. This identifies a rounding contribution to `dhv0` for these two inputs. The CPU calculation grants no device pass and does not establish the cause of every gradient error.
+
+[A separate experiment](https://github.com/Miiikuuu/flash-linear-attention/blob/b93a59a081a5a033dcde8d19b1569a8fd3cc0a95/validation/gsa-bf16-softmax-20261218/README.md) delayed rounding until after softmax. That control passed the two fixed cases, but eight of 32 additional initial-state cases still failed. [The design discussion](https://github.com/fla-org/flash-linear-attention/issues/1984#issuecomment-7844780433) is open. All results below use the published code at 15cde9b4.
+
+## Paired operator performance
+
+Pure main and the standalone head passed the same six correctness gates on one 950PR with Triton-Ascend 3.6.0. Each side uses identical inputs and upstream gradients, public default scale, explicit states, B=1, T=128, H=2, K=V=M=64, gate normalizer 8 and packed offsets [0, 64, 128]. Each ABBA round used five warmups and 30 synchronized calls with retained returns. Values below are pooled medians over 60 samples per side in microseconds. Positive changes indicate longer latency.
 
 | Workload | Forward base / head | Change | Training base / head | Change |
 | --- | ---: | ---: | ---: | ---: |
@@ -48,44 +75,62 @@ On the same950PR/current software stack, pure f78 and candidate each pass all si
 | GLA dense FP32 | 311.43 / 311.59 | +0.05% | 978.64 / 972.43 | -0.63% |
 | GLA packed FP32 | 621.32 / 622.84 | +0.25% | 1838.48 / 1830.88 | -0.41% |
 
-There is no overall speedup claim. Forward GSA regresses 1.42–2.03% in this set. These six rows do not measure the BF16 temporary. Earlier B6-to-D96 GLA K48/V32 training regressed5.14%; that different workload/revision remains in the earlier evidence and is not claimed fixed by this table. Full shared-boundary main tests previously failed13/52; those incorrect baseline rows are not presented as valid speed comparisons.
+GSA forward latency increased 1.42–2.03% on these workloads. Training latency moved in both directions. The previous shared-boundary run on main failed 13 of 52 cases. Failing cases are excluded from speed comparisons.
 
-Both current before/after runs use the same UB-manager 64KiB fallback because the isolated SDK lacks the queried op-base Python module. The measurements characterize that environment, not maximum device-tuned performance. Actual library/driver receipts and compiler warnings are preserved.
+Both sides used the same 64 KiB UB fallback because the isolated SDK lacked the queried op-base Python module. These latencies describe this environment and provide no model-throughput or overall speedup claim.
 
-## Unresolved BF16 state stress
+### BF16 with no state or a prefill cache
 
-The separately frozen four-case extension uses actual default GatedSlotAttention projection modules on fixed CPU-generated inputs, SiLU q/k/v, logsigmoid(f)/8, s=1-exp(g), scale1, value-first states, B1/T128/H2/K=V=M64 and dense/packed[0,64,128]. It also enables standard-normal FP32 initial states. That last choice is state/cache stress, not the fresh-training default initial_state=None. These failures are retained and do not establish an Ascend-only defect.
+These [four additional cases](a5/bf16-cache-perf-records) use the same fixed layer projections, scale 1 and upstream gradients as the BF16 diagnostic, with the state origins shown. All eight correctness gates passed before the ABBA timing rounds. The [timing report](native-followup-timings.json) includes individual round medians, allocator increments and profile durations. Units are microseconds.
 
-Both exact f78 and15c pass the two FP16 cases and fail both BF16 cases at the unchanged0.005 bound. Base dense/packed output relative RMS is0.007530/0.007628 (max abs0.023438). Candidate dense output passes at0.004478, but dq fails at0.006557 (max abs0.0625); candidate packed output fails at0.005246 (max abs0.015625). Both children exit1 with watchdog reasonNone; no OOM/timeout classification. Full XML/log/source and method hashes are preserved.
+| Layout and state | Forward main / head | Change | Training main / head | Change |
+| --- | ---: | ---: | ---: | ---: |
+| Dense, no state | 526.90 / 540.45 | +2.57% | 1857.12 / 1865.38 | +0.44% |
+| Packed, no state | 1136.22 / 1155.19 | +1.67% | 3485.36 / 3451.58 | −0.97% |
+| Dense, prefill | 524.09 / 545.79 | +4.14% | 1852.06 / 1862.40 | +0.56% |
+| Packed, prefill | 1164.98 / 1135.60 | −2.52% | 3740.60 / 3603.85 | −3.66% |
 
-Separate same-input state diagnostics now retain every output/state/gradient comparison, rather than stopping at the first failure. On the same950PR/current3.6 stack, both exact f78 and15c pass all eight comparisons for dense and packed calls with initial_state=None. Both also pass all ten comparisons for dense and packed calls whose FP32 initial states come from a normal recurrent-reference prefill of64 frozen projected tokens. Target token/upstream-gradient hashes match between revisions; all comparisons retain0.005 and NaN poisoning. These are separate production-parameter operator contracts, not replacements for the frozen failing random-state stress and not a full-layer benchmark. They do not justify rejecting arbitrary states or declaring the pre-existing stress resolved.
+Incremental allocation peaks matched across all six observations per side and direction with the results still live. An allocator peak can be dominated by other allocations even when the FP32 temporary has a nonzero cost. The dense prefill traces contain 48 kernels on each side. GSA inter, intra and backward dA took 2.674 / 3.233, 6.883 / 8.666 and 14.142 / 21.362 µs respectively in these traces.
 
-No layer-parameter ABBA timing, memory or profiling phase ran because the candidate correctness gate failed. The earlier six FP16/FP32 rows remain separate passing contracts; they do not qualify this BF16 state stress. Further diagnosis must retain the failed input contract and distinguish no-state/coherent-cache calls from arbitrary initial-state stress. The approved RFC covers only the minimal FP32 inter temporary; no broader FP32 state/storage policy is adopted here. #1986 stays Draft.
+### Asymmetric FP32 GLA
 
-## Profiling
+The [K48 V32 rerun](a5/gla-k48-records) covers B=2, T=65, H=2 and value-first state. Each revision passed the historical test and a second comparison with the exact timing gradients. The input, stride and gradient hashes match. The order below was reversed in the second round. Each median pools 60 calls.
 
-Four PipeUtilization training traces collect dense FP32 GSA/GLA before/after, with 44 GSA and25 GLA device-kernel rows on each side. Original collection exited0 but initially failed CSV export because msprof was absent from PATH. Existing matching CANN9.1msprof was added to PATH for offline export of copied raw data only; original traces and failed logs remain untouched. Receipt hashes bind every exported CSV. Collection and export are not conflated.
+| Revision | Forward µs | Training µs |
+| --- | ---: | ---: |
+| Main f78cbeb8 | 313.91 | 1042.63 |
+| b6ed1da8 | 318.19 | 1055.85 |
+| d96c4480 | 313.80 | 1044.66 |
+| PR 15cde9b4 | 317.55 | 1052.84 |
 
-The single traces show extra device work in safe-addressed shared kernels: GLA inter roughly7.77→32.44us, and summed GSA shared-state forward22.23→79.71us/backward10.58→46.27us. The GLA intra kernel retaining compiler defaults is13.44→13.94us. These are single diagnostic traces, not the ABBA latency medians, and cannot establish throughput or a causal explanation for all host wall-time changes. `profile-metrics-summary.json` retains Cube/Vector/scalar ratios and every selected kernel. No whole-HBM or zero-overhead claim.
+The PR took 1.16% longer in forward and 0.98% longer in training than main. The [earlier b6ed1da8 to d96c4480 comparison](https://github.com/Miiikuuu/flash-linear-attention/blob/15627dbccb706b948f37ed6097d3ec0b77ade21e/validation/gsa-main-sync-20261218/shared-performance-summary.json) showed a 5.14% training increase. The new run measured a 1.06% decrease for the same pair. That difference varied between runs, so both records are retained. For d96c4480 and 15cde9b4 the 27-row training traces measured GLA backward intra at 24.334 / 24.493 µs and inter at 24.311 / 24.188 µs respectively.
 
-## Preserved attempts and limits
+## Profiles and limitations
 
-D96-production P1 negative control has two expected assertion failures, child1/watchdog reasonNone. First candidate44 passes P1 but has a pytest parametrized-default collection error, corrected by15c without another production change. A3's first harness imports a private symbol from the wrong namespace and fails before tests. A2's disk-floor124 interruptions and existing-directory harness failure are retained; none count as native numerical failures or passes. Recovery uses byte-identical source and process-local PYTHONDONTWRITEBYTECODE=1 only. Cache/bytecode evictions were restricted to verified backed-up inactive generated files; binary backups remain local, not in this source evidence.
+Four PipeUtilization traces cover dense FP32 GSA and GLA training on each revision, with 44 and 25 device-kernel rows respectively. The first CSV export could not find msprof. The original logs remain archived. Offline export of copies with matching CANN 9.1 msprof succeeded. [The receipt](a5/profile-export-9.1-receipt.json) binds all exported CSV hashes.
 
-The additional A2/3.2.2 harness has a metadata redirection typo: a missing newline joins the intended npu-smi command, so the fully source-validated environment JSON goes to npu-before.txt and environment.json stays empty. Both originals and the running script are unchanged. environment-corrected.json is a verbatim copy with identical SHA256, recorded in metadata-recovery.json and checked by the verifier. This corrects the record filename without changing or repeating numerical tests. Actual cgroup limits were32GiB/32cores, not the resource helper's host-level memory/affinity suggestion; compilation uses MAX_JOBS=1 and the original watchdog floor.
+Single-trace durations rose from 7.77 to 32.44 µs for GLA inter and from 13.44 to 13.94 µs for GLA intra. The summed GSA shared-state forward time rose from 22.23 to 79.71 µs and backward from 10.58 to 46.27 µs. [Kernel metrics](profile-metrics-summary.json) include Cube, Vector and scalar ratios. A single trace cannot attribute all changes in synchronized end-to-end latency.
 
-Additional RTX4060 checks are optional, not H100/Ascend acceptance. First strict attempt has three passes in the raw log before hitting an isolated3GiB compiler limit; no final JUnit. Second launch also reaches three passes, but official varlen tests force IEEE internally even if the initial runner leaves the precision environment unset. It was stopped to avoid repeating that resource-limited compilation; remaining two cases are unverified. No CUDA full-pass or changed precision policy is claimed.
+The archive keeps failed attempts. These include the earlier two nonfinite cancellation failures, a collection error corrected by the current head, an A3 harness import error, A2 disk-floor interruptions and a pre-existing output directory. The A2 3.2.2 launcher sent valid metadata to `npu-before.txt` and left `environment.json` empty. The verifier checks that the [recovered metadata](a2/legacy-review-records/metadata-recovery.json) is byte-identical to the original stdout.
 
-H100 validation of this revised source and official multi-card A2/A5 workflow execution remain unverified. Earlier controller results qualify earlier heads only. No queued H100 ticket was polled/retried, no reviewer nudge requested. Full layer/model/CP suites and formal task acceptance are separate from these public-operator results. Maintainer large-change sign-off and PR merge remain outstanding.
+The earlier private explicit-gate BF16 stage-gradient experiment measured roughly 0.013 relative error on both A2 and the untouched CUDA baseline. This remains outside the passing matrix. Optional RTX 4060 checks reached three raw-log passes before resource limits. The optional logs and launch scripts replace local home paths and journal hostnames with placeholders. [Original and published digests](optional-cuda/local-path-redactions.json) allow comparison with the earlier archive. Full CUDA and revised-head H100 results, official multi-card Actions, full layer, model and context-parallel coverage remain unverified. Large-change approval, merge and task acceptance are outstanding.
 
-The earlier identical-input private BF16 explicit-gate stage-gradient experiment remains about0.013 on both A2 and the untouched CUDA baseline. It is a retained numerical limitation, outside the passing regression matrix; this follow-up does not claim to resolve it.
+## Reproduction and verification
 
-## Verify
-
-After fetching this evidence ref, run:
+From the PR head in the appropriate CANN and torch-npu environment, run the ordinary suites in separate processes.
 
 ```sh
-python validation/gsa-review-scope-20261218/verify_results.py --repo .
+export FLA_CI_ENV=0 TRITON_F32_DEFAULT=ieee MAX_JOBS=1
+unset TRITON_INTERPRET FLA_DISABLE_BACKEND_DISPATCH SKIP_TEST_CHUNK_VARLEN
+python -m pytest tests/ops/test_gsa.py -v -ra
+python -m pytest tests/ops/test_gla.py -v -ra
+python -m pytest tests/ops/common/test_chunk_h.py -v -ra
 ```
 
-The stdlib verifier checks payload seals, complete source hashes against Git, unchanged references/assertions/NaN fixture, pure CI additions, source-bound completed native counts/exits/watchdog receipts, guards/compiler versions, completed tile diagnostics, paired input/sample equality, both expected BF16 numerical failures and profiler CSV hashes. qualification-scope.json explicitly lists pending groups; they are never counted as passes. A successful record-verification run is not a full acceptance claim. Adding --require-acceptance exits nonzero while the declared numerical/coverage/signoff gaps remain. Optional --sealed-dir rechecks the six older immutable ZIPs. Raw logs/XML/source patch are losslessly gzip-compressed; RAW_LOG_SHA256.json records original byte hashes. CSV files retain their original CRLF bytes and are marked binary in this evidence directory to prevent Git line-ending conversion. Failed attempts are retained rather than rewritten. Earlier public15627dbc and local sealed archives are preserved.
+To check the records, use a full Git checkout containing the listed source revisions, the evidence ref and the historical commits `b6ed1da8` and `d96c4480`. Run from the repository root with Python 3.10 or newer.
+
+```sh
+python3 -B validation/gsa-review-scope-20261218/verify_results.py --repo .
+```
+
+The standard-library verifier checks the payload manifest, decompressed logs and XML, Git source hashes, unchanged upstream tests, CI additions, hardware and compiler records, child exits and watchdog reports. It checks the reported negative controls and recomputes paired medians from raw samples. [The scope file](qualification-scope.json) lists open items. `--require-acceptance` exits nonzero while acceptance is incomplete. With Git 2.38 or newer, `--verify-merge` writes the merge tree object and checks the workflow-only difference without changing the worktree or branches. Optional `--sealed-dir` checks nine prior ZIPs and the original 950PR initialization failure. The earlier evidence archives remain intact.

@@ -1,0 +1,18 @@
+{
+  "base": "f78cbeb89d98d84ebcb63ef9dce50d12da2e3456",
+  "base_tree": "c57efa507f458d0afc616a8d5ee8ab0f77da5710",
+  "gsa_head": "15cde9b40dcb28b63b0f80427c9b038db9f9607f",
+  "common_head": "7e8e7d3ad95dac77e550fa3bc0cf155bc524b349",
+  "clean_merge_tree": "db3876be8d890565e453cbf40ae5cb320eab81df",
+  "tested_integration": "994ef88aabac9d26b538bf65b692755bc2cb1698",
+  "same_subtrees": {
+    "fla": "267db0b1d7409cfd5269c34ac796a13226677e78",
+    "tests": "df5dda5111cc7ffd9eadf96da048bd91fd84878d"
+  },
+  "workflow_only_difference": {
+    "path": ".github/workflows/ascend-a2-ci.yml",
+    "extra_lines_in_tested_integration": 13,
+    "clean_workflow_blob": "dddb0c6809ce49be89e9a0396efe1af27d2b4619",
+    "tested_workflow_blob": "6bbb09f020add9b67c04f9292d0dc360e6494f3e"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "kernel_rows": 27,
+  "sha256": "f89e1a7bc27dc126ea316a60aa7007695f0407f95be11cb48220ebd881094ecd",
+  "file": "candidate-kernel_details.csv",
+  "trace": "candidate-k48_profiling_1797606477.1857748/a1166e839caf_640689_20261218150757186_ascend_pt/ASCEND_PROFILER_OUTPUT/kernel_details.csv",
+  "collector_sha256": "12da3090b71e71c5b815b61082f0a174d50b9c5575c9f96ca7f3bd0e7650745a"
+}

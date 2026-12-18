@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ulimit -c 0
+r=$1
+sdk=$2
+current=/workspace/gsa-1986-main-sync-20261218
+py="$current/env-ci/bin/python"
+src="$r/bf16-value-state-source"
+records="$r/bf16-value-state-records"
+export LC_ALL=C.UTF-8 MAX_JOBS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+export FLA_CI_ENV=0 TRITON_F32_DEFAULT=ieee ASCEND_RT_VISIBLE_DEVICES=0 PYTHONDONTWRITEBYTECODE=1
+export TMPDIR="$r/tmp" TRITON_CACHE_DIR="$current/triton-cache" REVIEW_ROOT="$r" REVIEW_OUTPUT="$records"
+unset TRITON_INTERPRET FLA_DISABLE_BACKEND_DISPATCH SKIP_TEST_CHUNK_VARLEN ASCEND_LAUNCH_BLOCKING FLA_CACHE_MODE
+source "$sdk/task-cann-env-v5.sh" "$sdk"
+cd "$r"
+[[ ! -e "$src" && ! -e "$records" && $(cat gsa-head-legacy.exit) == 0 ]]
+sha256sum -c <<'HASH'
+3c85b159d35d6a1783becd550916ba280695c7640e240f2a9ceaca3b99c627b7  candidate.tar.gz
+052f261c31eab8309c5f85b0df91fbfa603a6e90faab29088a225bd708e79efd  candidate-manifest.json
+465d320d0d5118ec395935239da732263685f5b5a619df8e9c30b9df9fd682a8  run_with_disk_budget_v2.py
+5cdda8ac7c5d57c30543d4eb7d796880a56bb01dc55decad234884b7c8044af1  layer_benchmark_contract.py
+d03fb6057fbfabf1f4d63b9086da53ddf3139257d21e78de4d9456887e4bc91a  benchmark_contract.py
+1aefe26424c78d3958dc540124a1e6cc20d0195c2c82a74e72901ec6329a6e03  layer-state-diagnostic-records/candidate-layer-gsa-dense-bf16-frozen-random-state.json
+97c80f799e2616643a0745124e2b8c4b5f3fc8e75b7ef1c02b5f4382ab7fdc22  layer-state-diagnostic-records/candidate-layer-gsa-packed-bf16-frozen-random-state.json
+HASH
+mkdir "$src" "$records"
+tar -xzf candidate.tar.gz -C "$src"
+cp test_review_bf16_value_state.py "$src/tests/ops/"
+cd "$src"
+export PYTHONPATH="$PWD:$r:$task_sdk/python/site-packages:$task_sdk/$task_arch-linux/python/site-packages:$TBE_IMPL_PATH"
+npu-smi info > "$records/npu-before.txt"
+grep -q 'No running processes' "$records/npu-before.txt"
+set +e
+"$py" "$r/run_with_disk_budget_v2.py" --report "$records/tests-budget.json" --timeout 3600 --compiler-rss-gib 20 \
+    -- "$py" -m pytest tests/ops/test_review_bf16_value_state.py -v -ra --junitxml="$records/tests.xml" > "$records/tests.log" 2>&1
+status=$?
+set -e
+printf '%s\n' "$status" > "$records/tests.exit"
+npu-smi info > "$records/npu-after.txt"
+exit "$status"

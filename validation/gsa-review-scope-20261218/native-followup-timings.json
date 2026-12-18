@@ -1,0 +1,350 @@
+{
+  "bf16_cache_performance": {
+    "timings": {
+      "layer-gsa-dense-bf16 no-initial-state": {
+        "base": {
+          "forward": {
+            "median_us": 526.9000000000001,
+            "round_medians_us": [
+              520.0595,
+              530.2
+            ],
+            "peak_increment_bytes": 17039872
+          },
+          "forward_backward": {
+            "median_us": 1857.1184999999998,
+            "round_medians_us": [
+              1817.104,
+              1881.7405
+            ],
+            "peak_increment_bytes": 17793536
+          }
+        },
+        "candidate": {
+          "forward": {
+            "median_us": 540.4499999999999,
+            "round_medians_us": [
+              543.4555000000001,
+              534.7610000000001
+            ],
+            "peak_increment_bytes": 17039872
+          },
+          "forward_backward": {
+            "median_us": 1865.3815,
+            "round_medians_us": [
+              1868.461,
+              1858.816
+            ],
+            "peak_increment_bytes": 17793536
+          }
+        }
+      },
+      "layer-gsa-packed-bf16 no-initial-state": {
+        "base": {
+          "forward": {
+            "median_us": 1136.2234999999998,
+            "round_medians_us": [
+              1127.9705,
+              1140.775
+            ],
+            "peak_increment_bytes": 17072640
+          },
+          "forward_backward": {
+            "median_us": 3485.359,
+            "round_medians_us": [
+              3437.958,
+              3501.5840000000003
+            ],
+            "peak_increment_bytes": 17859072
+          }
+        },
+        "candidate": {
+          "forward": {
+            "median_us": 1155.1870000000001,
+            "round_medians_us": [
+              1161.771,
+              1144.671
+            ],
+            "peak_increment_bytes": 17072640
+          },
+          "forward_backward": {
+            "median_us": 3451.584,
+            "round_medians_us": [
+              3451.9545000000003,
+              3451.123
+            ],
+            "peak_increment_bytes": 17859072
+          }
+        }
+      },
+      "layer-gsa-dense-bf16 coherent-cache": {
+        "base": {
+          "forward": {
+            "median_us": 524.0905,
+            "round_medians_us": [
+              520.005,
+              527.2955
+            ],
+            "peak_increment_bytes": 17039872
+          },
+          "forward_backward": {
+            "median_us": 1852.0565,
+            "round_medians_us": [
+              1800.905,
+              1878.1505
+            ],
+            "peak_increment_bytes": 17859072
+          }
+        },
+        "candidate": {
+          "forward": {
+            "median_us": 545.7879999999999,
+            "round_medians_us": [
+              553.5245,
+              533.2494999999999
+            ],
+            "peak_increment_bytes": 17039872
+          },
+          "forward_backward": {
+            "median_us": 1862.3965,
+            "round_medians_us": [
+              1870.2430000000002,
+              1842.0765000000001
+            ],
+            "peak_increment_bytes": 17859072
+          }
+        }
+      },
+      "layer-gsa-packed-bf16 coherent-cache": {
+        "base": {
+          "forward": {
+            "median_us": 1164.976,
+            "round_medians_us": [
+              1108.2065,
+              1176.7485
+            ],
+            "peak_increment_bytes": 17072640
+          },
+          "forward_backward": {
+            "median_us": 3740.5964999999997,
+            "round_medians_us": [
+              3566.616,
+              3839.285
+            ],
+            "peak_increment_bytes": 17990144
+          }
+        },
+        "candidate": {
+          "forward": {
+            "median_us": 1135.602,
+            "round_medians_us": [
+              1142.012,
+              1129.623
+            ],
+            "peak_increment_bytes": 17072640
+          },
+          "forward_backward": {
+            "median_us": 3603.847,
+            "round_medians_us": [
+              3585.51,
+              3634.2225
+            ],
+            "peak_increment_bytes": 17990144
+          }
+        }
+      }
+    },
+    "profiles": {
+      "base": {
+        "rows": 48,
+        "cast_rows": 4,
+        "kernel_us": [
+          [
+            "chunk_gsa_fwd_kernel_inter",
+            2.674
+          ],
+          [
+            "chunk_gsa_fwd_kernel_intra",
+            6.883
+          ],
+          [
+            "chunk_gsa_bwd_kernel_dA",
+            14.142
+          ],
+          [
+            "chunk_gsa_bwd_kernel_dqkvg",
+            4.564
+          ],
+          [
+            "chunk_gsa_bwd_kernel_intra_dvg",
+            6.558
+          ]
+        ]
+      },
+      "candidate": {
+        "rows": 48,
+        "cast_rows": 4,
+        "kernel_us": [
+          [
+            "chunk_gsa_fwd_kernel_inter",
+            3.233
+          ],
+          [
+            "chunk_gsa_fwd_kernel_intra",
+            8.666
+          ],
+          [
+            "chunk_gsa_bwd_kernel_dA",
+            21.362
+          ],
+          [
+            "chunk_gsa_bwd_kernel_dqkvg",
+            5.226
+          ],
+          [
+            "chunk_gsa_bwd_kernel_intra_dvg",
+            7.282
+          ]
+        ]
+      }
+    }
+  },
+  "gla_asymmetric_performance": {
+    "timings": {
+      "base": {
+        "forward": {
+          "median_us": 313.90530057251453,
+          "round_medians_us": [
+            310.0649919360876,
+            314.65222127735615
+          ]
+        },
+        "forward_backward": {
+          "median_us": 1042.6279623061419,
+          "round_medians_us": [
+            1033.8544379919767,
+            1048.46665635705
+          ]
+        }
+      },
+      "b6": {
+        "forward": {
+          "median_us": 318.18682327866554,
+          "round_medians_us": [
+            319.4538876414299,
+            317.05573201179504
+          ]
+        },
+        "forward_backward": {
+          "median_us": 1055.8476205915213,
+          "round_medians_us": [
+            1048.16653765738,
+            1068.3813598006964
+          ]
+        }
+      },
+      "d96": {
+        "forward": {
+          "median_us": 313.8049505650997,
+          "round_medians_us": [
+            314.98190946877,
+            313.6349841952324
+          ]
+        },
+        "forward_backward": {
+          "median_us": 1044.6561500430107,
+          "round_medians_us": [
+            1040.164614096284,
+            1049.5635215193033
+          ]
+        }
+      },
+      "candidate": {
+        "forward": {
+          "median_us": 317.5460733473301,
+          "round_medians_us": [
+            315.2976278215647,
+            319.97449696063995
+          ]
+        },
+        "forward_backward": {
+          "median_us": 1052.842941135168,
+          "round_medians_us": [
+            1044.2957282066345,
+            1063.5994840413332
+          ]
+        }
+      }
+    },
+    "profiles": {
+      "d96": {
+        "rows": 27,
+        "cast_rows": 0,
+        "kernel_us": [
+          [
+            "chunk_gla_fwd_A_kernel_intra_sub_inter_npu",
+            7.129
+          ],
+          [
+            "chunk_gla_fwd_A_kernel_intra_sub_intra_npu",
+            7.354
+          ],
+          [
+            "chunk_gla_fwd_kernel_o_npu",
+            7.137
+          ],
+          [
+            "chunk_gla_bwd_kernel_dv_npu",
+            11.23
+          ],
+          [
+            "chunk_gla_bwd_kernel_dA_npu",
+            3.458
+          ],
+          [
+            "chunk_gla_bwd_kernel_intra_npu",
+            24.334
+          ],
+          [
+            "chunk_gla_bwd_kernel_inter_npu",
+            24.311
+          ]
+        ]
+      },
+      "candidate": {
+        "rows": 27,
+        "cast_rows": 0,
+        "kernel_us": [
+          [
+            "chunk_gla_fwd_A_kernel_intra_sub_inter_npu",
+            6.776
+          ],
+          [
+            "chunk_gla_fwd_A_kernel_intra_sub_intra_npu",
+            7.787
+          ],
+          [
+            "chunk_gla_fwd_kernel_o_npu",
+            5.556
+          ],
+          [
+            "chunk_gla_bwd_kernel_dv_npu",
+            11.071
+          ],
+          [
+            "chunk_gla_bwd_kernel_dA_npu",
+            3.441
+          ],
+          [
+            "chunk_gla_bwd_kernel_intra_npu",
+            24.493
+          ],
+          [
+            "chunk_gla_bwd_kernel_inter_npu",
+            24.188
+          ]
+        ]
+      }
+    }
+  }
+}

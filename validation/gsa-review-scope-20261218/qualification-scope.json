@@ -1,16 +1,14 @@
 {
   "acceptance_complete": false,
   "source": "15cde9b40dcb28b63b0f80427c9b038db9f9607f",
-  "pending_groups": {
-    "a2-legacy-tiles": "Queued after complete legacycore/integration; connection lost before final tile results were retrieved.",
-    "a2-original-large": "Queued after legacytiles; connection lost before final result retrieval.",
-    "a3-original-large": "DedicatedA3 migration interrupted after1358954496compressedbytes when allSSHcontrolservices ended andChrome becameunavailable; no test launched onpartialSDK. Existing legacycore/configuration qualification remains intact."
-  },
+  "pending_groups": {},
   "unresolved": [
-    "BF16 scale1/layer-projection/random-FP32-initial-state stress fails original0.005 on base and candidate; no passing full-layer claim.",
-    "Fresh15c H100/CUDA full matrix not verified; no queued controller ticket polled or retried.",
-    "A2 legacytile/large and A3 large supplements remain unverified in this snapshot; connections/browser recovery pending.",
-    "Maintainer large-change signoff, merge and task-owner acceptance outstanding."
+    "The scale-1 BF16 layer projection stress with random FP32 initial states fails the original 0.005 threshold on both base and candidate.",
+    "The full H100 suite for 15cde9b4 and the official multi-card A2 and A5 workflows are unverified.",
+    "The 950PR stack requires torch-npu 2.9.0.post6. Task owner approval of this exception is unconfirmed.",
+    "Maintainer sign-off for a large change, merge and formal task acceptance remain outstanding.",
+    "The separate, unmerged BF16 softmax control failed eight of 32 additional initial-state cases. Its use in the PR has not been approved."
   ],
-  "scope": "Review-fix record snapshot; completed normal three-platform124core+5originalskips, integration and legacy950 boundaries checked. Pending supplemental results are not counted as passed."
+  "scope": "Standalone 15cde9b4 on all three devices with Triton-Ascend 3.2.2. All five upstream skips are retained in each ordinary run, and each passed in a separate admission-only process. Negative controls, integration, historical stack and performance results are distinct.",
+  "softmax_discussion": "https://github.com/fla-org/flash-linear-attention/issues/1984#issuecomment-7844780433"
 }

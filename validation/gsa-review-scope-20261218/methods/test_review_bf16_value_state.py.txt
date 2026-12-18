@@ -1,0 +1,133 @@
+# Copyright (c) 2023-2026, Songlin Yang, Yu Zhang, Zhiyuan Li
+#
+# This source code is licensed under the MIT license found in the
+# LICENSE file in the root directory of this source tree.
+# For a list of all contributors, visit:
+#   https://github.com/fla-org/flash-linear-attention/graphs/contributors
+
+"""Measure how the stored slot probabilities affect the initial value-state gradient."""
+import hashlib
+import importlib.metadata as metadata
+import itertools
+import json
+import os
+from pathlib import Path
+
+import pytest
+import torch
+
+from fla.utils import IS_NPU, assert_close
+from fla.utils.testing import get_abs_err, get_err_ratio
+from layer_benchmark_contract import Workload
+
+
+def recurrent_logits(inputs, offsets, round_key):
+    q, k, _, s, g, hk, _ = [tensor.detach().float() for tensor in inputs]
+    if round_key:
+        hk = hk.bfloat16().float()
+    rows = []
+    for i, (start, end) in enumerate(zip(offsets, offsets[1:])):
+        state = hk[i].transpose(-1, -2)
+        for t in range(start, end):
+            state = state * g[0, t].exp()[:, None, :] + k[0, t, :, :, None] * s[0, t, :, None, :]
+            rows.append((q[0, t, :, :, None] * state).sum(-2))
+    return torch.stack(rows, 0).unsqueeze(0)
+
+
+def initial_value_gradient(query, g, weights, offsets):
+    do, _, dhvt = weights
+    parts = []
+    for i, (start, end) in enumerate(zip(offsets, offsets[1:])):
+        grad = dhvt[i].float()
+        for t in range(end - 1, start - 1, -1):
+            grad = (grad + do[0, t, :, :, None].float() * query[0, t, :, None, :]) * g[0, t].exp()[:, None, :]
+        parts.append(grad)
+    return torch.stack(parts)
+
+
+def compare_prediction(pred, oracle, measured):
+    assert torch.isfinite(pred).all()
+    error = measured - oracle
+    return {
+        'relative_rms_vs_reference': get_err_ratio(oracle, pred),
+        'relative_rms_vs_device': get_err_ratio(measured, pred),
+        'residual_over_actual_error': float((measured - pred).norm() / error.norm()),
+    }
+
+
+@pytest.mark.parametrize('case', ['layer-gsa-dense-bf16', 'layer-gsa-packed-bf16'])
+def test_bf16_value_state(case):
+    root = Path(os.environ['REVIEW_ROOT'])
+    records = Path(os.environ['REVIEW_OUTPUT'])
+    source = json.loads((root / 'candidate-manifest.json').read_text())
+    fixture = root / 'layer-state-diagnostic-records' / f'candidate-{case}-frozen-random-state.json'
+    frozen = json.loads(fixture.read_text())
+    assert all(hashlib.sha256(Path(name).read_bytes()).hexdigest() == h for name, h in source['files'].items())
+    assert frozen['revision'] == source['revision'] and frozen['source_sha256'] == source['files']
+    assert IS_NPU and torch.npu.is_available() and torch.npu.get_device_name(0) == frozen['device']
+    versions = {p: metadata.version(p) for p in ['torch', 'torch-npu', 'triton-ascend']}
+    assert versions == frozen['versions']
+    flags = {key: os.environ.get(key) for key in frozen['flags']}
+    assert flags == frozen['flags'] and not os.environ.get('SKIP_TEST_CHUNK_VARLEN')
+    work = Workload(case)
+    assert work.metadata['input_sha256'] == frozen['input_sha256']
+    assert work.metadata['upstream_gradient_sha256'] == frozen['upstream_gradient_sha256']
+    assert work.metadata['scale'] == 1 and work.metadata['state_v_first']
+    before = tuple(x.detach().clone() for x in work.inputs)
+    cpu_inputs = tuple(x.detach().cpu().requires_grad_() for x in work.inputs)
+    weights = tuple(x.detach().cpu() for x in work.weights)
+    reference = work.reference(cpu_inputs)
+    expected = torch.autograd.grad(reference, cpu_inputs, grad_outputs=weights)
+    actual = work.forward()
+    # the public autograd entry saves the first-stage logits and softmax for its backward pass.
+    saved = actual[0].grad_fn.saved_tensors
+    logits, softmax = (t.detach().cpu() for t in saved[5:7])
+    assert logits.dtype == torch.bfloat16 and softmax.dtype == torch.float32
+    actual_grads = torch.autograd.grad(actual, work.inputs, grad_outputs=work.weights)
+    for previous, current in zip(before, work.inputs):
+        torch.testing.assert_close(previous, current, rtol=0, atol=0)
+    names = ['o', 'hkt', 'hvt'] + ['d' + n for n in work.names]
+    metrics = {}
+    failures = []
+    for name, ref, result in zip(names, (*reference, *expected), (*actual, *actual_grads)):
+        tri = result.detach().float().cpu()
+        assert torch.isfinite(tri).all() and torch.isfinite(ref).all()
+        metrics[name] = {'relative_rms': get_err_ratio(ref, tri), 'max_abs': get_abs_err(ref, tri), 'tolerance': 0.005}
+        try:
+            assert_close(name, ref, tri, 0.005)
+        except AssertionError as error:
+            failures.append(name)
+            metrics[name]['failure'] = str(error)
+
+    oracle = expected[-1].detach()
+    measured = actual_grads[-1].detach().float().cpu()
+    gate = cpu_inputs[4].detach().float()
+    stages = {}
+
+    def measure(name, query):
+        pred = initial_value_gradient(query, gate, weights, work.offsets)
+        stages[name] = compare_prediction(pred, oracle, measured)
+
+    measure('saved_softmax', softmax)
+    measure('saved_softmax_bf16', softmax.bfloat16().float())
+    for round_key in [False, True]:
+        scores = recurrent_logits(cpu_inputs, work.offsets, round_key)
+        for round_logits, round_probability in itertools.product([False, True], repeat=2):
+            values = scores.bfloat16().float() if round_logits else scores
+            probability = torch.softmax(values, dim=-1)
+            if round_probability:
+                probability = probability.bfloat16().float()
+            bits = ''.join(str(int(value)) for value in [round_key, round_logits, round_probability])
+            measure('cpu_' + bits, probability)
+    report = {
+        'revision': source['revision'], 'fixture_sha256': hashlib.sha256(fixture.read_bytes()).hexdigest(),
+        'device': torch.npu.get_device_name(0), 'versions': versions, 'flags': flags, 'metadata': work.metadata,
+        'case': case, 'metrics': metrics, 'failed_metrics': failures, 'dhv0_predictions': stages,
+        'softmax_vs_stored_logits': get_err_ratio(logits.float().softmax(-1), softmax),
+        'cpu_bits': ['round FP32 key initial state to BF16', 'round recurrent logits to BF16', 'round probabilities to BF16'],
+        'meaning': 'Public code and reference remain unchanged. Each CPU prediction uses the same upstream gradients. '
+                   'The CPU cases isolate rounding boundaries and never count as device passes.',
+    }
+    (records / (case + '.json')).write_text(json.dumps(report, indent=2, allow_nan=False) + '\n')
+    assert stages['cpu_000']['relative_rms_vs_reference'] < 1e-6
+    assert not failures, str(failures)
