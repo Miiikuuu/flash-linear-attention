@@ -1,0 +1,56 @@
+# Copyright (c) 2023-2026, Songlin Yang, Yu Zhang, Zhiyuan Li
+#
+# This source code is licensed under the MIT license found in the
+# LICENSE file in the root directory of this source tree.
+# For a list of all contributors, visit:
+#   https://github.com/fla-org/flash-linear-attention/graphs/contributors
+
+"""Separate cached-state contract, retaining the original random-state failures."""
+import hashlib
+import importlib.metadata as metadata
+import json
+import os
+from pathlib import Path
+
+import pytest
+import torch
+from fla.ops.gsa.naive import naive_recurrent_gsa
+from layer_benchmark_contract import Workload
+
+
+@pytest.mark.parametrize('case', ['layer-gsa-dense-bf16', 'layer-gsa-packed-bf16'])
+def test_layer_coherent_cache(case):
+    root = Path(os.environ['REVIEW_ROOT'])
+    label = os.environ['REVIEW_SNAPSHOT']
+    manifest = json.loads((root / (label + '-manifest.json')).read_text())
+    assert all(hashlib.sha256(Path(p).read_bytes()).hexdigest() == h for p, h in manifest['files'].items())
+    work = Workload(case)
+    first, second = [], []
+    with torch.no_grad():
+        for bos, eos in zip(work.offsets[:-1], work.offsets[1:]):
+            q, k, v, s, g = (x.detach().cpu()[:, bos:min(eos, bos + 64)] for x in work.inputs[:5])
+            _, (hk, hv) = naive_recurrent_gsa(
+                q=q, k=k, v=v, s=s, g=g, scale=1,
+                initial_state=None, output_final_state=True,
+            )
+            first.append(hk.transpose(-1, -2))
+            second.append(hv.transpose(-1, -2))
+    states = [torch.cat(xs, 0).to(work.inputs[0].device).detach().requires_grad_() for xs in [first, second]]
+    work.inputs = (*work.inputs[:5], *states)
+    work.metadata['input_sha256'] = {n: work.digest(x) for n, x in zip(work.names, work.inputs)}
+    report = {
+        'revision': manifest['revision'], 'source_sha256': manifest['files'], 'metadata': work.metadata,
+        'state_origin': 'FP32 recurrent reference prefill of the first64 frozen projected tokens of each sequence, no initial state. Target tokens and upstream gradients unchanged. Separate coherent-cache contract, not a replacement for random-state stress or a full-layer benchmark.',
+        'versions': {p: metadata.version(p) for p in ['torch', 'torch-npu', 'triton-ascend']},
+        'flags': {p: os.environ.get(p) for p in ['FLA_CI_ENV', 'TRITON_F32_DEFAULT',
+                                             'TRITON_INTERPRET', 'FLA_DISABLE_BACKEND_DISPATCH']},
+    }
+    path = root / 'layer-coherent-cache-records' / (label + '-' + case + '.json')
+    try:
+        work.check()
+    except AssertionError as error:
+        report.update(passed=False, assertion=str(error))
+        path.write_text(json.dumps(report, indent=2) + '\n')
+        raise
+    report['passed'] = True
+    path.write_text(json.dumps(report, indent=2) + '\n')

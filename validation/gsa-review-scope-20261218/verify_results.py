@@ -98,7 +98,8 @@ for platform in ['a2', 'a3', 'a5']:
             assert hashlib.sha256(original(path)).hexdigest() == expected, (platform, name)
             checked += 1
     assert checked > 50
-    for name in ['check_tile_config.py', 'check_original_large.py', 'run_with_disk_budget_v2.py']:
+    for name in ['check_tile_config.py', 'check_original_large.py', 'run_with_disk_budget_v2.py',
+                 'test_review_layer_state_diagnostic.py', 'test_review_layer_coherent_cache.py']:
         if name in transported:
             assert sha(root / 'methods' / (name + '.txt')) == transported[name], ('method transport changed', platform, name)
 
@@ -315,6 +316,50 @@ assert not list(layer.glob('*-a.json')) and not list(layer.glob('*-b.json'))
 assert not list(layer.glob('*-memory.json'))
 assert not list((root / 'a5/layer-profiles').glob('*'))
 summary['layer_parameter_stress']['interpretation'] = 'Frozen scale1/layer-projection inputs with random FP32 initial states fail original0.005 on both exact base and candidate. No layer timing/memory/profile result is claimed. This is not a default fresh-training/full-layer benchmark.'
+
+summary['layer_state_diagnostics'] = {}
+state_rows = {}
+for label in ['base', 'candidate']:
+    manifest = json.loads((root / ('base-manifest.json' if label == 'base' else 'source-manifest.json')).read_text())
+    records = root / 'a5/layer-state-diagnostic-records'
+    tests = xml(records / f'{label}.xml').findall('.//testcase')
+    assert len(tests) == 4 and sum(t.find('failure') is not None for t in tests) == 2
+    assert all((t.find('failure') is not None) == ('frozen-random-state' in t.attrib['name']) for t in tests)
+    assert not any(t.find(tag) is not None for t in tests for tag in ['error', 'skipped'])
+    budget = json.loads((records / f'{label}-budget.json').read_text())
+    assert budget['reason'] is None and budget['child_returncode'] == 1
+    assert (records / f'{label}.exit').read_text().strip() == '1'
+    for case in ['layer-gsa-dense-bf16', 'layer-gsa-packed-bf16']:
+        for mode in ['frozen-random-state', 'no-initial-state']:
+            row = json.loads((records / f'{label}-{case}-{mode}.json').read_text())
+            assert row['revision'] == manifest['revision'] and row['source_sha256'] == manifest['files']
+            strict_flags(row['flags'])
+            assert row['versions']['triton-ascend'] == '3.6.0'
+            assert len(row['metrics']) == (10 if mode == 'frozen-random-state' else 8)
+            assert all(m['finite'] and m['tolerance'] == 0.005 for m in row['metrics'])
+            failed = [m['name'] for m in row['metrics'] if not m['passed']]
+            assert failed == row['failed_metrics']
+            assert bool(failed) == (mode == 'frozen-random-state')
+            for m in row['metrics']:
+                assert m['passed'] == (m['max_abs'] <= 1e-6 or m['relative_rms'] < 0.005)
+            state_rows[label, case, mode] = row
+    records = root / 'a5/layer-coherent-cache-records'
+    gate(records, label, 2)
+    for case in ['layer-gsa-dense-bf16', 'layer-gsa-packed-bf16']:
+        row = json.loads((records / f'{label}-{case}.json').read_text())
+        assert row['revision'] == manifest['revision'] and row['source_sha256'] == manifest['files']
+        strict_flags(row['flags'])
+        assert row['passed'] and row['versions']['triton-ascend'] == '3.6.0'
+        assert row['metadata']['scale'] == 1 and row['metadata']['state_v_first']
+        random_row = state_rows[label, case, 'frozen-random-state']
+        assert row['metadata']['upstream_gradient_sha256'] == random_row['upstream_gradient_sha256']
+        assert all(row['metadata']['input_sha256'][n] == random_row['input_sha256'][n] for n in ['q', 'k', 'v', 's', 'g'])
+    summary['layer_state_diagnostics'][label] = 'No-state dense/packed:8comparisons each pass; coherent-cache dense/packed:10comparisons each pass; frozen-random-state dense/packed:failures retained. Not full-layer qualification.'
+for case in ['layer-gsa-dense-bf16', 'layer-gsa-packed-bf16']:
+    for mode in ['frozen-random-state', 'no-initial-state']:
+        a, b = state_rows['base', case, mode], state_rows['candidate', case, mode]
+        assert a['input_sha256'] == b['input_sha256']
+        assert a['upstream_gradient_sha256'] == b['upstream_gradient_sha256']
 
 summary['tile_diagnostics'] = {}
 if 'a2-legacy-tiles' not in pending:
