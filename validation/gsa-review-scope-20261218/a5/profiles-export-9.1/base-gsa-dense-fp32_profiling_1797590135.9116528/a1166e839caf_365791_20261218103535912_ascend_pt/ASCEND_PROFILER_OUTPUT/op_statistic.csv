@@ -1,0 +1,20 @@
+Device_id,OP Type,Core Type,Count,Total Time(us),Min Time(us),Avg Time(us),Max Time(us),Ratio(%)
+0,ZerosLike,AI_VECTOR_CORE,19,36.002,1.598,1.894,2.664,20.048
+0,chunk_h_fwd_kernel,AI_CORE,4,22.229,5.201,5.557,6.017,12.379
+0,chunk_gla_bwd_kernel_intra_npu,AI_CORE,1,13.617,13.617,13.617,13.617,7.583
+0,chunk_gsa_bwd_kernel_dA,AI_CORE,1,12.397,12.397,12.397,12.397,6.904
+0,chunk_local_cumsum_vector_kernel_npu,AI_VECTOR_CORE,3,11.518,3.72,3.839,3.987,6.414
+0,chunk_h_bwd_kernel,AI_CORE,2,10.575,5.272,5.287,5.303,5.889
+0,chunk_gla_bwd_kernel_inter_npu,AI_CORE,1,7.577,7.577,7.577,7.577,4.219
+0,chunk_gla_fwd_A_kernel_intra_sub_inter_npu,AI_CORE,1,7.228,7.228,7.228,7.228,4.025
+0,chunk_gsa_bwd_kernel_dqkvg,AI_CORE,1,7.127,7.127,7.127,7.127,3.969
+0,chunk_gsa_bwd_kernel_intra_dvg,AI_CORE,1,7.037,7.037,7.037,7.037,3.919
+0,chunk_gsa_fwd_kernel_intra,AI_CORE,1,6.837,6.837,6.837,6.837,3.807
+0,chunk_gla_fwd_kernel_o_npu,AI_CORE,1,5.965,5.965,5.965,5.965,3.322
+0,chunk_gla_fwd_A_kernel_intra_sub_intra_npu,AI_VECTOR_CORE,1,5.458,5.458,5.458,5.458,3.039
+0,Add,AI_VECTOR_CORE,2,5.426,2.699,2.713,2.727,3.022
+0,chunk_gla_bwd_kernel_dv_npu,AI_CORE,1,5.206,5.206,5.206,5.206,2.899
+0,chunk_gsa_fwd_kernel_inter,AI_CORE,1,3.944,3.944,3.944,3.944,2.196
+0,softmax_bwd_kernel,AI_VECTOR_CORE,1,3.926,3.926,3.926,3.926,2.186
+0,softmax_fwd_kernel,AI_VECTOR_CORE,1,3.87,3.87,3.87,3.87,2.155
+0,chunk_gla_bwd_kernel_dA_npu,AI_CORE,1,3.636,3.636,3.636,3.636,2.025
