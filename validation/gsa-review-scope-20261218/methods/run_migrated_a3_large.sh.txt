@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ulimit -c 0
+r=/workspace/gsa-review-scope-20261218
+sdk=/workspace/gsa-1808-a3-20261204-v6
+py="$sdk/env-task/bin/python"
+export LC_ALL=C.UTF-8 MAX_JOBS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+export PYTHONDONTWRITEBYTECODE=1 FLA_CI_ENV=0 TRITON_F32_DEFAULT=ieee ASCEND_RT_VISIBLE_DEVICES=0
+export TMPDIR="$r/tmp" TRITON_CACHE_DIR="$sdk/triton-cache"
+unset TRITON_INTERPRET FLA_DISABLE_BACKEND_DISPATCH SKIP_TEST_CHUNK_VARLEN ASCEND_LAUNCH_BLOCKING
+mkdir -p "$TMPDIR" "$TRITON_CACHE_DIR"
+source "$sdk/task-cann-env-v5.sh" "$sdk"
+"$py" - "$r" <<'PY' > "$r/migration-integrity.json"
+from pathlib import Path
+import hashlib,json,sys
+r=Path(sys.argv[1]);expected=json.loads((r/'a3-pinned-environment-critical-sha256.json').read_text())
+actual={p:hashlib.file_digest(Path(p).open('rb'),'sha256').hexdigest() for p in expected['sha256']}
+assert actual==expected['sha256']
+m=json.loads((r/'candidate-v2-manifest.json').read_text())
+assert hashlib.sha256((r/'candidate-v2.tar.gz').read_bytes()).hexdigest()==m['archive_sha256']
+print(json.dumps({'critical_runtime_compiler_file_hashes':actual,'all19_match_source':True,'archive_sha256':m['archive_sha256'],'source':m['revision']},indent=2))
+PY
+[[ ! -e "$r/candidate-manifest.json" && ! -d "$r/candidate" ]]
+cp "$r/candidate-v2-manifest.json" "$r/candidate-manifest.json"
+"$py" "$r/unpack_snapshot.py" "$r/candidate-v2.tar.gz" "$r/candidate" "$r/no-previous-snapshot"
+cd "$r/candidate"
+export PYTHONPATH="$PWD:$task_sdk/python/site-packages:$task_sdk/$task_arch-linux/python/site-packages:$TBE_IMPL_PATH"
+npu-smi info > "$r/npu-before-migrated-tests.txt"
+"$py" - "$r" <<'PY' > "$r/migrated-environment.json" 2> "$r/migrated-environment.err"
+from pathlib import Path
+import hashlib,importlib.metadata as m,json,os,subprocess,sys
+import torch,torch_npu,fla
+from fla.utils import IS_NPU
+r=Path(sys.argv[1]);manifest=json.loads((r/'candidate-manifest.json').read_text())
+assert Path(fla.__file__).resolve()==Path.cwd()/'fla/__init__.py'
+assert all(hashlib.sha256(Path(p).read_bytes()).hexdigest()==h for p,h in manifest['files'].items())
+assert IS_NPU and torch.npu.is_available()
+versions={p:m.version(p) for p in ['torch','torch-npu','triton-ascend','pytest','transformers']}
+assert versions['torch'].startswith('2.9.0') and versions['torch-npu']=='2.9.0' and versions['triton-ascend']=='3.2.2',versions
+assert 'No running processes' in (r/'npu-before-migrated-tests.txt').read_text()
+assert torch.ones(2,device='npu').sum().item()==2
+torch.npu.synchronize()
+libraries=sorted({line.split()[-1] for line in Path('/proc/self/maps').read_text().splitlines() if any(k in line for k in ['libascendcl.so','libhccl.so','libruntime.so','libtorch_npu.so'])})
+assert not any('cann-9.2' in p for p in libraries)
+print(json.dumps({'revision':manifest['revision'],'source_sha256':manifest['files'],'versions':versions,'device':torch.npu.get_device_name(0),'python':sys.version,'flags':{p:os.environ.get(p) for p in ['FLA_CI_ENV','TRITON_F32_DEFAULT','TRITON_INTERPRET','FLA_DISABLE_BACKEND_DISPATCH','SKIP_TEST_CHUNK_VARLEN','MAX_JOBS']},'loaded_libraries':libraries,'cann_version':(Path(os.environ['ASCEND_HOME_PATH'])/'opp/version.info').read_text(),'migration':'Existing exact pinnedstack on newly supplied idleA3; baseCANN9.2 untouched.'},indent=2))
+PY
+printf '0\n' > "$r/original-large-migrated-ready.exit"
+bash "$r/run_original_large.sh" "$r" "$sdk" original-large-migrated-ready.exit

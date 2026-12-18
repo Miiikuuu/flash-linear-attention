@@ -187,31 +187,30 @@ assert all('nonfinite ds' in c.find('failure').attrib.get('message', '') for c i
 budget = json.loads((negative / 'tests-budget.json').read_text())
 assert budget['reason'] is None and budget['child_returncode'] == 1
 
+records = root / 'a2/legacy-review-records'
+recovery = json.loads((records / 'metadata-recovery.json').read_text())
+assert (records / 'environment.json').read_bytes() == b''
+assert recovery['original_sha256'] == sha(records / recovery['original_stdout'])
+assert recovery['derived_sha256'] == recovery['original_sha256'] == sha(records / recovery['derived_metadata'])
+env = json.loads((records / recovery['derived_metadata']).read_text())
+assert env['revision'] == source['revision'] and env['source_sha256'] == source['files']
+assert env['versions']['triton-ascend'] == '3.2.2' and env['versions']['torch-npu'] == '2.9.0'
+assert env['intra_kwargs'] is None and not env['dynamic_cv_guard']
+strict_flags(env['flags'])
+summary['native']['a2-legacy'] = {name: gate(records, name, total, skips) for name, total, skips in [
+    ('p1', 2, 0), ('targeted', 15, 0), ('host', 12, 0), ('gsa', 76, 5), ('gla', 45, 0), ('states', 8, 0),
+]}
+records = root / 'a2/legacy-integration-records'
+env = json.loads((records / 'environment.json').read_text())
+assert env['revision'] == integration['revision'] and env['source_sha256'] == integration['files']
+assert env['versions']['triton-ascend'] == '3.2.2' and env['intra_kwargs'] is None
+strict_flags(env['flags'])
+final_groups = [('host', 10), ('integration', 18)]
 if 'a2-legacy-full' not in pending:
-    records = root / 'a2/legacy-review-records'
-    recovery = json.loads((records / 'metadata-recovery.json').read_text())
-    assert (records / 'environment.json').read_bytes() == b''
-    assert recovery['original_sha256'] == sha(records / recovery['original_stdout'])
-    assert recovery['derived_sha256'] == recovery['original_sha256'] == sha(records / recovery['derived_metadata'])
-    env = json.loads((records / recovery['derived_metadata']).read_text())
-    assert env['revision'] == source['revision'] and env['source_sha256'] == source['files']
-    assert env['versions']['triton-ascend'] == '3.2.2' and env['versions']['torch-npu'] == '2.9.0'
-    assert env['intra_kwargs'] is None and not env['dynamic_cv_guard']
-    strict_flags(env['flags'])
-    summary['native']['a2-legacy'] = {name: gate(records, name, total, skips) for name, total, skips in [
-        ('p1', 2, 0), ('targeted', 15, 0), ('host', 12, 0), ('gsa', 76, 5), ('gla', 45, 0), ('states', 8, 0),
-    ]}
-    records = root / 'a2/legacy-integration-records'
-    env = json.loads((records / 'environment.json').read_text())
-    assert env['revision'] == integration['revision'] and env['source_sha256'] == integration['files']
-    assert env['versions']['triton-ascend'] == '3.2.2' and env['intra_kwargs'] is None
-    strict_flags(env['flags'])
-    summary['native']['a2-legacy']['final_integration'] = {name: gate(records, name, total) for name, total in [
-        ('host', 10), ('integration', 18), ('callers', 24), ('scalar_gamma', 8),
-    ]}
-
+    final_groups += [('callers', 24), ('scalar_gamma', 8)]
 else:
-    summary['native']['a2-legacy'] = {'status': 'pending', 'reason': pending['a2-legacy-full']}
+    summary['native']['a2-legacy']['pending_callers'] = pending['a2-legacy-full']
+summary['native']['a2-legacy']['final_integration'] = {name: gate(records, name, total) for name, total in final_groups}
 
 summary['original_large_supplement'] = {}
 for platform in ['a2', 'a3', 'a5']:

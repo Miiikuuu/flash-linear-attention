@@ -1,0 +1,9 @@
+{
+  "reason": "A missing newline in the authored harness joined the metadata redirection and intended npu-smi command. The fully validated environment JSON went to npu-before.txt; empty environment.json and original redirected output remain unchanged. No source, test, flag or running script changed.",
+  "original_stdout": "npu-before.txt",
+  "derived_metadata": "environment-corrected.json",
+  "original_sha256": "cdc4b5669cc9e4fa8df478ee9572393bb67c8181dc0d86e9a85a6dffb173617b",
+  "derived_sha256": "cdc4b5669cc9e4fa8df478ee9572393bb67c8181dc0d86e9a85a6dffb173617b",
+  "original_empty_environment_json_retained": true,
+  "scope": "Metadata filename recovery only, not a numerical rerun or altered test result."
+}

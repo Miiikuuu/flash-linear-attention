@@ -1,6 +1,6 @@
 # GSA review follow-up, December 18
 
-**Scoped review-fix evidence, not completed task acceptance. Normal three-platform gates pass; the separately frozen BF16 random-initial-state stress has numerical failures on both base and candidate. Additional A2 legacy and A3 large-case supplements are pending in this snapshot.**
+**Scoped review-fix evidence, not completed task acceptance. Normal three-platform gates pass; the separately frozen BF16 random-initial-state stress has numerical failures on both base and candidate. Additional A2 configuration/large and A3 large-case supplements remain unverified in this snapshot.**
 
 Candidate `15cde9b40dcb28b63b0f80427c9b038db9f9607f`, exact main base `f78cbeb89d98d84ebcb63ef9dce50d12da2e3456`. Final integration `994ef88aabac9d26b538bf65b692755bc2cb1698` combines it with narrowed common-DV head `7e8e7d3ad95dac77e550fa3bc0cf155bc524b349` from #1985. The original PR/source history and earlier evidence remain intact.
 
@@ -23,14 +23,15 @@ All accepted NPU runs use CANN9.1.0, FLA_CI_ENV=0, IEEE FP32, normal backend dis
 | A2 / TA3.6.0 | 71 pass, 5 original skips | 45 pass | 8 pass | 18 / 24 / 8 / 10 pass |
 | 950PR / TA3.6.0 | 71 pass, 5 original skips | 45 pass | 8 pass | 18 / 24 / 8 / 10 pass |
 | A3 / TA3.2.2 | 71 pass, 5 original skips | 45 pass | 8 pass | 18 / 24 / 8 / 10 pass |
+| A2 / TA3.2.2 | 71 pass, 5 original skips | 45 pass | 8 pass | 18 / 24 / 8 / 10 pass |
 
 Each platform also passes P1 two, targeted15 and host12. Current stacks use Torch2.10/torch-npu2.10.0.post7; A3 uses Torch2.9/torch-npu2.9.0. Runtime library paths, complete source-file hashes, exact commands, XML and watchdog receipts are retained per group. Each accepted group has child0/watchdog reasonNone. The five skips are the original unsupported CI configurations, not newly excluded failures.
 
-The five original Hopper-memory-guarded large cases pass on 950PR/3.2.2 at15c (five pass, zero skips/failures/errors, child0/watchdog reasonNone). This isolated supplement changes only test admission, retaining original bodies/inputs/oracles/tolerances, production autotuning and NaN poisoning. A2 is queued after its additional legacy checks; A3 waits for unrelated jobs and its NPU to become idle. Their five original skips remain in each ordinary suite. Earlier supplemental evidence remains bound to its older source.
+The five original Hopper-memory-guarded large cases pass on 950PR/3.2.2 at15c (five pass, zero skips/failures/errors, child0/watchdog reasonNone). This isolated supplement changes only test admission, retaining original bodies/inputs/oracles/tolerances, production autotuning and NaN poisoning. A2 is queued after its configuration diagnostics. A3 migration to a user-provided dedicated NPU was interrupted after1,358,954,496compressed bytes when all SSH control services ended and Chrome became unavailable; its partial SDK was never used to launch a test. Existing normal A3 qualification stays bound to the completed old resource. Their five original skips remain in each ordinary suite. Earlier supplemental evidence remains bound to its older source.
 
 Standalone #1985 has host8/direct13/publicgamma8 passing on all three platforms. The independent same-950PR boundaries additionally pass those 29 cases at 3.2.2 and post2 with Torch2.9/torch-npu2.9.0.post6. Removing only the 3.2.2 binding flag yields nine scalar-gamma assertion failures and four passing controls, including both >4096-block launches. [Previously published full bindings and records](../common-dv-scope-20261218/README.md) remain unchanged.
 
-Full integrated994 legacy950 suites pass on both3.2.2 andpost2 with Torch2.9/NPU2.9post6: GSA71+5originalskips, GLA45, states8, direct13 and publicgamma8 on each. All four forward tile configurations pass eight unchanged references on A2/current3.6, A3/legacy3.2.2 and950PR/current3.6/legacy3.2.2/post2 (160 diagnostics). Additional A2/3.2.2 full/configuration qualification remains running. Configuration pins are separate diagnostics after normal production qualification/timing, not substitutes for production autotuning.
+Full integrated994 legacy950 suites pass on both3.2.2 andpost2 with Torch2.9/NPU2.9post6: GSA71+5originalskips, GLA45, states8, direct13 and publicgamma8 on each. All four forward tile configurations pass eight unchanged references on A2/current3.6, A3/legacy3.2.2 and950PR/current3.6/legacy3.2.2/post2 (160 diagnostics). Additional A2/3.2.2 full core and final integration are complete:124core+5originalskips, P1two/targeted15/host12 and18integration/24callers/8gamma/10host all pass. Their59 exported files were byte-hashed and checked against XML, child exits, watchdogs and source bindings. Configuration/large-case results remain unverified after connection loss. Configuration pins are separate diagnostics after normal production qualification/timing, not substitutes for production autotuning.
 
 ## Exact-base paired performance
 

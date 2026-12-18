@@ -1,0 +1,39 @@
+"""Relay this task's pinned SDK/venv between existing SSH masters without local archives."""
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import time
+
+private = '/run/user/1000/cann-codex-1000-3bace9d52e05/'
+common = ['-o', 'ControlMaster=no', '-o', 'ProxyCommand=false', '-o', 'BatchMode=yes']
+old = ['ssh', '-S', private + 'gsa-a3-review2-service', *common, 'root@127.0.0.1']
+new = ['ssh', '-S', private + 'gsa-new-20261218-service', *common, 'root@127.0.0.1']
+members = ['usr/local/python3.12.16', 'workspace/gsa-1808-a3-20261204-v6/env-task',
+           'workspace/gsa-1808-a3-20261204-v6/cann-sdk-9.1.0',
+           'workspace/gsa-1808-a3-20261204-v6/task-cann-env-v5.sh']
+producer = subprocess.Popen([*old, 'tar -czf - -C / ' + ' '.join(members)], stdout=subprocess.PIPE)
+consumer = subprocess.Popen([*new, 'tar -xzf - --keep-old-files -C /'], stdin=subprocess.PIPE)
+digest, count, started, previous = hashlib.sha256(), 0, time.monotonic(), 0
+try:
+    while data := producer.stdout.read(1024 * 1024):
+        consumer.stdin.write(data)
+        digest.update(data)
+        count += len(data)
+        if time.monotonic() - previous > 30:
+            print(json.dumps({'streamed_bytes': count, 'elapsed_seconds': round(time.monotonic() - started, 1)}), flush=True)
+            previous = time.monotonic()
+    consumer.stdin.close()
+    producer.stdout.close()
+    source_status, target_status = producer.wait(), consumer.wait()
+    assert source_status == target_status == 0, (source_status, target_status)
+except BaseException:
+    producer.terminate()
+    consumer.terminate()
+    raise
+receipt = {'members': members, 'compressed_stream_sha256': digest.hexdigest(), 'compressed_bytes': count,
+           'source_tar_ssh': source_status, 'target_tar_ssh': target_status,
+           'elapsed_seconds': time.monotonic() - started,
+           'scope': 'Only existing task Python3.12.16, isolatedTorch2.9/TA3.2.2 venv and CANN9.1SDK copied; no sharedSEER files, baseCANN9.2 modifications or local archive.'}
+Path(__file__).with_name('a3-pinned-environment-relay-receipt.json').write_text(json.dumps(receipt, indent=2) + '\n')
+print(json.dumps(receipt), flush=True)

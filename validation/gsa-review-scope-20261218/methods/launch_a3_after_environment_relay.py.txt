@@ -1,0 +1,26 @@
+"""Launch the already-authorized native supplement after its exact environment arrives."""
+import json
+from pathlib import Path
+import subprocess
+import time
+
+root = Path(__file__).resolve().parent
+receipt = root / 'a3-pinned-environment-relay-receipt.json'
+deadline = time.monotonic() + 7200
+while not receipt.exists():
+    if time.monotonic() > deadline:
+        raise SystemExit('Environment transfer not complete; no test launched.')
+    time.sleep(10)
+data = json.loads(receipt.read_text())
+assert data['source_tar_ssh'] == data['target_tar_ssh'] == 0
+socket = '/run/user/1000/cann-codex-1000-3bace9d52e05/gsa-new-20261218-service'
+command = ['ssh', '-S', socket, '-o', 'ControlMaster=no', '-o', 'ProxyCommand=false',
+           '-o', 'BatchMode=yes', 'root@127.0.0.1',
+           "r=/workspace/gsa-review-scope-20261218; test ! -f \"$r/original-large.exit\" && "
+           "nohup bash -c 'r=/workspace/gsa-review-scope-20261218; "
+           "bash \"$r/run_migrated_a3_large.sh\"; s=$?; printf \"%s\\n\" \"$s\" > \"$r/original-large.exit\"' "
+           '> "$r/migrated-large-launch.log" 2>&1 < /dev/null &']
+print('Environment relay complete; launching source-bound migrated A3 supplement.', flush=True)
+result = subprocess.run(command)
+print('Remote launcher transport exit:', result.returncode, flush=True)
+raise SystemExit(result.returncode)
