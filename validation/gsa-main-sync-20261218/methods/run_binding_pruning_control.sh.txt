@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ulimit -c 0
+r=$1
+sdk_root=$2
+source "$sdk_root/task-cann-env-v5.sh" "$sdk_root"
+export LC_ALL=C.UTF-8 FLA_CI_ENV=0 TRITON_F32_DEFAULT=ieee ASCEND_RT_VISIBLE_DEVICES=0
+export MAX_JOBS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+export TMPDIR="$r/tmp" TRITON_CACHE_DIR="$r/triton-cache"
+unset TRITON_INTERPRET FLA_DISABLE_BACKEND_DISPATCH SKIP_TEST_CHUNK_VARLEN ASCEND_LAUNCH_BLOCKING
+cd "$r/workspace-fixed/common-dv"
+export PYTHONPATH="$PWD:$task_sdk/python/site-packages:$task_sdk/$task_arch-linux/python/site-packages:$TBE_IMPL_PATH"
+py="$sdk_root/env-task/bin/python"
+records="$r/binding-pruning-control"
+mkdir "$records"
+"$py" - "$r/common-dv-workspace-fixed-manifest.json" <<'META' > "$records/source.json"
+import hashlib,json,sys,os
+import importlib.metadata as m
+from pathlib import Path
+import fla
+expected=json.loads(Path(sys.argv[1]).read_text())
+assert Path(fla.__file__).resolve()==Path.cwd()/'fla/__init__.py'
+assert all(hashlib.sha256(Path(p).read_bytes()).hexdigest()==h for p,h in expected['files'].items())
+assert m.version('triton-ascend')=='3.2.2'
+print(json.dumps({'manifest':expected,'versions':{p:m.version(p) for p in ['torch','torch-npu','triton-ascend']},'flags':{k:os.environ.get(k) for k in ['FLA_CI_ENV','TRITON_F32_DEFAULT','TRITON_INTERPRET','FLA_DISABLE_BACKEND_DISPATCH','ASCEND_LAUNCH_BLOCKING']}},indent=2))
+META
+npu-smi info > "$records/npu-before.txt"
+if ! grep -q 'No running processes found' "$records/npu-before.txt"; then printf 'NPU occupied; no test started\n' > "$records/not-started.txt"; exit 75; fi
+set +e
+"$py" "$r/run_with_disk_budget_v2.py" --report "$records/tests-budget.json" --timeout 1200 --compiler-rss-gib 20 -- "$py" "$r/control_dv_binding_removed.py" tests/ops/common/test_chunk_o.py -v -ra -s --junitxml="$records/tests.xml" > "$records/tests.log" 2>&1
+status=$?
+set -e
+printf '%s\n' "$status" > "$records/tests.exit"
+printf 'finished\n' > "$records/finished"

@@ -1,0 +1,260 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-8.4.2, pluggy-1.7.0 -- /workspace/gsa-1986-main-sync-20261218/env-ci/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/gsa-1986-main-sync-20261218/source
+configfile: pyproject.toml
+plugins: anyio-4.16.0, xdist-3.6.1, huggingface_hub-2.8.0
+collecting ... collected 24 items
+
+tests/ops/test_retention.py::test_chunk[B1-T63-H1-K64-expand_ratio1-torch.float16] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.simple_gla.fused_recurrent.fused_recurrent_simple_gla -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.common.chunk_h.chunk_fwd_h -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.common.chunk_o.chunk_fwd_o -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.common.chunk_h.chunk_bwd_dh -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.common.chunk_o.chunk_bwd_dqkwg -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.common.chunk_o.chunk_bwd_dv -> triton_ascend
+INFO     fla.utils.testing:testing.py:32                o diff: 0.007812 ratio: 0.000329
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000004 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.007812 ratio: 0.000334
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.007812 ratio: 0.000238
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.007812 ratio: 0.000235
+PASSED                                                                   [  4%]
+tests/ops/test_retention.py::test_chunk[B2-T500-H3-K60-expand_ratio1-torch.float16] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.015625 ratio: 0.000319
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000029 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.015625 ratio: 0.000321
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.015625 ratio: 0.000248
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.015625 ratio: 0.000310
+PASSED                                                                   [  8%]
+tests/ops/test_retention.py::test_chunk[B2-T1000-H3-K100-expand_ratio1-torch.float16] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.015625 ratio: 0.000319
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000021 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.031250 ratio: 0.000322
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.031250 ratio: 0.000252
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.031250 ratio: 0.000312
+PASSED                                                                   [ 12%]
+tests/ops/test_retention.py::test_chunk[B2-T1000-H3-K128-expand_ratio2-torch.float16] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.031250 ratio: 0.000321
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000023 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.031250 ratio: 0.000320
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.031250 ratio: 0.000248
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.031250 ratio: 0.000311
+PASSED                                                                   [ 16%]
+tests/ops/test_retention.py::test_chunk[B3-T1024-H4-K256-expand_ratio2-torch.float16] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.031250 ratio: 0.000319
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000057 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.062500 ratio: 0.000320
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.062500 ratio: 0.000219
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.031250 ratio: 0.000303
+PASSED                                                                   [ 20%]
+tests/ops/test_retention.py::test_chunk[B4-T2048-H4-K64-expand_ratio2-torch.float16] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.031250 ratio: 0.000320
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000034 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.062500 ratio: 0.000320
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.031250 ratio: 0.000232
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.031250 ratio: 0.000319
+PASSED                                                                   [ 25%]
+tests/ops/test_retention.py::test_chunk_varlen[H4-K64-expand_ratio1-cu_seqlens[0, 15]-torch.float16] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.007812 ratio: 0.000291
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000004 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.007812 ratio: 0.000322
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.015625 ratio: 0.000172
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.015625 ratio: 0.000152
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000488 ratio: 0.000000
+PASSED                                                                   [ 29%]
+tests/ops/test_retention.py::test_chunk_varlen[H4-K64-expand_ratio2-cu_seqlens[0, 256, 500, 1000]-torch.float16] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.031250 ratio: 0.000321
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000032 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.031250 ratio: 0.000318
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.031250 ratio: 0.000234
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.031250 ratio: 0.000306
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.001953 ratio: 0.000000
+PASSED                                                                   [ 33%]
+tests/ops/test_retention.py::test_chunk_varlen[H4-K100-expand_ratio2-cu_seqlens[0, 15, 100, 300, 1200, 2000]-torch.float16] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.031250 ratio: 0.000322
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000038 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.031250 ratio: 0.000320
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.031250 ratio: 0.000226
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.031250 ratio: 0.000314
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.001953 ratio: 0.000000
+PASSED                                                                   [ 37%]
+tests/ops/test_simple_gla.py::test_chunk[B1-T63-H1-D64-scale1-gate_logit_normalizer1-torch.float16] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.utils.cumsum.chunk_local_cumsum -> triton_ascend
+INFO     fla.utils.testing:testing.py:32                o diff: 0.031250 ratio: 0.000329
+INFO     fla.utils.testing:testing.py:32 ht before backward diff: 0.000042 ratio: 0.000004
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.031250 ratio: 0.000323
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.031250 ratio: 0.000349
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.062500 ratio: 0.000359
+INFO     fla.utils.testing:testing.py:32               dg diff: 0.030823 ratio: 0.000168
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 41%]
+tests/ops/test_simple_gla.py::test_chunk[B2-T500-H3-D60-scale1-gate_logit_normalizer1-torch.float16] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.062500 ratio: 0.000339
+INFO     fla.utils.testing:testing.py:32 ht before backward diff: 0.000023 ratio: 0.000002
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.062500 ratio: 0.000349
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.062500 ratio: 0.000343
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.062500 ratio: 0.000340
+INFO     fla.utils.testing:testing.py:32               dg diff: 0.075737 ratio: 0.000199
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000002 ratio: 0.000000
+PASSED                                                                   [ 45%]
+tests/ops/test_simple_gla.py::test_chunk[B1-T1000-H4-D128-scale1-gate_logit_normalizer0.1-torch.float16] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.125000 ratio: 0.000356
+INFO     fla.utils.testing:testing.py:32 ht before backward diff: 0.000004 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.062500 ratio: 0.000349
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.062500 ratio: 0.000351
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.062500 ratio: 0.000351
+INFO     fla.utils.testing:testing.py:32               dg diff: 0.067413 ratio: 0.000196
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 50%]
+tests/ops/test_simple_gla.py::test_chunk[B2-T1000-H4-D128-scale0.1-gate_logit_normalizer1-torch.float16] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.007812 ratio: 0.000365
+INFO     fla.utils.testing:testing.py:32 ht before backward diff: 0.000016 ratio: 0.000001
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.007812 ratio: 0.000359
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.015625 ratio: 0.000342
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.031250 ratio: 0.000346
+INFO     fla.utils.testing:testing.py:32               dg diff: 0.023849 ratio: 0.000197
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 54%]
+tests/ops/test_simple_gla.py::test_chunk[B3-T1000-H4-D128-scale0.1-gate_logit_normalizer10-torch.float16] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.015625 ratio: 0.000329
+INFO     fla.utils.testing:testing.py:32 ht before backward diff: 0.000006 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.007812 ratio: 0.000330
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.015625 ratio: 0.000325
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.015625 ratio: 0.000324
+INFO     fla.utils.testing:testing.py:32               dg diff: 0.131531 ratio: 0.000210
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000001 ratio: 0.000000
+PASSED                                                                   [ 58%]
+tests/ops/test_simple_gla.py::test_chunk[B4-T2048-H8-D64-scale0.1-gate_logit_normalizer1-torch.float16] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.007812 ratio: 0.000363
+INFO     fla.utils.testing:testing.py:32 ht before backward diff: 0.000046 ratio: 0.000002
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.007812 ratio: 0.000363
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.015625 ratio: 0.000354
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.015625 ratio: 0.000355
+INFO     fla.utils.testing:testing.py:32               dg diff: 0.018967 ratio: 0.000203
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 62%]
+tests/ops/test_simple_gla.py::test_chunk_varlen[H4-D64-cu_seqlens[0, 15]-torch.float16] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.003906 ratio: 0.000377
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000003 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.003906 ratio: 0.000331
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.007812 ratio: 0.000315
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.007812 ratio: 0.000308
+INFO     fla.utils.testing:testing.py:32               dg diff: 0.031250 ratio: 0.000618
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 66%]
+tests/ops/test_simple_gla.py::test_chunk_varlen[H4-D64-cu_seqlens[0, 256, 500, 1000]-torch.float16] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.007812 ratio: 0.000362
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000015 ratio: 0.000001
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.007812 ratio: 0.000355
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.015625 ratio: 0.000327
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.015625 ratio: 0.000332
+INFO     fla.utils.testing:testing.py:32               dg diff: 0.031250 ratio: 0.000299
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 70%]
+tests/ops/test_simple_gla.py::test_chunk_varlen[H4-D100-cu_seqlens[0, 15, 100, 300, 1200, 2000]-torch.float16] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.007812 ratio: 0.000359
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000010 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.007812 ratio: 0.000355
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.015625 ratio: 0.000315
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.031250 ratio: 0.000316
+INFO     fla.utils.testing:testing.py:32               dg diff: 0.062500 ratio: 0.000332
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 75%]
+tests/ops/test_simple_gla.py::test_chunk_varlen[H32-D32-cu_seqlensrange(0, 32801, 16)-torch.float16] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.015625 ratio: 0.000357
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000013 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.015625 ratio: 0.000357
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.015625 ratio: 0.000337
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.031250 ratio: 0.000336
+INFO     fla.utils.testing:testing.py:32               dg diff: 0.062500 ratio: 0.000326
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 79%]
+tests/ops/test_linear_attn.py::test_chunk[B1-T63-H1-D64-torch.float16] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.013382 ratio: 0.000308
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000007 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.015625 ratio: 0.000338
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.015625 ratio: 0.000243
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.015625 ratio: 0.000343
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000001 ratio: 0.000000
+PASSED                                                                   [ 83%]
+tests/ops/test_linear_attn.py::test_chunk[B2-T500-H3-D60-torch.float16] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.037674 ratio: 0.000293
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000095 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.062500 ratio: 0.000321
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.062500 ratio: 0.000165
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.062500 ratio: 0.000323
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000010 ratio: 0.000000
+PASSED                                                                   [ 87%]
+tests/ops/test_linear_attn.py::test_chunk[B2-T1000-H3-D128-torch.float16] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.063950 ratio: 0.000292
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000179 ratio: 0.000001
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.125000 ratio: 0.000322
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.125000 ratio: 0.000139
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.125000 ratio: 0.000321
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000015 ratio: 0.000001
+PASSED                                                                   [ 91%]
+tests/ops/test_linear_attn.py::test_chunk[B3-T1000-H4-D64-torch.float16] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.054710 ratio: 0.000294
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000183 ratio: 0.000001
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.062500 ratio: 0.000320
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.062500 ratio: 0.000141
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.125000 ratio: 0.000320
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000020 ratio: 0.000001
+PASSED                                                                   [ 95%]
+tests/ops/test_linear_attn.py::test_chunk[B2-T2048-H4-D256-torch.float16] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.087326 ratio: 0.000293
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000381 ratio: 0.000001
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.125000 ratio: 0.000320
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.125000 ratio: 0.000116
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.125000 ratio: 0.000320
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000030 ratio: 0.000001
+PASSED                                                                   [100%]
+
+=============================== warnings summary ===============================
+../env-ci/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:13
+  /workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+    @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+
+../env-ci/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:35
+  /workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+    @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+
+../env-ci/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:49
+  /workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+    @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+
+../env-ci/lib/python3.12/site-packages/torch/jit/_script.py:362: 14 warnings
+  /workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/torch/jit/_script.py:362: DeprecationWarning: `torch.jit.script_method` is deprecated. Please switch to `torch.compile` or `torch.export`.
+    warnings.warn(
+
+tests/ops/test_retention.py::test_chunk[B1-T63-H1-K64-expand_ratio1-torch.float16]
+  /workspace/gsa-1986-main-sync-20261218/source/fla/utils/ascend_ub_manager.py:162: UserWarning: Using fallback UB capacity (65536 bytes): Cannot import asc_op_compile_base.common.platform.get_soc_spec. Source CANN set_env.sh or set ASCEND_UB_CAPACITY_BITS.
+    self._ub_capacity_bits = ub_capacity_bits or self._detect_ub_capacity()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: /workspace/gsa-1986-main-sync-20261218/records/callers.xml -
+================= 24 passed, 18 warnings in 599.30s (0:09:59) ==================

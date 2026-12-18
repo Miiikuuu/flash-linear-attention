@@ -1,0 +1,35 @@
+import importlib
+import json
+import sys
+
+import pytest
+
+from fla.utils import ascend_compile_kwargs
+
+module = importlib.import_module('fla.ops.common.backends.triton_ascend.chunk_o')
+original = module.chunk_bwd_kernel_dv_npu
+options = {
+    'defaults': ascend_compile_kwargs(),
+    'blacklist': ascend_compile_kwargs(blacklist_auto_blockify=True),
+    'workspace': {'set_workspace_multibuffer': 1},
+    'multibuffer': {'multibuffer': False},
+    'subblock': {'enable_auto_bind_sub_block': False},
+}[sys.argv[1]]
+print('DIAGNOSTIC compiler options:', json.dumps(options), flush=True)
+
+
+class ControlledKernel:
+    def __getitem__(self, grid):
+        launch = original[grid]
+
+        def run(*args, **kwargs):
+            return launch(*args, **(kwargs | options))
+
+        return run
+
+    def __getattr__(self, name):
+        return getattr(original, name)
+
+
+module.chunk_bwd_kernel_dv_npu = ControlledKernel()
+raise SystemExit(pytest.main(sys.argv[2:]))

@@ -1,0 +1,43 @@
+{
+  "command": [
+    "/workspace/gsa-1808-20261203-r2/env-task/bin/python",
+    "-m",
+    "pytest",
+    "tests/ops/common/test_chunk_o.py",
+    "-v",
+    "-ra",
+    "--junitxml=/workspace/gsa-1986-main-sync-20261218/legacy-dv-records/tests.xml"
+  ],
+  "child_pid": 138910,
+  "watchdog_sha256": "465d320d0d5118ec395935239da732263685f5b5a619df8e9c30b9df9fd682a8",
+  "child_returncode": 0,
+  "reason": null,
+  "compiler_peak_rss_bytes": 428089344,
+  "last_compiler_command": [
+    "/workspace/gsa-1808-20261203-r2/cann-sdk-9.1.0/tools/ccec_compiler/bin/bisheng",
+    "/workspace/gsa-1986-main-sync-20261218/tmp/tmpwfubd3qa/kernel_mix_aiv.ll",
+    "-o",
+    "/workspace/gsa-1986-main-sync-20261218/tmp/tmpwfubd3qa/kernel_mix_aiv.o",
+    "--cce-aicore-arch=dav-c310-vec",
+    "--cce-aicore-only",
+    "-O2",
+    "-cce-bitcode-is-aicore",
+    "-Wno-override-module",
+    "-mllvm",
+    "--cce-vf-auto-sync=global",
+    "-mllvm",
+    "-cce-aicore-dcci-insert-for-scalar=false",
+    "-mllvm",
+    "-cce-vf-aa-between-iters=true",
+    "-mllvm",
+    "-cce-vf-enable-loop-fusion=false",
+    "-cce-link-aicore-ll-module",
+    "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/triton/backends/ascend/lib/libdevice.10.bc",
+    "--cce-long-scbz=true",
+    "--cce-aicore-input-parameter-size=1536",
+    "-cce-link-aicore-ll-module",
+    "/workspace/gsa-1808-20261203-r2/env-task/lib/python3.12/site-packages/triton/backends/ascend/bishengir/lib/meta_op.aiv.c310.bc"
+  ],
+  "compiler_rss_budget_gib": 20.0,
+  "elapsed_seconds": 50.03388036089018
+}

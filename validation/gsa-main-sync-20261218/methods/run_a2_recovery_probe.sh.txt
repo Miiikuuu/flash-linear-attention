@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -euo pipefail
+r=$1
+sdk_root=/workspace/gsa-1986-review-20261210
+source "$sdk_root/task-cann-env-v5.sh" "$sdk_root"
+py="$r/env-ci/bin/python"
+export LC_ALL=C.UTF-8 FLA_CI_ENV=0 TRITON_F32_DEFAULT=ieee ASCEND_RT_VISIBLE_DEVICES=0
+export MAX_JOBS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+export PATH="$r/env-ci/bin:$PATH"
+export PYTHONPATH="$r/integration:$task_sdk/python/site-packages:$task_sdk/$task_arch-linux/python/site-packages:$TBE_IMPL_PATH"
+export TRITON_CACHE_DIR="$r/triton-cache" TMPDIR="$r/tmp" ASCEND_LAUNCH_BLOCKING=1
+unset TRITON_INTERPRET FLA_DISABLE_BACKEND_DISPATCH SKIP_TEST_CHUNK_VARLEN
+d="$r/recovery-probe-1"
+mkdir "$d"
+cd "$r/integration"
+"$py" -c 'import torch,torch_npu; x=torch.ones(2,device="npu"); assert x.sum().item()==2; print(torch.npu.get_device_name(0))' > "$d/device.log" 2>&1
+set +e
+"$py" "$r/run_with_disk_budget_v2.py" --report "$d/dv-budget.json" --timeout 300 --compiler-rss-gib 20 -- \
+  "$py" -m pytest 'tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[gateless-odd-features]' -v -ra \
+  --junitxml="$d/dv.xml" > "$d/dv.log" 2>&1
+status=$?
+set -e
+printf '%s\n' "$status" > "$d/dv.exit"

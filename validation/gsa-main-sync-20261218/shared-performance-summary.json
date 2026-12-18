@@ -1,0 +1,82 @@
+[
+  {
+    "case": "state-k8-v8-dense",
+    "entry": "chunk_fwd_h",
+    "measurement": "forward",
+    "baseline-b6": 0.07881782948970795,
+    "source": 0.07240800186991692,
+    "change_percent": -8.132458938910547
+  },
+  {
+    "case": "state-k8-v8-dense",
+    "entry": "chunk_bwd_dh",
+    "measurement": "forward",
+    "baseline-b6": 0.08036592043936253,
+    "source": 0.07583387196063995,
+    "change_percent": -5.639266562176792
+  },
+  {
+    "case": "state-k32-v8-packed",
+    "entry": "chunk_fwd_h",
+    "measurement": "forward",
+    "baseline-b6": 0.32802694477140903,
+    "source": 0.3140007611364126,
+    "change_percent": -4.27592423688572
+  },
+  {
+    "case": "state-k32-v8-packed",
+    "entry": "chunk_bwd_dh",
+    "measurement": "forward",
+    "baseline-b6": 0.3570104017853737,
+    "source": 0.341576524078846,
+    "change_percent": -4.323089083495724
+  },
+  {
+    "case": "gla-fp16-k32-v48",
+    "entry": "chunk_gla",
+    "measurement": "forward",
+    "baseline-b6": 0.31366501934826374,
+    "source": 0.31446595676243305,
+    "change_percent": 0.2553480193084656
+  },
+  {
+    "case": "gla-fp16-k32-v48",
+    "entry": "chunk_gla",
+    "measurement": "forward_backward",
+    "baseline-b6": 1.0591379832476377,
+    "source": 1.0312155354768038,
+    "change_percent": -2.6363371168329985
+  },
+  {
+    "case": "gla-fp32-k48-v32",
+    "entry": "chunk_gla",
+    "measurement": "forward",
+    "baseline-b6": 0.31777098774909973,
+    "source": 0.30830688774585724,
+    "change_percent": -2.978276925241208
+  },
+  {
+    "case": "gla-fp32-k48-v32",
+    "entry": "chunk_gla",
+    "measurement": "forward_backward",
+    "baseline-b6": 0.9562084451317787,
+    "source": 1.005316385999322,
+    "change_percent": 5.135694117486644
+  },
+  {
+    "case": "gla-fp16-packed",
+    "entry": "chunk_gla",
+    "measurement": "forward",
+    "baseline-b6": 0.8218120783567429,
+    "source": 0.7706501055508852,
+    "change_percent": -6.225507528212382
+  },
+  {
+    "case": "gla-fp16-packed",
+    "entry": "chunk_gla",
+    "measurement": "forward_backward",
+    "baseline-b6": 2.515951870009303,
+    "source": 2.512481529265642,
+    "change_percent": -0.13793351077292515
+  }
+]

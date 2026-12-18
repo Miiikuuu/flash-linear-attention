@@ -1,0 +1,92 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-8.4.2, pluggy-1.7.0 -- /workspace/gsa-1986-main-sync-20261218/env-ci/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/gsa-1986-main-sync-20261218/source
+configfile: pyproject.toml
+plugins: anyio-4.16.0, xdist-3.6.1, huggingface_hub-2.8.0
+collecting ... collected 8 items
+
+tests/ops/common/test_chunk_h.py::test_chunk_state_poisoned_tail[value-gate-one-token-tail] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.utils.cumsum.chunk_local_cumsum -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.common.chunk_h.chunk_fwd_h -> triton_ascend
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.common.chunk_h.chunk_bwd_dh -> triton_ascend
+INFO     fla.utils.testing:testing.py:32                h diff: 0.001920 ratio: 0.000211
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000010 ratio: 0.000001
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dh diff: 0.000967 ratio: 0.000205
+PASSED                                                                   [ 12%]
+tests/ops/common/test_chunk_h.py::test_chunk_state_poisoned_tail[key-gate-packed-tails] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                h diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000005 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dh diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 25%]
+tests/ops/common/test_chunk_h.py::test_chunk_state_poisoned_tail[scalar-gate-odd-dims] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                h diff: 0.007730 ratio: 0.001651
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000003 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dh diff: 0.007798 ratio: 0.001628
+PASSED                                                                   [ 37%]
+tests/ops/common/test_chunk_h.py::test_chunk_state_poisoned_tail[gamma-aligned] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                h diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000001 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dh diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 50%]
+tests/ops/common/test_chunk_h.py::test_chunk_state_poisoned_tail[key-gate-long-tail] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                h diff: 0.000021 ratio: 0.000001
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000008 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dh diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 62%]
+tests/ops/common/test_chunk_h.py::test_chunk_state_poisoned_tail[ungated-multi-chunk-tail] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                h diff: 0.000017 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000017 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000004 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dh diff: 0.000002 ratio: 0.000000
+PASSED                                                                   [ 75%]
+tests/ops/common/test_chunk_h.py::test_chunk_state_poisoned_tail[sub-16-key-value-tail] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                h diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000001 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dh diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 87%]
+tests/ops/common/test_chunk_h.py::test_chunk_state_poisoned_tail[sub-16-value-packed] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                h diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               ht diff: 0.000001 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dh diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [100%]
+
+=============================== warnings summary ===============================
+../env-ci/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:13
+  /workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+    @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+
+../env-ci/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:35
+  /workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+    @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+
+../env-ci/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:49
+  /workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+    @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+
+../env-ci/lib/python3.12/site-packages/torch/jit/_script.py:362: 14 warnings
+  /workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/torch/jit/_script.py:362: DeprecationWarning: `torch.jit.script_method` is deprecated. Please switch to `torch.compile` or `torch.export`.
+    warnings.warn(
+
+tests/ops/common/test_chunk_h.py::test_chunk_state_poisoned_tail[value-gate-one-token-tail]
+  /workspace/gsa-1986-main-sync-20261218/source/fla/utils/ascend_ub_manager.py:162: UserWarning: Using fallback UB capacity (65536 bytes): Cannot import asc_op_compile_base.common.platform.get_soc_spec. Source CANN set_env.sh or set ASCEND_UB_CAPACITY_BITS.
+    self._ub_capacity_bits = ub_capacity_bits or self._detect_ub_capacity()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: /workspace/gsa-1986-main-sync-20261218/records/states.xml -
+======================= 8 passed, 18 warnings in 56.02s ========================

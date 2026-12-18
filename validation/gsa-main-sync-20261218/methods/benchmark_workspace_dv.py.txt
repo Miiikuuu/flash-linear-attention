@@ -1,0 +1,69 @@
+"""Compare reference-qualified common-dv workspace policies on one NPU."""
+import hashlib
+import importlib.metadata as metadata
+import importlib.util
+import json
+import os
+from pathlib import Path
+import statistics
+import sys
+import time
+import xml.etree.ElementTree as ET
+
+import torch
+from fla.ops.common.chunk_o import chunk_bwd_dv
+from fla.utils import IS_NPU
+
+root, label, round_name = Path(sys.argv[1]), sys.argv[2], sys.argv[3]
+source = Path.cwd()
+records = root / 'workspace-dv-records'
+assert IS_NPU and os.environ['FLA_CI_ENV'] == '0' and os.environ['TRITON_F32_DEFAULT'] == 'ieee'
+assert all(not os.environ.get(k) for k in ['TRITON_INTERPRET', 'FLA_DISABLE_BACKEND_DISPATCH', 'ASCEND_LAUNCH_BLOCKING'])
+cases = ET.parse(records / f'{label}.xml').findall('.//testcase')
+assert len(cases) == 14 and all(not any(c.find(t) is not None for t in ['failure', 'error', 'skipped']) for c in cases)
+spec = importlib.util.spec_from_file_location('official_common_dv_reference', source / 'tests/ops/common/test_chunk_o.py')
+reference = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(reference)
+workloads = [
+    ('dense-gamma-fp16', torch.float16, 64, 64, 64, 32, 'gamma', False, False),
+    ('packed-gamma-fp16', torch.float16, 65, 48, 60, 64, 'gamma', False, True),
+    ('dense-gamma-fp32', torch.float32, 63, 64, 64, 64, 'gamma', False, False),
+    ('dense-gamma-bf16-vfirst', torch.bfloat16, 65, 64, 48, 64, 'gamma', True, False),
+    ('gateless-odd-fp32', torch.float32, 65, 33, 35, 16, 'none', False, False),
+    ('packed-time-fp32', torch.float32, 65, 33, 35, 32, 'time', True, True),
+    ('dense-time-fp16', torch.float16, 64, 64, 64, 32, 'time', False, False),
+]
+results = []
+for name, dtype, length, key, value, chunk, gate, vfirst, packed in workloads:
+    captured = {}
+    def capture(**kwargs):
+        captured.update(kwargs)
+        return chunk_bwd_dv(**kwargs)
+    reference.chunk_bwd_dv = capture
+    reference.test_chunk_bwd_dv(dtype, length, key, value, chunk, gate, vfirst, packed)
+    reference.chunk_bwd_dv = chunk_bwd_dv
+    for _ in range(5):
+        result = chunk_bwd_dv(**captured)
+        torch.npu.synchronize()
+    samples = []
+    for _ in range(30):
+        torch.npu.synchronize()
+        start = time.perf_counter()
+        result = chunk_bwd_dv(**captured)
+        torch.npu.synchronize()
+        samples.append((time.perf_counter() - start) * 1000)
+    assert torch.isfinite(result).all()
+    results.append({'case': name, 'dtype': str(dtype), 'T': length, 'K': key, 'V': value, 'BT': chunk,
+                    'gate': gate, 'vfirst': vfirst, 'packed': packed, 'reference_passed': True,
+                    'median_ms': statistics.median(samples), 'samples_ms': samples})
+manifest_name = 'common-dv-manifest.json' if label == 'before' else 'common-dv-workspace-fixed-manifest.json'
+manifest = json.loads((root / manifest_name).read_text())
+assert all(hashlib.sha256((source / p).read_bytes()).hexdigest() == h for p, h in manifest['files'].items())
+report = {'label': label, 'round': round_name, 'revision': manifest['revision'],
+          'files': manifest['files'], 'device': torch.npu.get_device_name(0),
+          'packages': {p: metadata.version(p) for p in ['torch', 'torch-npu', 'triton-ascend']},
+          'flags': {k: os.environ.get(k) for k in ['FLA_CI_ENV', 'TRITON_F32_DEFAULT', 'TRITON_INTERPRET', 'FLA_DISABLE_BACKEND_DISPATCH', 'ASCEND_LAUNCH_BLOCKING']},
+          'method': 'ABBA, synchronized eager public entry; 5 warmups, 30 retained-return samples per round; unchanged official reference first',
+          'records': results}
+(records / f'{label}-{round_name}.json').write_text(json.dumps(report, indent=2) + '\n')
+print(json.dumps([{k: v for k, v in r.items() if k != 'samples_ms'} for r in results]))

@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+set -euo pipefail
+r=$1
+sdk_root=$2
+source "$sdk_root/task-cann-env-v5.sh" "$sdk_root"
+export LC_ALL=C.UTF-8 FLA_CI_ENV=0 TRITON_F32_DEFAULT=ieee ASCEND_RT_VISIBLE_DEVICES=0
+export MAX_JOBS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+export PYTHONPATH="$r/source:$task_sdk/python/site-packages:$task_sdk/$task_arch-linux/python/site-packages:$TBE_IMPL_PATH"
+unset TRITON_INTERPRET FLA_DISABLE_BACKEND_DISPATCH SKIP_TEST_CHUNK_VARLEN
+cd "$r/source"
+"$r/env-ci/bin/python" - "$r" "$task_sdk" <<'PY'
+from pathlib import Path
+import hashlib,json,sys,os
+import importlib.metadata as m
+import torch,torch_npu,fla
+r,sdk=map(Path,sys.argv[1:])
+manifest=json.loads((r/'source-manifest.json').read_text())
+assert Path(fla.__file__).resolve()==Path.cwd()/'fla/__init__.py'
+assert all(hashlib.sha256(Path(p).read_bytes()).hexdigest()==h for p,h in manifest['files'].items())
+assert torch.ones(2,device='npu').sum().item()==2
+torch.npu.synchronize()
+names={'libascendcl.so','libruntime.so','libhccl.so','libtorch_npu.so'}
+loaded=sorted({str(Path(line.split()[-1]).resolve()) for line in Path('/proc/self/maps').read_text().splitlines() if line.split() and Path(line.split()[-1]).name in names})
+assert {Path(p).name for p in loaded}==names
+sdk=sdk.resolve()
+assert all(Path(p).is_relative_to(sdk) for p in loaded if Path(p).name!='libtorch_npu.so')
+version=(sdk/'opp/version.info').read_text()
+assert version==(r/'records/cann-version.txt').read_text()
+assert 'Version=9.1.0' in version
+print(json.dumps({'stage':'post-run loader confirmation; initial environment map filter omitted workspace SDK paths','revision':manifest['revision'],'source_sha256':manifest['files'],'device':torch.npu.get_device_name(0),'versions':{p:m.version(p) for p in ['torch','torch-npu','triton-ascend']},'sdk_realpath':str(sdk),'cann_version_info':version,'loaded_libraries':loaded,'library_sha256':{p:hashlib.sha256(Path(p).read_bytes()).hexdigest() for p in loaded},'flags':{k:os.environ.get(k) for k in ['FLA_CI_ENV','TRITON_F32_DEFAULT','TRITON_INTERPRET','FLA_DISABLE_BACKEND_DISPATCH']}},indent=2))
+PY

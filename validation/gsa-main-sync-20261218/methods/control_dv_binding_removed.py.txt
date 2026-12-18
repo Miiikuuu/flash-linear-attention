@@ -1,0 +1,27 @@
+"""Diagnostic only: remove the legacy binding opt-out, preserving every other production option."""
+import importlib
+import json
+import sys
+import pytest
+
+module = importlib.import_module('fla.ops.common.backends.triton_ascend.chunk_o')
+original = module.chunk_bwd_kernel_dv_npu
+seen = set()
+
+class ControlledKernel:
+    def __getitem__(self, grid):
+        launch = original[grid]
+        def run(*args, **kwargs):
+            kwargs.pop('enable_auto_bind_sub_block', None)
+            options = {k: kwargs[k] for k in ['multibuffer', 'set_workspace_multibuffer', 'has_auto_blockify_blacklist_op'] if k in kwargs}
+            key = json.dumps(options, sort_keys=True)
+            if key not in seen:
+                seen.add(key)
+                print('DIAGNOSTIC binding flag removed; remaining options:', key, flush=True)
+            return launch(*args, **kwargs)
+        return run
+    def __getattr__(self, name):
+        return getattr(original, name)
+
+module.chunk_bwd_kernel_dv_npu = ControlledKernel()
+raise SystemExit(pytest.main(sys.argv[1:]))

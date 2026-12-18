@@ -1,0 +1,51 @@
+
+tests/utils/test_env.py::TritonAscendDynamicCVVersionTest::test_characterized_legacy_interval 
+-------------------------------- live log call ---------------------------------
+WARNING  fla_env:env.py:74 Current Triton version 3.2.0 is below the recommended 3.3.0 version. Errors may occur and these issues will not be fixed. Please consider upgrading Triton.
+WARNING  fla_env:env.py:74 Current Triton version 3.2.0 is below the recommended 3.3.0 version. Errors may occur and these issues will not be fixed. Please consider upgrading Triton.
+WARNING  fla_env:env.py:74 Current Triton version 3.2.0 is below the recommended 3.3.0 version. Errors may occur and these issues will not be fixed. Please consider upgrading Triton.
+WARNING  fla_env:env.py:74 Current Triton version 3.2.0 is below the recommended 3.3.0 version. Errors may occur and these issues will not be fixed. Please consider upgrading Triton.
+WARNING  fla_env:env.py:74 Current Triton version 3.2.0 is below the recommended 3.3.0 version. Errors may occur and these issues will not be fixed. Please consider upgrading Triton.
+PASSED                                                                   [  5%]
+tests/utils/test_env.py::TritonAscendDynamicCVVersionTest::test_missing_distribution_keeps_default PASSED [ 11%]
+tests/utils/test_env.py::TritonVersionWarningTest::test_3_9_0_does_not_warn_on_hopper_or_blackwell PASSED [ 17%]
+tests/utils/test_env.py::TritonVersionWarningTest::test_below_3_3_keeps_existing_floor_warning 
+-------------------------------- live log call ---------------------------------
+WARNING  fla_env:env.py:74 Current Triton version 3.2.0 is below the recommended 3.3.0 version. Errors may occur and these issues will not be fixed. Please consider upgrading Triton.
+PASSED                                                                   [ 23%]
+tests/utils/test_env.py::TritonVersionWarningTest::test_blackwell_below_3_7_1_warns_illegal_memory_access 
+-------------------------------- live log call ---------------------------------
+WARNING  fla_env:env.py:90 Detected NVIDIA Blackwell (sm100) with Triton 3.3.1. Blackwell requires Triton >= 3.7.1 (3.9.0 recommended); older versions can hit CUDA illegal memory accesses in kernels such as GDN2. Please upgrade Triton.
+WARNING  fla_env:env.py:90 Detected NVIDIA Blackwell (sm100f) with Triton 3.3.1. Blackwell requires Triton >= 3.7.1 (3.9.0 recommended); older versions can hit CUDA illegal memory accesses in kernels such as GDN2. Please upgrade Triton.
+WARNING  fla_env:env.py:90 Detected NVIDIA Blackwell (sm120) with Triton 3.3.1. Blackwell requires Triton >= 3.7.1 (3.9.0 recommended); older versions can hit CUDA illegal memory accesses in kernels such as GDN2. Please upgrade Triton.
+PASSED                                                                   [ 29%]
+tests/utils/test_env.py::TritonVersionWarningTest::test_blackwell_below_3_9_0_recommends_upgrade 
+-------------------------------- live log call ---------------------------------
+WARNING  fla_env:env.py:96 Detected NVIDIA Blackwell (sm100) with Triton 3.7.1. Triton 3.9.0 or newer is recommended for Hopper and Blackwell. Please consider upgrading Triton.
+PASSED                                                                   [ 35%]
+tests/utils/test_env.py::TritonVersionWarningTest::test_hopper_below_3_9_0_recommends_upgrade 
+-------------------------------- live log call ---------------------------------
+WARNING  fla_env:env.py:96 Detected NVIDIA Hopper (sm90) with Triton 3.5.1. Triton 3.9.0 or newer is recommended for Hopper and Blackwell. Please consider upgrading Triton.
+PASSED                                                                   [ 41%]
+tests/utils/test_env.py::TritonVersionWarningTest::test_non_nvidia_does_not_get_nvidia_warning PASSED [ 47%]
+tests/utils/test_env.py::TritonAscendVersionTest::test_distribution_version_boundaries 
+-------------------------------- live log call ---------------------------------
+WARNING  fla_env:env.py:74 Current Triton version 3.2.0 is below the recommended 3.3.0 version. Errors may occur and these issues will not be fixed. Please consider upgrading Triton.
+WARNING  fla_env:env.py:74 Current Triton version 3.2.0 is below the recommended 3.3.0 version. Errors may occur and these issues will not be fixed. Please consider upgrading Triton.
+WARNING  fla_env:env.py:74 Current Triton version 3.2.0 is below the recommended 3.3.0 version. Errors may occur and these issues will not be fixed. Please consider upgrading Triton.
+WARNING  fla_env:env.py:74 Current Triton version 3.2.0 is below the recommended 3.3.0 version. Errors may occur and these issues will not be fixed. Please consider upgrading Triton.
+WARNING  fla_env:env.py:74 Current Triton version 3.2.0 is below the recommended 3.3.0 version. Errors may occur and these issues will not be fixed. Please consider upgrading Triton.
+PASSED                                                                   [ 52%]
+tests/utils/test_env.py::TritonAscendVersionTest::test_missing_distribution_does_not_use_module_version 
+-------------------------------- live log call ---------------------------------
+WARNING  fla_env:env.py:74 Current Triton version 3.2.2 is below the recommended 3.3.0 version. Errors may occur and these issues will not be fixed. Please consider upgrading Triton.
+PASSED                                                                   [ 58%]
+tests/utils/test_hardware.py::test_ascend_dynamic_cv_option[supported-opt-out] PASSED [ 64%]
+tests/utils/test_hardware.py::test_ascend_dynamic_cv_option[default-unchanged] PASSED [ 70%]
+tests/utils/test_hardware.py::test_ascend_dynamic_cv_option[missing-field] PASSED [ 76%]
+tests/utils/test_hardware.py::test_ascend_dynamic_cv_option[non-launch-field] PASSED [ 82%]
+tests/utils/test_hardware.py::test_cpu_fallback_does_not_remap_to_cuda_without_cuda PASSED [ 88%]
+tests/utils/test_hardware.py::test_cpu_fallback_picks_available_accelerator[xpu-only] PASSED [ 94%]
+tests/utils/test_hardware.py::test_cpu_fallback_picks_available_accelerator[cuda-and-xpu] PASSED [100%]
+
+======================= 17 passed, 14 warnings in 19.52s =======================

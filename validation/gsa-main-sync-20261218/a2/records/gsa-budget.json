@@ -1,0 +1,32 @@
+{
+  "command": [
+    "/workspace/gsa-1986-main-sync-20261218/env-ci/bin/python",
+    "-m",
+    "pytest",
+    "tests/ops/test_gsa.py",
+    "-v",
+    "-ra",
+    "--junitxml=/workspace/gsa-1986-main-sync-20261218/records/gsa.xml"
+  ],
+  "child_returncode": 0,
+  "reason": null,
+  "compiler_peak_rss_bytes": 338706432,
+  "last_compiler_command": [
+    "/workspace/gsa-1986-review-20261210/cann-sdk-9.1.0/aarch64-linux/bin/bisheng",
+    "/workspace/gsa-1986-main-sync-20261218/tmp/tmp76vycg31/kernel.ll",
+    "-o",
+    "/workspace/gsa-1986-main-sync-20261218/tmp/tmp76vycg31/kernel.o",
+    "--cce-aicore-arch=dav-c220-vec",
+    "--cce-aicore-only",
+    "-O2",
+    "-cce-bitcode-is-aicore",
+    "-Wno-override-module",
+    "-cce-link-aicore-ll-module",
+    "/workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/triton/backends/ascend/bishengir/lib/meta_op.aiv.c220.O0.bc",
+    "-mllvm",
+    "-cce-aicore-dcci-insert-for-scalar=false",
+    "--cce-aicore-input-parameter-size=1536"
+  ],
+  "compiler_rss_budget_gib": 20.0,
+  "elapsed_seconds": 3289.4210733491927
+}

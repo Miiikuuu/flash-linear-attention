@@ -1,0 +1,11 @@
+{
+  "validation_base": "f78cbeb89d98d84ebcb63ef9dce50d12da2e3456",
+  "main_observed_later": "d4a5e985b7271f4ab9fa2d6cde43323e62a6a397",
+  "changed_files": [
+    "fla/ops/attn/decoding.py",
+    "fla/ops/utils/logcumsumexp.py",
+    "tests/ops/test_abc.py",
+    "tests/ops/test_attn.py"
+  ],
+  "scope": "Later main changes affect attention decoding and logcumsumexp/ABC, outside the GSA/GLA/common-dv/Retention/SimpleGLA/LinearAttn test paths. Qualification remains explicitly bound to the frozen base and heads."
+}

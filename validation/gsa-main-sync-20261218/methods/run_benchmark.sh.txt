@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+set -euo pipefail
+r=$1
+sdk_root=$2
+while [[ ! -f "$r/followup.exit" ]]; do sleep 10; done
+[[ $(cat "$r/followup.exit") == 0 ]]
+for group in gsa states gla integration callers; do [[ $(cat "$r/records/$group.exit") == 0 ]]; done
+source "$sdk_root/task-cann-env-v5.sh" "$sdk_root"
+py="$r/env-ci/bin/python"
+export LC_ALL=C.UTF-8 FLA_CI_ENV=0 TRITON_F32_DEFAULT=ieee ASCEND_RT_VISIBLE_DEVICES=0
+export MAX_JOBS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+export PATH="$r/env-ci/bin:$PATH"
+export TRITON_CACHE_DIR="$r/triton-cache" TMPDIR="$r/tmp"
+unset TRITON_INTERPRET FLA_DISABLE_BACKEND_DISPATCH SKIP_TEST_CHUNK_VARLEN
+mkdir "$r/baseline"
+tar --warning=no-timestamp -xzf "$r/baseline.tar.gz" -C "$r/baseline"
+mkdir -p "$r/baseline/tests/ops/common"
+cp "$r/source/tests/ops/common/test_chunk_h.py" "$r/baseline/tests/ops/common/test_chunk_h.py"
+cp "$r/source/tests/ops/test_gla.py" "$r/baseline/tests/ops/test_gla.py"
+export PYTHONPATH="$r/baseline:$task_sdk/python/site-packages:$task_sdk/$task_arch-linux/python/site-packages:$TBE_IMPL_PATH"
+cd "$r/baseline"
+"$py" - <<'PY' > "$r/records/baseline-source.json"
+import hashlib
+import json
+from pathlib import Path
+import fla
+
+root = Path.cwd()
+assert Path(fla.__file__).resolve() == root / 'fla/__init__.py'
+print(json.dumps({'revision': 'f78cbeb89d98d84ebcb63ef9dce50d12da2e3456',
+                  'test_harness_revision': 'd96c44805446726d16763b62c6446b0b12f301de',
+                  'files': {str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in Path('fla').rglob('*.py')}}, indent=2))
+PY
+set +e
+"$py" "$r/run_with_disk_budget.py" --report "$r/records/baseline-budget.json" --timeout 5400 \
+  --compiler-rss-gib 20 -- "$py" -m pytest tests/ops/test_gla.py tests/ops/common/test_chunk_h.py \
+  -v -ra --junitxml="$r/records/baseline-shared.xml" > "$r/records/baseline-shared.log" 2>&1
+status=$?
+set -e
+printf '%s\n' "$status" > "$r/records/baseline-shared.exit"
+[[ $status == 0 ]]
+npu-smi info > "$r/records/npu-before-benchmark.txt"
+for pair in baseline:a source:a source:b baseline:b; do
+  snapshot=${pair%:*}
+  round=${pair#*:}
+  export PYTHONPATH="$r/$snapshot:$task_sdk/python/site-packages:$task_sdk/$task_arch-linux/python/site-packages:$TBE_IMPL_PATH"
+  cd "$r/$snapshot"
+  "$py" "$r/benchmark_current.py" "$r" "$snapshot" "$round" > "$r/records/benchmark-$snapshot-$round.log" 2>&1
+done
+printf 'finished\n' > "$r/records/benchmark-finished"

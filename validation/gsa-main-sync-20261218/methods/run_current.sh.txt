@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+set -euo pipefail
+r=$1
+sdk_root=$2
+source "$sdk_root/task-cann-env-v5.sh" "$sdk_root"
+py="$r/env-ci/bin/python"
+export LC_ALL=C.UTF-8 FLA_CI_ENV=0 TRITON_F32_DEFAULT=ieee ASCEND_RT_VISIBLE_DEVICES=0
+export MAX_JOBS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+export PATH="$r/env-ci/bin:$PATH"
+export PYTHONPATH="$r/source:$task_sdk/python/site-packages:$task_sdk/$task_arch-linux/python/site-packages:$TBE_IMPL_PATH"
+export TRITON_CACHE_DIR="$r/triton-cache" TMPDIR="$r/tmp"
+unset TRITON_INTERPRET FLA_DISABLE_BACKEND_DISPATCH SKIP_TEST_CHUNK_VARLEN
+mkdir "$r/records"
+mkdir -p "$TMPDIR" "$TRITON_CACHE_DIR"
+cd "$r/source"
+"$py" - <<'PY' > "$r/records/environment.json" 2> "$r/records/environment.err"
+import hashlib
+import importlib.metadata as m
+import json
+import os
+from pathlib import Path
+import sys
+
+import torch
+import torch_npu
+import triton
+import fla
+from fla.utils import IS_NPU
+from fla.ops.gla.backends.triton_ascend import GLA_DQK_INTRA_COMPILE_KWARGS
+from fla.utils.env import TRITON_ASCEND_LEGACY_DYNAMIC_CV
+
+versions = {p: m.version(p) for p in ['torch', 'torch-npu', 'torchvision', 'triton', 'triton-ascend', 'transformers', 'pytest']}
+assert versions['torch'].split('+')[0] == '2.10.0', versions
+assert versions['torch-npu'] == '2.10.0.post7', versions
+assert versions['torchvision'].split('+')[0] == '0.25.0', versions
+assert versions['triton-ascend'] == versions['triton'] == '3.6.0', versions
+assert IS_NPU and torch.npu.is_available()
+assert not TRITON_ASCEND_LEGACY_DYNAMIC_CV
+assert 'enable_dynamic_cv_pipeline' not in GLA_DQK_INTRA_COMPILE_KWARGS
+root = Path.cwd()
+expected = json.loads((root.parent / 'source-manifest.json').read_text())
+actual = {p: hashlib.sha256((root / p).read_bytes()).hexdigest() for p in expected['files']}
+assert expected['files'] == actual
+x = torch.ones(2, device='npu')
+assert x.sum().item() == 2
+torch.npu.synchronize()
+print(json.dumps({'revision': expected['revision'], 'base': expected['base'], 'python': sys.version,
+                  'device': torch.npu.get_device_name(0), 'versions': versions,
+                  'modules': {n: v.__file__ for n, v in [('fla', fla), ('torch', torch), ('torch_npu', torch_npu), ('triton', triton)]},
+                  'source_sha256': actual, 'flags': {n: os.environ.get(n) for n in
+                    ['FLA_CI_ENV', 'TRITON_F32_DEFAULT', 'TRITON_INTERPRET', 'FLA_DISABLE_BACKEND_DISPATCH',
+                     'SKIP_TEST_CHUNK_VARLEN', 'ASCEND_RT_VISIBLE_DEVICES', 'MAX_JOBS']},
+                  'intra_kwargs': GLA_DQK_INTRA_COMPILE_KWARGS,
+                  'loaded_libraries': sorted({line.split()[-1] for line in Path('/proc/self/maps').read_text().splitlines()
+                                               if '.so' in line and ('Ascend' in line or 'torch_npu' in line)})}, indent=2))
+PY
+env -u PYTHONPATH "$py" -m pip check > "$r/records/pip-check.log" 2>&1
+set +e
+"$py" -m pip check > "$r/records/sdk-tooling-pip-check.log" 2>&1
+printf '%s\n' "$?" > "$r/records/sdk-tooling-pip-check.exit"
+set -e
+npu-smi info > "$r/records/npu-smi.txt"
+cat "$task_sdk/opp/version.info" > "$r/records/cann-version.txt"
+run() {
+  label=$1
+  shift
+  printf '%q ' "$py" -m pytest "$@" > "$r/records/$label-command.txt"
+  printf '\n' >> "$r/records/$label-command.txt"
+  set +e
+  "$py" "$r/run_with_disk_budget.py" --report "$r/records/$label-budget.json" \
+    --timeout 5400 --compiler-rss-gib 20 -- "$py" -m pytest "$@" -v -ra \
+    --junitxml="$r/records/$label.xml" > "$r/records/$label.log" 2>&1
+  result=$?
+  set -e
+  printf '%s\n' "$result" > "$r/records/$label.exit"
+  return "$result"
+}
+run gsa tests/ops/test_gsa.py || true
+run states tests/ops/common/test_chunk_h.py || true
+run gla tests/ops/test_gla.py || true
+printf 'finished\n' > "$r/records/finished"

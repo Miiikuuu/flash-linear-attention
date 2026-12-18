@@ -1,0 +1,86 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-8.4.2, pluggy-1.7.0 -- /workspace/gsa-1986-main-sync-20261218/env-ci/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/gsa-1986-main-sync-20261218/workspace-fixed/common-dv
+configfile: pyproject.toml
+plugins: anyio-4.16.0, xdist-3.6.1, huggingface_hub-2.8.0
+collecting ... collected 14 items
+
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[gamma-exact-fp16] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.common.chunk_o.chunk_bwd_dv -> triton_ascend
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000122 ratio: 0.000000
+PASSED                                                                   [  7%]
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[gamma-tail-fp32] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 14%]
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[gamma-long-partial-features] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000244 ratio: 0.000000
+PASSED                                                                   [ 21%]
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[time-tail-vfirst] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000031 ratio: 0.000000
+PASSED                                                                   [ 28%]
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[gateless-odd-features] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 35%]
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[gamma-bf16-vfirst] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000488 ratio: 0.000017
+PASSED                                                                   [ 42%]
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[packed-time-empty-sequence] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 50%]
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[packed-gamma-tail] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000244 ratio: 0.000000
+PASSED                                                                   [ 57%]
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[time-exact-fp16] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000244 ratio: 0.000000
+PASSED                                                                   [ 64%]
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[gateless-exact-fp16] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000488 ratio: 0.000000
+PASSED                                                                   [ 71%]
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[gamma-one-key-tile] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000244 ratio: 0.000000
+PASSED                                                                   [ 78%]
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[gamma-partial-key] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000244 ratio: 0.000000
+PASSED                                                                   [ 85%]
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[dense-launch-chunks] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000488 ratio: 0.000000
+PASSED                                                                   [ 92%]
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[packed-launch-chunks] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000488 ratio: 0.000000
+PASSED                                                                   [100%]
+
+=============================== warnings summary ===============================
+../../env-ci/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:13
+  /workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+    @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+
+../../env-ci/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:35
+  /workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+    @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+
+../../env-ci/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:49
+  /workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+    @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+
+../../env-ci/lib/python3.12/site-packages/torch/jit/_script.py:362: 14 warnings
+  /workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/torch/jit/_script.py:362: DeprecationWarning: `torch.jit.script_method` is deprecated. Please switch to `torch.compile` or `torch.export`.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: /workspace/gsa-1986-main-sync-20261218/workspace-dv-records/after.xml -
+======================= 14 passed, 17 warnings in 31.44s =======================

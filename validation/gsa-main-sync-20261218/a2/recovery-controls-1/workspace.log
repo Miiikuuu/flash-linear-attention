@@ -1,0 +1,33 @@
+/workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+DIAGNOSTIC compiler options: {"set_workspace_multibuffer": 1}
+============================= test session starts ==============================
+platform linux -- Python 3.12.13, pytest-8.4.2, pluggy-1.7.0 -- /workspace/gsa-1986-main-sync-20261218/env-ci/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/gsa-1986-main-sync-20261218/integration
+configfile: pyproject.toml
+plugins: anyio-4.16.0, xdist-3.6.1, huggingface_hub-2.8.0
+collecting ... collected 1 item
+
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[gateless-odd-features] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.common.chunk_o.chunk_bwd_dv -> triton_ascend
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [100%]
+
+=============================== warnings summary ===============================
+../env-ci/lib/python3.12/site-packages/_pytest/config/__init__.py:1290
+  /workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/_pytest/config/__init__.py:1290: PytestAssertRewriteWarning: Module already imported so cannot be rewritten; anyio
+    self._mark_plugins_for_rewrite(hook, disable_autoload)
+
+../env-ci/lib/python3.12/site-packages/_pytest/config/__init__.py:1290
+  /workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/_pytest/config/__init__.py:1290: PytestAssertRewriteWarning: Module already imported so cannot be rewritten; huggingface_hub
+    self._mark_plugins_for_rewrite(hook, disable_autoload)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: /workspace/gsa-1986-main-sync-20261218/recovery-controls-1/workspace.xml -
+======================== 1 passed, 2 warnings in 6.70s =========================

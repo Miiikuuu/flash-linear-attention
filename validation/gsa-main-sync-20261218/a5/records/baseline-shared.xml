@@ -1,0 +1,1245 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="13" skipped="0" tests="52" time="1107.921" timestamp="2026-12-18T05:46:33.476397+00:00" hostname="a1166e839caf"><testcase classname="tests.ops.test_gla" name="test_fused_recurrent[B1-T63-H1-D64-gate_logit_normalizer1-torch.float32]" time="8.217" /><testcase classname="tests.ops.test_gla" name="test_fused_recurrent[B2-T1024-H4-D60-gate_logit_normalizer1-torch.float32]" time="5.978" /><testcase classname="tests.ops.test_gla" name="test_fused_recurrent[B2-T1024-H8-D128-gate_logit_normalizer0.1-torch.float32]" time="6.183" /><testcase classname="tests.ops.test_gla" name="test_fused_recurrent[B2-T1024-H8-D128-gate_logit_normalizer1-torch.float32]" time="0.273" /><testcase classname="tests.ops.test_gla" name="test_fused_recurrent[B2-T1024-H8-D128-gate_logit_normalizer10-torch.float32]" time="0.270" /><testcase classname="tests.ops.test_gla" name="test_fused_recurrent[B4-T2048-H8-D64-gate_logit_normalizer1-torch.float32]" time="6.466" /><testcase classname="tests.ops.test_gla" name="test_fused_recurrent[B2-T1024-H8-D128-gate_logit_normalizer0.1-torch.float16]" time="8.982" /><testcase classname="tests.ops.test_gla" name="test_fused_recurrent[B2-T1024-H8-D128-gate_logit_normalizer10-torch.float16]" time="0.389" /><testcase classname="tests.ops.test_gla" name="test_chunk_asymmetric_tail[dtype0-False-32-48]" time="34.009" /><testcase classname="tests.ops.test_gla" name="test_chunk_asymmetric_tail[dtype1-True-32-48]" time="34.651"><failure message="AssertionError: ht: NaN detected in tri">dtype = torch.float16, state_v_first = True, K = 32, V = 48
+
+    @pytest.mark.skipif(device != 'npu', reason='Ascend asymmetric value-tile regression')
+    @pytest.mark.parametrize(('dtype', 'state_v_first', 'K', 'V'), [
+        (torch.float32, False, 32, 48),
+        (torch.float16, True, 32, 48),
+        (torch.float32, True, 48, 35),
+        (torch.float16, False, 48, 35),
+    ])
+    def test_chunk_asymmetric_tail(dtype, state_v_first, K, V):
+        """Check all gradients with a one-token tail and different key/value widths."""
+        torch.manual_seed(42)
+        B, T, H = 2, 65, 2
+        logits = torch.randn(B, T, H, K)
+        z = logits.logcumsumexp(1)
+        normalized = (logits - z).exp()
+        gates = torch.cat((z[:, :1], z[:, :-1]), dim=1) - z
+        if K == 48:
+            normalized = torch.randn_like(logits)
+            gates = F.logsigmoid(torch.randn_like(logits))
+        q = torch.randn(B, T, H, K).softmax(-1).to(device=device, dtype=dtype).requires_grad_()
+        k = normalized.to(device=device, dtype=dtype).requires_grad_()
+        v = torch.randn(B, T, H, V, device=device, dtype=dtype).requires_grad_()
+        g = gates.to(device=device).requires_grad_()
+        h0 = torch.randn(B, H, K, V, device=device, requires_grad=True)
+        inputs = (q, k, v, g, h0)
+        cpu_inputs = tuple(value.detach().float().cpu().requires_grad_() for value in inputs)
+        ref, ref_ht = naive_recurrent_gla(
+            *cpu_inputs[:3], gk=cpu_inputs[3], initial_state=cpu_inputs[4], output_final_state=True,
+        )
+        do = torch.randn_like(v)
+        dht = torch.randn_like(h0)
+        ref_grads = torch.autograd.grad((ref * do.float().cpu()).sum() + (ref_ht * dht.cpu()).sum(), cpu_inputs)
+        initial = h0.transpose(-1, -2).contiguous() if state_v_first else h0
+        saved = tuple(value.detach().clone() for value in (*inputs, initial))
+        tri, tri_ht = chunk_gla(
+            q, k, v, g, initial_state=initial, output_final_state=True, state_v_first=state_v_first,
+        )
+        tri_ht = tri_ht.transpose(-1, -2) if state_v_first else tri_ht
+        tri_grads = torch.autograd.grad((tri * do).sum() + (tri_ht * dht).sum(), inputs)
+        assert_close('o', ref, tri.float().cpu(), 0.005)
+&gt;       assert_close('ht', ref_ht, tri_ht.cpu(), 0.005)
+
+tests/ops/test_gla.py:148: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+prefix = 'ht'
+ref = tensor([[[[ 0.4646, -0.0617,  0.0165,  ..., -0.2177, -0.0500, -0.0884],
+          [ 0.8097, -0.1833,  0.1761,  ..., -0...41,  0.0085],
+          [ 0.1714,  0.2614, -0.0164,  ...,  0.0201, -0.1144, -0.1279]]]],
+       grad_fn=&lt;AddBackward0&gt;)
+tri = tensor([[[[ 0.4646, -0.0617,  0.0165,  ..., -0.2177, -0.0500, -0.0884],
+          [ 0.8097, -0.1833,  0.1761,  ..., -0...  0.0085],
+          [ 0.1714,  0.2614, -0.0164,  ...,  0.0201, -0.1144, -0.1279]]]],
+       grad_fn=&lt;ToCopyBackward0&gt;)
+ratio = 0.005, warning = False, err_atol = 1e-06
+
+    def assert_close(prefix, ref, tri, ratio, warning=False, err_atol=1e-6):
+        abs_atol = get_abs_err(ref, tri)
+        error_rate = get_err_ratio(ref, tri)
+        msg = f"{prefix:&gt;16} diff: {abs_atol:.6f} ratio: {error_rate:.6f}"
+        logger.info(msg)
+        if abs_atol &lt;= err_atol:
+            return
+        assert not torch.isnan(ref).any(), f"{prefix}: NaN detected in ref"
+&gt;       assert not torch.isnan(tri).any(), f"{prefix}: NaN detected in tri"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: ht: NaN detected in tri
+
+fla/utils/testing.py:36: AssertionError</failure></testcase><testcase classname="tests.ops.test_gla" name="test_chunk_asymmetric_tail[dtype2-True-48-35]" time="34.560" /><testcase classname="tests.ops.test_gla" name="test_chunk_asymmetric_tail[dtype3-False-48-35]" time="35.534"><failure message="AssertionError: ht: NaN detected in tri">dtype = torch.float16, state_v_first = False, K = 48, V = 35
+
+    @pytest.mark.skipif(device != 'npu', reason='Ascend asymmetric value-tile regression')
+    @pytest.mark.parametrize(('dtype', 'state_v_first', 'K', 'V'), [
+        (torch.float32, False, 32, 48),
+        (torch.float16, True, 32, 48),
+        (torch.float32, True, 48, 35),
+        (torch.float16, False, 48, 35),
+    ])
+    def test_chunk_asymmetric_tail(dtype, state_v_first, K, V):
+        """Check all gradients with a one-token tail and different key/value widths."""
+        torch.manual_seed(42)
+        B, T, H = 2, 65, 2
+        logits = torch.randn(B, T, H, K)
+        z = logits.logcumsumexp(1)
+        normalized = (logits - z).exp()
+        gates = torch.cat((z[:, :1], z[:, :-1]), dim=1) - z
+        if K == 48:
+            normalized = torch.randn_like(logits)
+            gates = F.logsigmoid(torch.randn_like(logits))
+        q = torch.randn(B, T, H, K).softmax(-1).to(device=device, dtype=dtype).requires_grad_()
+        k = normalized.to(device=device, dtype=dtype).requires_grad_()
+        v = torch.randn(B, T, H, V, device=device, dtype=dtype).requires_grad_()
+        g = gates.to(device=device).requires_grad_()
+        h0 = torch.randn(B, H, K, V, device=device, requires_grad=True)
+        inputs = (q, k, v, g, h0)
+        cpu_inputs = tuple(value.detach().float().cpu().requires_grad_() for value in inputs)
+        ref, ref_ht = naive_recurrent_gla(
+            *cpu_inputs[:3], gk=cpu_inputs[3], initial_state=cpu_inputs[4], output_final_state=True,
+        )
+        do = torch.randn_like(v)
+        dht = torch.randn_like(h0)
+        ref_grads = torch.autograd.grad((ref * do.float().cpu()).sum() + (ref_ht * dht.cpu()).sum(), cpu_inputs)
+        initial = h0.transpose(-1, -2).contiguous() if state_v_first else h0
+        saved = tuple(value.detach().clone() for value in (*inputs, initial))
+        tri, tri_ht = chunk_gla(
+            q, k, v, g, initial_state=initial, output_final_state=True, state_v_first=state_v_first,
+        )
+        tri_ht = tri_ht.transpose(-1, -2) if state_v_first else tri_ht
+        tri_grads = torch.autograd.grad((tri * do).sum() + (tri_ht * dht).sum(), inputs)
+        assert_close('o', ref, tri.float().cpu(), 0.005)
+&gt;       assert_close('ht', ref_ht, tri_ht.cpu(), 0.005)
+
+tests/ops/test_gla.py:148: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+prefix = 'ht'
+ref = tensor([[[[ 1.1751e-01,  2.4643e-02, -8.2119e-01,  ...,  1.8652e-01,
+            3.3762e-01, -7.8206e-02],
+          [...2281e+00, -1.2559e+00, -1.4652e+00,  ..., -1.4185e+00,
+           -9.3137e-01,  1.2884e+00]]]], grad_fn=&lt;AddBackward0&gt;)
+tri = tensor([[[[ 1.1751e-01,  2.4643e-02, -8.2119e-01,  ...,  1.8652e-01,
+            3.3762e-01, -7.8206e-02],
+          [...1e+00, -1.2559e+00, -1.4652e+00,  ..., -1.4185e+00,
+           -9.3137e-01,  1.2884e+00]]]], grad_fn=&lt;ToCopyBackward0&gt;)
+ratio = 0.005, warning = False, err_atol = 1e-06
+
+    def assert_close(prefix, ref, tri, ratio, warning=False, err_atol=1e-6):
+        abs_atol = get_abs_err(ref, tri)
+        error_rate = get_err_ratio(ref, tri)
+        msg = f"{prefix:&gt;16} diff: {abs_atol:.6f} ratio: {error_rate:.6f}"
+        logger.info(msg)
+        if abs_atol &lt;= err_atol:
+            return
+        assert not torch.isnan(ref).any(), f"{prefix}: NaN detected in ref"
+&gt;       assert not torch.isnan(tri).any(), f"{prefix}: NaN detected in tri"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: ht: NaN detected in tri
+
+fla/utils/testing.py:36: AssertionError</failure></testcase><testcase classname="tests.ops.test_gla" name="test_fused_recurrent_state_v_first[B2-T256-H4-D64-torch.float32]" time="18.420" /><testcase classname="tests.ops.test_gla" name="test_fused_recurrent_state_v_first[B2-T1024-H4-D128-torch.float16]" time="19.076" /><testcase classname="tests.ops.test_gla" name="test_fused_recurrent_varlen[H4-D64-cu_seqlens[0, 15]-torch.float32]" time="7.937" /><testcase classname="tests.ops.test_gla" name="test_fused_recurrent_varlen[H4-D64-cu_seqlens[0, 256, 500, 1000]-torch.float32]" time="0.728" /><testcase classname="tests.ops.test_gla" name="test_fused_recurrent_varlen[H4-D100-cu_seqlens[0, 15, 100, 300, 1200, 2000]-torch.float32]" time="7.237" /><testcase classname="tests.ops.test_gla" name="test_fused_recurrent_varlen[H4-D64-cu_seqlens[0, 1, 100, 300, 1200, 2048]-torch.float16]" time="10.016" /><testcase classname="tests.ops.test_gla" name="test_fused_recurrent_varlen[H4-D128-cu_seqlens[0, 200, 512, 1200, 2048]-torch.float16]" time="6.999" /><testcase classname="tests.ops.test_gla" name="test_chunk[B1-T63-H1-D64-gate_logit_normalizer1-torch.float16]" time="40.595"><failure message="AssertionError: ht: NaN detected in tri">B = 1, T = 63, H = 1, D = 64, dtype = torch.float16, gate_logit_normalizer = 1
+
+    @pytest.mark.parametrize(
+        ('B', 'T', 'H', 'D', 'gate_logit_normalizer', 'dtype'),
+        [
+            pytest.param(*test, id="B{}-T{}-H{}-D{}-gate_logit_normalizer{}-{}".format(*test))
+            for test in [
+                (1, 63, 1, 64, 1, torch.float16),
+                (2, 1024, 4, 60, 1, torch.float16),
+                (2, 1024, 8, 128, 0.1, torch.float16),
+                (2, 1024, 8, 128, 1, torch.float16),
+                (2, 1024, 8, 128, 10, torch.float16),
+                (4, 2048, 8, 64, 1, torch.float16),
+                (1, 128, 4, 256, 1, torch.float16),
+                (1, 64, 2, 320, 1, torch.float16),
+                (1, 128, 4, 512, 1, torch.bfloat16),
+                (1, 64, 2, 32, 1, torch.float32),
+            ]
+        ],
+    )
+    @pytest.mark.skipif(
+        device_platform == 'intel',
+        reason='Intel Triton Failure',
+    )
+    def test_chunk(
+        B: int,
+        T: int,
+        H: int,
+        D: int,
+        dtype: torch.dtype,
+        gate_logit_normalizer: float,
+    ):
+        torch.manual_seed(42)
+        os.environ['TRITON_F32_DEFAULT'] = 'ieee'
+        # [B, T, H, D]
+        q = torch.rand((B, T, H, D), dtype=dtype, device=device).requires_grad_()
+        k = torch.rand((B, T, H, D), dtype=dtype, device=device).requires_grad_()
+        v = torch.rand((B, T, H, D), dtype=dtype, device=device).requires_grad_()
+        g = (F.logsigmoid(torch.rand((B, T, H, D), dtype=dtype, device=device)) / gate_logit_normalizer).requires_grad_()
+        h0 = torch.rand((B, H, D, D), dtype=torch.float32, device=device).requires_grad_()
+        do = torch.randn_like(v)
+        dht = torch.randn((B, H, D, D), dtype=torch.float32, device=device)
+    
+        tri, tri_ht = chunk_gla(
+            q=q,
+            k=k,
+            v=v,
+            g=g,
+            initial_state=h0,
+            output_final_state=True,
+        )
+        ((tri * do).sum() + (tri_ht * dht).sum().to(do.dtype)).backward()
+        tri_dq, q.grad = q.grad.clone(), None
+        tri_dk, k.grad = k.grad.clone(), None
+        tri_dv, v.grad = v.grad.clone(), None
+        tri_dg, g.grad = g.grad.clone(), None
+        tri_dh0, h0.grad = h0.grad.clone(), None
+    
+        ref, ref_ht = fused_recurrent_gla(
+            q=q,
+            k=k,
+            v=v,
+            gk=g,
+            initial_state=h0,
+            output_final_state=True,
+        )
+        ((ref * do).sum() + (ref_ht * dht).sum()).backward()
+        ref_dq, q.grad = q.grad.clone(), None
+        ref_dk, k.grad = k.grad.clone(), None
+        ref_dv, v.grad = v.grad.clone(), None
+        ref_dg, g.grad = g.grad.clone(), None
+        ref_dh0, h0.grad = h0.grad.clone(), None
+    
+        assert_close('o', ref, tri, 0.004)
+&gt;       assert_close('ht', ref_ht, tri_ht, 0.005)
+
+tests/ops/test_gla.py:376: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+prefix = 'ht'
+ref = tensor([[[[0.5935, 0.4589, 0.9425,  ..., 1.2323, 0.7902, 0.3046],
+          [0.8528, 0.6888, 1.3928,  ..., 1.7659, 1.0...45, 0.3247, 0.4727,  ..., 0.7019, 0.5806, 0.2833],
+          [0.3417, 0.2694, 0.3898,  ..., 0.4514, 0.3342, 0.1346]]]])
+tri = tensor([[[[0.5935, 0.4589, 0.9425,  ..., 1.2323, 0.7902, 0.3046],
+          [0.8528, 0.6888, 1.3928,  ..., 1.7659, 1.0...45, 0.3247, 0.4727,  ..., 0.7019, 0.5806, 0.2833],
+          [0.3417, 0.2694, 0.3898,  ..., 0.4514, 0.3342, 0.1346]]]])
+ratio = 0.005, warning = False, err_atol = 1e-06
+
+    def assert_close(prefix, ref, tri, ratio, warning=False, err_atol=1e-6):
+        abs_atol = get_abs_err(ref, tri)
+        error_rate = get_err_ratio(ref, tri)
+        msg = f"{prefix:&gt;16} diff: {abs_atol:.6f} ratio: {error_rate:.6f}"
+        logger.info(msg)
+        if abs_atol &lt;= err_atol:
+            return
+        assert not torch.isnan(ref).any(), f"{prefix}: NaN detected in ref"
+&gt;       assert not torch.isnan(tri).any(), f"{prefix}: NaN detected in tri"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: ht: NaN detected in tri
+
+fla/utils/testing.py:36: AssertionError</failure></testcase><testcase classname="tests.ops.test_gla" name="test_chunk[B2-T1024-H4-D60-gate_logit_normalizer1-torch.float16]" time="40.827" /><testcase classname="tests.ops.test_gla" name="test_chunk[B2-T1024-H8-D128-gate_logit_normalizer0.1-torch.float16]" time="35.653" /><testcase classname="tests.ops.test_gla" name="test_chunk[B2-T1024-H8-D128-gate_logit_normalizer1-torch.float16]" time="0.011" /><testcase classname="tests.ops.test_gla" name="test_chunk[B2-T1024-H8-D128-gate_logit_normalizer10-torch.float16]" time="0.010" /><testcase classname="tests.ops.test_gla" name="test_chunk[B4-T2048-H8-D64-gate_logit_normalizer1-torch.float16]" time="41.115" /><testcase classname="tests.ops.test_gla" name="test_chunk[B1-T128-H4-D256-gate_logit_normalizer1-torch.float16]" time="41.606" /><testcase classname="tests.ops.test_gla" name="test_chunk[B1-T64-H2-D320-gate_logit_normalizer1-torch.float16]" time="43.647" /><testcase classname="tests.ops.test_gla" name="test_chunk[B1-T128-H4-D512-gate_logit_normalizer1-torch.bfloat16]" time="48.453" /><testcase classname="tests.ops.test_gla" name="test_chunk[B1-T64-H2-D32-gate_logit_normalizer1-torch.float32]" time="27.076" /><testcase classname="tests.ops.test_gla" name="test_chunk_state_v_first[B2-T256-H4-K64-V64-torch.float32]" time="53.898" /><testcase classname="tests.ops.test_gla" name="test_chunk_state_v_first[B2-T1024-H4-K128-V128-torch.float16]" time="55.443" /><testcase classname="tests.ops.test_gla" name="test_chunk_state_v_first[B2-T256-H4-K32-V64-torch.float32]" time="46.351" /><testcase classname="tests.ops.test_gla" name="test_chunk_state_v_first[B4-T1024-H4-K32-V64-torch.float16]" time="49.671" /><testcase classname="tests.ops.test_gla" name="test_chunk_state_v_first[B4-T1024-H4-K32-V64-torch.bfloat16]" time="49.665" /><testcase classname="tests.ops.test_gla" name="test_chunk_state_v_first[B2-T256-H4-K128-V256-torch.bfloat16]" time="56.061" /><testcase classname="tests.ops.test_gla" name="test_chunk_varlen[H4-K64-V64-cu_seqlens[0, 15]-torch.float16-state_v_firstFalse]" time="36.107" /><testcase classname="tests.ops.test_gla" name="test_chunk_varlen[H4-K64-V64-cu_seqlens[0, 0, 16]-torch.float16-state_v_firstFalse]" time="0.013" /><testcase classname="tests.ops.test_gla" name="test_chunk_varlen[H4-K64-V64-cu_seqlens[0, 256, 500, 1000]-torch.float16-state_v_firstFalse]" time="32.945" /><testcase classname="tests.ops.test_gla" name="test_chunk_varlen[H4-K100-V100-cu_seqlens[0, 15, 100, 300, 1200, 2000]-torch.float16-state_v_firstFalse]" time="44.018" /><testcase classname="tests.ops.test_gla" name="test_chunk_varlen[H4-K32-V64-cu_seqlens[0, 1024, 2048, 3072, 4096]-torch.bfloat16-state_v_firstTrue]" time="33.436" /><testcase classname="tests.ops.test_gla" name="test_chunk_varlen[H4-K32-V64-cu_seqlens[0, 1, 63, 128, 257]-torch.float16-state_v_firstTrue]" time="30.107"><failure message="AssertionError: ht: NaN detected in tri">H = 4, K = 32, V = 64
+cu_seqlens = tensor([  0,   1,  63, 128, 257], device='npu:0', dtype=torch.int32)
+dtype = torch.float16, state_v_first = True
+
+    @pytest.mark.parametrize(
+        ('H', 'K', 'V', 'cu_seqlens', 'dtype', 'state_v_first'),
+        [
+            pytest.param(*test, id="H{}-K{}-V{}-cu_seqlens{}-{}-state_v_first{}".format(*test))
+            for test in [
+                (4, 64, 64, [0, 15], torch.float16, False),
+                (4, 64, 64, [0, 0, 16], torch.float16, False),
+                (4, 64, 64, [0, 256, 500, 1000], torch.float16, False),
+                (4, 100, 100, [0, 15, 100, 300, 1200, 2000], torch.float16, False),
+                (4, 32, 64, [0, 1024, 2048, 3072, 4096], torch.bfloat16, True),
+                (4, 32, 64, [0, 1, 63, 128, 257], torch.float16, True),
+            ]
+        ],
+    )
+    @pytest.mark.skipif(
+        os.getenv('SKIP_TEST_CHUNK_VARLEN') == '1',
+        reason='Skipping test_chunk_varlen because SKIP_TEST_CHUNK_VARLEN is set',
+    )
+    @pytest.mark.smoke
+    def test_chunk_varlen(
+        H: int,
+        K: int,
+        V: int,
+        cu_seqlens: list[int],
+        dtype: torch.dtype,
+        state_v_first: bool,
+    ):
+        torch.manual_seed(42)
+        os.environ['TRITON_F32_DEFAULT'] = 'ieee'
+    
+        N = len(cu_seqlens) - 1
+        T = cu_seqlens[-1]
+        cu_seqlens = torch.tensor(cu_seqlens, dtype=torch.int32, device=device)
+    
+        q = torch.rand((1, T, H, K), dtype=dtype, device=device).requires_grad_()
+        k = torch.rand((1, T, H, K), dtype=dtype, device=device).requires_grad_()
+        v = torch.rand((1, T, H, V), dtype=dtype, device=device).requires_grad_()
+        g = F.logsigmoid(torch.rand((1, T, H, K), dtype=dtype, device=device)).requires_grad_()
+        state_shape = (N, H, V, K) if state_v_first else (N, H, K, V)
+        h0 = torch.rand(state_shape, dtype=torch.float32, device=device).requires_grad_()
+        do = torch.randn_like(v)
+        dht = torch.rand(state_shape, dtype=torch.float32, device=device)
+    
+        ref, ref_ht = fused_recurrent_gla(
+            q=q,
+            k=k,
+            v=v,
+            gk=g,
+            initial_state=h0,
+            output_final_state=True,
+            state_v_first=state_v_first,
+            cu_seqlens=cu_seqlens,
+        )
+    
+        ((ref * do).sum() + (ref_ht * dht).sum().to(do.dtype)).backward()
+        ref_dq, q.grad = q.grad.clone(), None
+        ref_dk, k.grad = k.grad.clone(), None
+        ref_dv, v.grad = v.grad.clone(), None
+        ref_dg, g.grad = g.grad.clone(), None
+        ref_dh0, h0.grad = h0.grad.clone(), None
+    
+        tri, tri_ht = chunk_gla(
+            q=q,
+            k=k,
+            v=v,
+            g=g,
+            initial_state=h0,
+            output_final_state=True,
+            state_v_first=state_v_first,
+            cu_seqlens=cu_seqlens,
+        )
+        ((tri * do).sum() + (tri_ht * dht).sum()).backward()
+        tri_dq, q.grad = q.grad.clone(), None
+        tri_dk, k.grad = k.grad.clone(), None
+        tri_dv, v.grad = v.grad.clone(), None
+        tri_dg, g.grad = g.grad.clone(), None
+        tri_dh0, h0.grad = h0.grad.clone(), None
+    
+        assert_close('o', ref, tri, 0.004)
+&gt;       assert_close('ht', ref_ht, tri_ht, 0.005)
+
+tests/ops/test_gla.py:527: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+prefix = 'ht'
+ref = tensor([[[[1.0358, 0.6345, 0.5003,  ..., 0.4969, 0.5747, 0.9341],
+          [0.6040, 0.1941, 0.1811,  ..., 0.2360, 0.2...59, 0.4041, 0.6264,  ..., 0.4781, 0.8366, 0.2674],
+          [0.2531, 0.5072, 0.4103,  ..., 0.4328, 0.6059, 0.1810]]]])
+tri = tensor([[[[1.0358, 0.6345, 0.5003,  ..., 0.4969, 0.5747, 0.9341],
+          [0.6040, 0.1941, 0.1811,  ..., 0.2360, 0.2...59, 0.4041, 0.6264,  ..., 0.4781, 0.8366, 0.2674],
+          [0.2531, 0.5072, 0.4103,  ..., 0.4328, 0.6059, 0.1810]]]])
+ratio = 0.005, warning = False, err_atol = 1e-06
+
+    def assert_close(prefix, ref, tri, ratio, warning=False, err_atol=1e-6):
+        abs_atol = get_abs_err(ref, tri)
+        error_rate = get_err_ratio(ref, tri)
+        msg = f"{prefix:&gt;16} diff: {abs_atol:.6f} ratio: {error_rate:.6f}"
+        logger.info(msg)
+        if abs_atol &lt;= err_atol:
+            return
+        assert not torch.isnan(ref).any(), f"{prefix}: NaN detected in ref"
+&gt;       assert not torch.isnan(tri).any(), f"{prefix}: NaN detected in tri"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: ht: NaN detected in tri
+
+fla/utils/testing.py:36: AssertionError</failure></testcase><testcase classname="tests.ops.test_gla" name="test_gla_dv_packed_poisoned_tail[fp32-key-first]" time="3.015"><failure message="AssertionError: dv: NaN detected in tri">dtype = torch.float32, state_v_first = False, K = 32, V = 48
+
+    @pytest.mark.skipif(not IS_NPU, reason='Ascend GLA dv tail regression')
+    @pytest.mark.parametrize(('dtype', 'state_v_first', 'K', 'V'), [
+        pytest.param(torch.float32, False, 32, 48, id='fp32-key-first'),
+        pytest.param(torch.float16, True, 32, 48, id='fp16-value-first'),
+        pytest.param(torch.float32, True, 48, 35, id='fp32-value-tail'),
+    ])
+    def test_gla_dv_packed_poisoned_tail(dtype, state_v_first, K, V):
+        torch.manual_seed(42)
+        offsets = [0, 1, 17, 65]
+        H, BT = 2, 64
+        k = padded_tokens(torch.randn(1, 65, H, K, device=device, dtype=dtype))
+        do = padded_tokens(torch.randn(1, 65, H, V, device=device, dtype=dtype))
+        A = padded_tokens(torch.zeros(1, 65, H, BT, device=device, dtype=dtype))
+        g = padded_tokens(torch.zeros_like(k, dtype=torch.float32))
+        dh = torch.randn(1, 3, H, K, V, device=device)
+        expected = torch.zeros_like(do)
+        for i, (bos, eos) in enumerate(zip(offsets[:-1], offsets[1:])):
+            length = eos - bos
+            local_A = torch.randn(H, length, length, device=device, dtype=dtype).tril().transpose(0, 1)
+            A[0, bos:eos, :, :length] = local_A
+            local_g = F.logsigmoid(torch.randn(length, H, K, device=device)).cumsum(0) / torch.log(torch.tensor(2., device=device))
+            g[0, bos:eos] = local_g
+            intra = torch.einsum('jht,jhv-&gt;thv', local_A.float(), do[0, bos:eos].float())
+            weighted_k = k[0, bos:eos].float() * (local_g[-1:] - local_g).exp2()
+            inter = torch.einsum('thk,hkv-&gt;thv', weighted_k, dh[0, i])
+            expected[0, bos:eos] = (intra + inter).to(dtype)
+        dh_input = dh.transpose(-1, -2).contiguous() if state_v_first else dh
+        inputs = (k, g, A, do, dh_input)
+        saved = tuple(x.clone() for x in inputs)
+        actual = chunk_gla_bwd_dv(
+            k=k, g=g, A=A, do=do, dh=dh_input, state_v_first=state_v_first,
+            cu_seqlens=torch.tensor(offsets, device=device, dtype=torch.int32), chunk_size=BT,
+        )
+&gt;       assert_close('dv', expected, actual, 0.005)
+
+tests/ops/test_gla.py:575: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+prefix = 'dv'
+ref = tensor([[[[-0.6078,  2.7691, -1.2548,  ..., -7.6855,  9.6534, -2.3089],
+          [-1.0356,  1.1574, -8.7462,  ...,  2...,  2.1758,  ..., -0.0856, -7.5324, -4.5480],
+          [ 3.0144, -2.4703, -5.4159,  ...,  3.6438,  3.4959, -6.0021]]]])
+tri = tensor([[[[-0.6078,  2.7691, -1.2548,  ..., -7.6855,  9.6534, -2.3089],
+          [-1.0356,  1.1574, -8.7462,  ...,  2...,  2.1758,  ..., -0.0856, -7.5324, -4.5480],
+          [ 3.0144, -2.4703, -5.4159,  ...,  3.6438,  3.4959, -6.0021]]]])
+ratio = 0.005, warning = False, err_atol = 1e-06
+
+    def assert_close(prefix, ref, tri, ratio, warning=False, err_atol=1e-6):
+        abs_atol = get_abs_err(ref, tri)
+        error_rate = get_err_ratio(ref, tri)
+        msg = f"{prefix:&gt;16} diff: {abs_atol:.6f} ratio: {error_rate:.6f}"
+        logger.info(msg)
+        if abs_atol &lt;= err_atol:
+            return
+        assert not torch.isnan(ref).any(), f"{prefix}: NaN detected in ref"
+&gt;       assert not torch.isnan(tri).any(), f"{prefix}: NaN detected in tri"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: dv: NaN detected in tri
+
+fla/utils/testing.py:36: AssertionError</failure></testcase><testcase classname="tests.ops.test_gla" name="test_gla_dv_packed_poisoned_tail[fp16-value-first]" time="3.104"><failure message="AssertionError: dv: NaN detected in tri">dtype = torch.float16, state_v_first = True, K = 32, V = 48
+
+    @pytest.mark.skipif(not IS_NPU, reason='Ascend GLA dv tail regression')
+    @pytest.mark.parametrize(('dtype', 'state_v_first', 'K', 'V'), [
+        pytest.param(torch.float32, False, 32, 48, id='fp32-key-first'),
+        pytest.param(torch.float16, True, 32, 48, id='fp16-value-first'),
+        pytest.param(torch.float32, True, 48, 35, id='fp32-value-tail'),
+    ])
+    def test_gla_dv_packed_poisoned_tail(dtype, state_v_first, K, V):
+        torch.manual_seed(42)
+        offsets = [0, 1, 17, 65]
+        H, BT = 2, 64
+        k = padded_tokens(torch.randn(1, 65, H, K, device=device, dtype=dtype))
+        do = padded_tokens(torch.randn(1, 65, H, V, device=device, dtype=dtype))
+        A = padded_tokens(torch.zeros(1, 65, H, BT, device=device, dtype=dtype))
+        g = padded_tokens(torch.zeros_like(k, dtype=torch.float32))
+        dh = torch.randn(1, 3, H, K, V, device=device)
+        expected = torch.zeros_like(do)
+        for i, (bos, eos) in enumerate(zip(offsets[:-1], offsets[1:])):
+            length = eos - bos
+            local_A = torch.randn(H, length, length, device=device, dtype=dtype).tril().transpose(0, 1)
+            A[0, bos:eos, :, :length] = local_A
+            local_g = F.logsigmoid(torch.randn(length, H, K, device=device)).cumsum(0) / torch.log(torch.tensor(2., device=device))
+            g[0, bos:eos] = local_g
+            intra = torch.einsum('jht,jhv-&gt;thv', local_A.float(), do[0, bos:eos].float())
+            weighted_k = k[0, bos:eos].float() * (local_g[-1:] - local_g).exp2()
+            inter = torch.einsum('thk,hkv-&gt;thv', weighted_k, dh[0, i])
+            expected[0, bos:eos] = (intra + inter).to(dtype)
+        dh_input = dh.transpose(-1, -2).contiguous() if state_v_first else dh
+        inputs = (k, g, A, do, dh_input)
+        saved = tuple(x.clone() for x in inputs)
+        actual = chunk_gla_bwd_dv(
+            k=k, g=g, A=A, do=do, dh=dh_input, state_v_first=state_v_first,
+            cu_seqlens=torch.tensor(offsets, device=device, dtype=torch.int32), chunk_size=BT,
+        )
+&gt;       assert_close('dv', expected, actual, 0.005)
+
+tests/ops/test_gla.py:575: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+prefix = 'dv'
+ref = tensor([[[[-0.6084,  2.7695, -1.2568,  ..., -7.6836,  9.6562, -2.3086],
+          [-1.0342,  1.1572, -8.7422,  ...,  2....5312, -4.5469],
+          [ 3.0156, -2.4688, -5.4180,  ...,  3.6426,  3.4961, -6.0039]]]],
+       dtype=torch.float16)
+tri = tensor([[[[-0.6084,  2.7695, -1.2568,  ..., -7.6836,  9.6562, -2.3086],
+          [-1.0342,  1.1572, -8.7422,  ...,  2...  nan,     nan],
+          [ 3.0156, -2.4688, -5.4180,  ...,  3.6426,  3.4961, -6.0039]]]],
+       dtype=torch.float16)
+ratio = 0.005, warning = False, err_atol = 1e-06
+
+    def assert_close(prefix, ref, tri, ratio, warning=False, err_atol=1e-6):
+        abs_atol = get_abs_err(ref, tri)
+        error_rate = get_err_ratio(ref, tri)
+        msg = f"{prefix:&gt;16} diff: {abs_atol:.6f} ratio: {error_rate:.6f}"
+        logger.info(msg)
+        if abs_atol &lt;= err_atol:
+            return
+        assert not torch.isnan(ref).any(), f"{prefix}: NaN detected in ref"
+&gt;       assert not torch.isnan(tri).any(), f"{prefix}: NaN detected in tri"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: dv: NaN detected in tri
+
+fla/utils/testing.py:36: AssertionError</failure></testcase><testcase classname="tests.ops.test_gla" name="test_gla_dv_packed_poisoned_tail[fp32-value-tail]" time="2.680"><failure message="AssertionError: dv: NaN detected in tri">dtype = torch.float32, state_v_first = True, K = 48, V = 35
+
+    @pytest.mark.skipif(not IS_NPU, reason='Ascend GLA dv tail regression')
+    @pytest.mark.parametrize(('dtype', 'state_v_first', 'K', 'V'), [
+        pytest.param(torch.float32, False, 32, 48, id='fp32-key-first'),
+        pytest.param(torch.float16, True, 32, 48, id='fp16-value-first'),
+        pytest.param(torch.float32, True, 48, 35, id='fp32-value-tail'),
+    ])
+    def test_gla_dv_packed_poisoned_tail(dtype, state_v_first, K, V):
+        torch.manual_seed(42)
+        offsets = [0, 1, 17, 65]
+        H, BT = 2, 64
+        k = padded_tokens(torch.randn(1, 65, H, K, device=device, dtype=dtype))
+        do = padded_tokens(torch.randn(1, 65, H, V, device=device, dtype=dtype))
+        A = padded_tokens(torch.zeros(1, 65, H, BT, device=device, dtype=dtype))
+        g = padded_tokens(torch.zeros_like(k, dtype=torch.float32))
+        dh = torch.randn(1, 3, H, K, V, device=device)
+        expected = torch.zeros_like(do)
+        for i, (bos, eos) in enumerate(zip(offsets[:-1], offsets[1:])):
+            length = eos - bos
+            local_A = torch.randn(H, length, length, device=device, dtype=dtype).tril().transpose(0, 1)
+            A[0, bos:eos, :, :length] = local_A
+            local_g = F.logsigmoid(torch.randn(length, H, K, device=device)).cumsum(0) / torch.log(torch.tensor(2., device=device))
+            g[0, bos:eos] = local_g
+            intra = torch.einsum('jht,jhv-&gt;thv', local_A.float(), do[0, bos:eos].float())
+            weighted_k = k[0, bos:eos].float() * (local_g[-1:] - local_g).exp2()
+            inter = torch.einsum('thk,hkv-&gt;thv', weighted_k, dh[0, i])
+            expected[0, bos:eos] = (intra + inter).to(dtype)
+        dh_input = dh.transpose(-1, -2).contiguous() if state_v_first else dh
+        inputs = (k, g, A, do, dh_input)
+        saved = tuple(x.clone() for x in inputs)
+        actual = chunk_gla_bwd_dv(
+            k=k, g=g, A=A, do=do, dh=dh_input, state_v_first=state_v_first,
+            cu_seqlens=torch.tensor(offsets, device=device, dtype=torch.int32), chunk_size=BT,
+        )
+&gt;       assert_close('dv', expected, actual, 0.005)
+
+tests/ops/test_gla.py:575: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+prefix = 'dv'
+ref = tensor([[[[ -4.1291,  -6.3776,   5.5518,  ...,   0.1817,   7.8115, -12.4037],
+          [-12.7704,   2.3758, -11.8424,...,  ...,  -7.8156,  -0.6546,  11.6842],
+          [ -0.1899,   2.9654, -11.4347,  ...,  -1.1335,   3.7278,   1.9846]]]])
+tri = tensor([[[[ -4.1291,  -6.3776,   5.5518,  ...,   0.1817,   7.8115, -12.4037],
+          [-12.7704,   2.3758, -11.8424,...,  ...,  -7.8156,  -0.6546,  11.6842],
+          [ -0.1899,   2.9654, -11.4347,  ...,  -1.1335,   3.7278,   1.9846]]]])
+ratio = 0.005, warning = False, err_atol = 1e-06
+
+    def assert_close(prefix, ref, tri, ratio, warning=False, err_atol=1e-6):
+        abs_atol = get_abs_err(ref, tri)
+        error_rate = get_err_ratio(ref, tri)
+        msg = f"{prefix:&gt;16} diff: {abs_atol:.6f} ratio: {error_rate:.6f}"
+        logger.info(msg)
+        if abs_atol &lt;= err_atol:
+            return
+        assert not torch.isnan(ref).any(), f"{prefix}: NaN detected in ref"
+&gt;       assert not torch.isnan(tri).any(), f"{prefix}: NaN detected in tri"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: dv: NaN detected in tri
+
+fla/utils/testing.py:36: AssertionError</failure></testcase><testcase classname="tests.ops.common.test_chunk_h" name="test_chunk_state_poisoned_tail[value-gate-one-token-tail]" time="6.493"><failure message="AssertionError: ht: NaN detected in tri">B = 1, T = 65, H = 4, K = 32, V = 32, gate_kind = 'gv', state_v_first = True
+dtype = torch.float16, offsets = None, states_in_fp32 = False
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f033a5ef530&gt;
+
+    @pytest.mark.skipif(not IS_NPU, reason='Ascend state-kernel DMA regression')
+    @pytest.mark.parametrize(
+        ('B', 'T', 'H', 'K', 'V', 'gate_kind', 'state_v_first', 'dtype', 'offsets', 'states_in_fp32'),
+        [
+            pytest.param(1, 65, 4, 32, 32, 'gv', True, torch.float16, None, False, id='value-gate-one-token-tail'),
+            pytest.param(1, 15, 4, 64, 64, 'gk', False, torch.float16, [0, 1, 15], True, id='key-gate-packed-tails'),
+            pytest.param(2, 33, 2, 17, 48, 'g', False, torch.bfloat16, None, False, id='scalar-gate-odd-dims'),
+            pytest.param(1, 64, 2, 32, 32, 'g_gamma', True, torch.float32, None, True, id='gamma-aligned'),
+            pytest.param(1, 1025, 2, 64, 60, 'gk', True, torch.float16, None, True, id='key-gate-long-tail'),
+            pytest.param(2, 129, 2, 33, 35, 'none', False, torch.float32, None, True, id='ungated-multi-chunk-tail'),
+            pytest.param(1, 17, 2, 8, 8, 'gk', False, torch.float16, None, True, id='sub-16-key-value-tail'),
+            pytest.param(1, 17, 2, 32, 8, 'gv', True, torch.float32, [0, 1, 17], True, id='sub-16-value-packed'),
+        ],
+    )
+    def test_chunk_state_poisoned_tail(B, T, H, K, V, gate_kind, state_v_first, dtype, offsets, states_in_fp32, monkeypatch):
+        torch.manual_seed(42)
+        monkeypatch.setenv('TRITON_F32_DEFAULT', 'ieee')
+        chunk_size = 64
+        scale = K**-0.5
+        q = poison_tail(torch.randn(B, T, H, K, dtype=dtype, device=device), chunk_size)
+        k = poison_tail(torch.randn_like(q), chunk_size)
+        v = poison_tail(torch.randn(B, T, H, V, dtype=dtype, device=device), chunk_size)
+        do = poison_tail(torch.randn_like(v), chunk_size)
+        if gate_kind == 'none':
+            gate = None
+        elif gate_kind == 'g_gamma':
+            gate = F.logsigmoid(torch.randn(H, device=device))
+        else:
+            gate_shape = (B, T, H) if gate_kind == 'g' else (B, T, H, K if gate_kind == 'gk' else V)
+            gate = F.logsigmoid(torch.randn(gate_shape, dtype=dtype, device=device))
+        segments = [(i, 0, T) for i in range(B)] if offsets is None else [(0, bos, eos)
+                                                                          for bos, eos in zip(offsets[:-1], offsets[1:])]
+        h0 = torch.randn(len(segments), H, K, V, device=device, requires_grad=True)
+        dht = torch.randn_like(h0)
+        loss = h0.new_zeros(())
+        chunk_states, final_states, boundary_states = [], [], []
+        for i_n, (i_b, bos, eos) in enumerate(segments):
+            state = h0[i_n]
+            states = []
+            for i_t in range(bos, eos):
+                if (i_t - bos) % chunk_size == 0:
+                    states.append(state.detach().clone())
+                if gate_kind == 'none':
+                    decay = 1.
+                elif gate_kind == 'g_gamma':
+                    decay = gate.exp2()[:, None, None]
+                elif gate_kind == 'g':
+                    decay = gate[i_b, i_t].float().exp()[:, None, None]
+                elif gate_kind == 'gk':
+                    decay = gate[i_b, i_t].float().exp()[:, :, None]
+                else:
+                    decay = gate[i_b, i_t].float().exp()[:, None, :]
+                state = state * decay + k[i_b, i_t].float()[:, :, None] * v[i_b, i_t].float()[:, None, :]
+                out = torch.einsum('hk,hkv-&gt;hv', q[i_b, i_t].float(), state) * scale
+                loss = loss + (out * do[i_b, i_t]).sum()
+                if (i_t - bos + 1) % chunk_size == 0 or i_t == eos - 1:
+                    state = state.clone()
+                    boundary_states.append(state)
+            loss = loss + (state * dht[i_n]).sum()
+            chunk_states.append(torch.stack(states))
+            final_states.append(state)
+        ref_dh0, *ref_dh = torch.autograd.grad(loss, (h0, *boundary_states))
+        ref_dh = torch.stack(ref_dh).reshape(B, -1, H, K, V)
+        ref_h = torch.stack(chunk_states) if offsets is None else torch.cat(chunk_states).unsqueeze(0)
+        ref_ht = torch.stack(final_states)
+        cu_seqlens = torch.tensor(offsets, dtype=torch.int32, device=device) if offsets is not None else None
+        if gate_kind == 'none':
+            gate_kwargs = {}
+        else:
+            gate_value = gate if gate_kind == 'g_gamma' else poison_tail(
+                chunk_local_cumsum(gate, chunk_size=chunk_size, scale=RCP_LN2, cu_seqlens=cu_seqlens), chunk_size,
+            )
+            gate_kwargs = {gate_kind: gate_value}
+        h0_in = h0.transpose(-1, -2).contiguous() if state_v_first else h0
+        dht_in = dht.transpose(-1, -2).contiguous() if state_v_first else dht
+        h, ht = chunk_fwd_h(
+            k=k, v=v, **gate_kwargs, h0=h0_in, output_final_state=True,
+            state_v_first=state_v_first, cu_seqlens=cu_seqlens, chunk_size=chunk_size, states_in_fp32=states_in_fp32,
+        )
+        dh, dh0 = chunk_bwd_dh(
+            q=q, k=k, v=v, **gate_kwargs, do=do, h0=h0_in, dht=dht_in, scale=scale,
+            state_v_first=state_v_first, cu_seqlens=cu_seqlens, chunk_size=chunk_size, states_in_fp32=states_in_fp32,
+        )
+        if state_v_first:
+            h, ht, dh, dh0 = (x.transpose(-1, -2) for x in (h, ht, dh, dh0))
+        assert_close('h', ref_h, h, 0.005)
+&gt;       assert_close('ht', ref_ht, ht, 0.005)
+
+tests/ops/common/test_chunk_h.py:113: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+prefix = 'ht'
+ref = tensor([[[[-0.7813, -0.2484,  0.4678,  ..., -0.1101,  0.6190, -0.1046],
+          [-0.8863,  0.8376, -1.3462,  ...,  0..., -0.6283,  ...,  0.6307, -0.0512, -0.5856],
+          [-1.0088,  0.1196, -1.1551,  ...,  0.0696, -0.8089, -1.7063]]]])
+tri = tensor([[[[nan, nan, nan,  ..., nan, nan, nan],
+          [nan, nan, nan,  ..., nan, nan, nan],
+          [nan, nan, n......, nan, nan, nan],
+          [nan, nan, nan,  ..., nan, nan, nan],
+          [nan, nan, nan,  ..., nan, nan, nan]]]])
+ratio = 0.005, warning = False, err_atol = 1e-06
+
+    def assert_close(prefix, ref, tri, ratio, warning=False, err_atol=1e-6):
+        abs_atol = get_abs_err(ref, tri)
+        error_rate = get_err_ratio(ref, tri)
+        msg = f"{prefix:&gt;16} diff: {abs_atol:.6f} ratio: {error_rate:.6f}"
+        logger.info(msg)
+        if abs_atol &lt;= err_atol:
+            return
+        assert not torch.isnan(ref).any(), f"{prefix}: NaN detected in ref"
+&gt;       assert not torch.isnan(tri).any(), f"{prefix}: NaN detected in tri"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: ht: NaN detected in tri
+
+fla/utils/testing.py:36: AssertionError</failure></testcase><testcase classname="tests.ops.common.test_chunk_h" name="test_chunk_state_poisoned_tail[key-gate-packed-tails]" time="3.107"><failure message="AssertionError: ht: NaN detected in tri">B = 1, T = 15, H = 4, K = 64, V = 64, gate_kind = 'gk', state_v_first = False
+dtype = torch.float16, offsets = [0, 1, 15], states_in_fp32 = True
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f033a5e1970&gt;
+
+    @pytest.mark.skipif(not IS_NPU, reason='Ascend state-kernel DMA regression')
+    @pytest.mark.parametrize(
+        ('B', 'T', 'H', 'K', 'V', 'gate_kind', 'state_v_first', 'dtype', 'offsets', 'states_in_fp32'),
+        [
+            pytest.param(1, 65, 4, 32, 32, 'gv', True, torch.float16, None, False, id='value-gate-one-token-tail'),
+            pytest.param(1, 15, 4, 64, 64, 'gk', False, torch.float16, [0, 1, 15], True, id='key-gate-packed-tails'),
+            pytest.param(2, 33, 2, 17, 48, 'g', False, torch.bfloat16, None, False, id='scalar-gate-odd-dims'),
+            pytest.param(1, 64, 2, 32, 32, 'g_gamma', True, torch.float32, None, True, id='gamma-aligned'),
+            pytest.param(1, 1025, 2, 64, 60, 'gk', True, torch.float16, None, True, id='key-gate-long-tail'),
+            pytest.param(2, 129, 2, 33, 35, 'none', False, torch.float32, None, True, id='ungated-multi-chunk-tail'),
+            pytest.param(1, 17, 2, 8, 8, 'gk', False, torch.float16, None, True, id='sub-16-key-value-tail'),
+            pytest.param(1, 17, 2, 32, 8, 'gv', True, torch.float32, [0, 1, 17], True, id='sub-16-value-packed'),
+        ],
+    )
+    def test_chunk_state_poisoned_tail(B, T, H, K, V, gate_kind, state_v_first, dtype, offsets, states_in_fp32, monkeypatch):
+        torch.manual_seed(42)
+        monkeypatch.setenv('TRITON_F32_DEFAULT', 'ieee')
+        chunk_size = 64
+        scale = K**-0.5
+        q = poison_tail(torch.randn(B, T, H, K, dtype=dtype, device=device), chunk_size)
+        k = poison_tail(torch.randn_like(q), chunk_size)
+        v = poison_tail(torch.randn(B, T, H, V, dtype=dtype, device=device), chunk_size)
+        do = poison_tail(torch.randn_like(v), chunk_size)
+        if gate_kind == 'none':
+            gate = None
+        elif gate_kind == 'g_gamma':
+            gate = F.logsigmoid(torch.randn(H, device=device))
+        else:
+            gate_shape = (B, T, H) if gate_kind == 'g' else (B, T, H, K if gate_kind == 'gk' else V)
+            gate = F.logsigmoid(torch.randn(gate_shape, dtype=dtype, device=device))
+        segments = [(i, 0, T) for i in range(B)] if offsets is None else [(0, bos, eos)
+                                                                          for bos, eos in zip(offsets[:-1], offsets[1:])]
+        h0 = torch.randn(len(segments), H, K, V, device=device, requires_grad=True)
+        dht = torch.randn_like(h0)
+        loss = h0.new_zeros(())
+        chunk_states, final_states, boundary_states = [], [], []
+        for i_n, (i_b, bos, eos) in enumerate(segments):
+            state = h0[i_n]
+            states = []
+            for i_t in range(bos, eos):
+                if (i_t - bos) % chunk_size == 0:
+                    states.append(state.detach().clone())
+                if gate_kind == 'none':
+                    decay = 1.
+                elif gate_kind == 'g_gamma':
+                    decay = gate.exp2()[:, None, None]
+                elif gate_kind == 'g':
+                    decay = gate[i_b, i_t].float().exp()[:, None, None]
+                elif gate_kind == 'gk':
+                    decay = gate[i_b, i_t].float().exp()[:, :, None]
+                else:
+                    decay = gate[i_b, i_t].float().exp()[:, None, :]
+                state = state * decay + k[i_b, i_t].float()[:, :, None] * v[i_b, i_t].float()[:, None, :]
+                out = torch.einsum('hk,hkv-&gt;hv', q[i_b, i_t].float(), state) * scale
+                loss = loss + (out * do[i_b, i_t]).sum()
+                if (i_t - bos + 1) % chunk_size == 0 or i_t == eos - 1:
+                    state = state.clone()
+                    boundary_states.append(state)
+            loss = loss + (state * dht[i_n]).sum()
+            chunk_states.append(torch.stack(states))
+            final_states.append(state)
+        ref_dh0, *ref_dh = torch.autograd.grad(loss, (h0, *boundary_states))
+        ref_dh = torch.stack(ref_dh).reshape(B, -1, H, K, V)
+        ref_h = torch.stack(chunk_states) if offsets is None else torch.cat(chunk_states).unsqueeze(0)
+        ref_ht = torch.stack(final_states)
+        cu_seqlens = torch.tensor(offsets, dtype=torch.int32, device=device) if offsets is not None else None
+        if gate_kind == 'none':
+            gate_kwargs = {}
+        else:
+            gate_value = gate if gate_kind == 'g_gamma' else poison_tail(
+                chunk_local_cumsum(gate, chunk_size=chunk_size, scale=RCP_LN2, cu_seqlens=cu_seqlens), chunk_size,
+            )
+            gate_kwargs = {gate_kind: gate_value}
+        h0_in = h0.transpose(-1, -2).contiguous() if state_v_first else h0
+        dht_in = dht.transpose(-1, -2).contiguous() if state_v_first else dht
+        h, ht = chunk_fwd_h(
+            k=k, v=v, **gate_kwargs, h0=h0_in, output_final_state=True,
+            state_v_first=state_v_first, cu_seqlens=cu_seqlens, chunk_size=chunk_size, states_in_fp32=states_in_fp32,
+        )
+        dh, dh0 = chunk_bwd_dh(
+            q=q, k=k, v=v, **gate_kwargs, do=do, h0=h0_in, dht=dht_in, scale=scale,
+            state_v_first=state_v_first, cu_seqlens=cu_seqlens, chunk_size=chunk_size, states_in_fp32=states_in_fp32,
+        )
+        if state_v_first:
+            h, ht, dh, dh0 = (x.transpose(-1, -2) for x in (h, ht, dh, dh0))
+        assert_close('h', ref_h, h, 0.005)
+&gt;       assert_close('ht', ref_ht, ht, 0.005)
+
+tests/ops/common/test_chunk_h.py:113: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+prefix = 'ht'
+ref = tensor([[[[ 2.4911e-01,  9.9620e-02,  2.5689e-01,  ...,  1.6329e-01,
+            3.2593e-01,  2.9807e-01],
+          [...771e-01],
+          [ 4.1704e-01,  5.7399e-01, -8.0410e-01,  ...,  6.9538e-01,
+           -1.1307e+00,  2.2126e+00]]]])
+tri = tensor([[[[nan, nan, nan,  ..., nan, nan, nan],
+          [nan, nan, nan,  ..., nan, nan, nan],
+          [nan, nan, n......, nan, nan, nan],
+          [nan, nan, nan,  ..., nan, nan, nan],
+          [nan, nan, nan,  ..., nan, nan, nan]]]])
+ratio = 0.005, warning = False, err_atol = 1e-06
+
+    def assert_close(prefix, ref, tri, ratio, warning=False, err_atol=1e-6):
+        abs_atol = get_abs_err(ref, tri)
+        error_rate = get_err_ratio(ref, tri)
+        msg = f"{prefix:&gt;16} diff: {abs_atol:.6f} ratio: {error_rate:.6f}"
+        logger.info(msg)
+        if abs_atol &lt;= err_atol:
+            return
+        assert not torch.isnan(ref).any(), f"{prefix}: NaN detected in ref"
+&gt;       assert not torch.isnan(tri).any(), f"{prefix}: NaN detected in tri"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: ht: NaN detected in tri
+
+fla/utils/testing.py:36: AssertionError</failure></testcase><testcase classname="tests.ops.common.test_chunk_h" name="test_chunk_state_poisoned_tail[scalar-gate-odd-dims]" time="6.262" /><testcase classname="tests.ops.common.test_chunk_h" name="test_chunk_state_poisoned_tail[gamma-aligned]" time="6.298" /><testcase classname="tests.ops.common.test_chunk_h" name="test_chunk_state_poisoned_tail[key-gate-long-tail]" time="6.040"><failure message="AssertionError: ht: NaN detected in tri">B = 1, T = 1025, H = 2, K = 64, V = 60, gate_kind = 'gk', state_v_first = True
+dtype = torch.float16, offsets = None, states_in_fp32 = True
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f033a581b20&gt;
+
+    @pytest.mark.skipif(not IS_NPU, reason='Ascend state-kernel DMA regression')
+    @pytest.mark.parametrize(
+        ('B', 'T', 'H', 'K', 'V', 'gate_kind', 'state_v_first', 'dtype', 'offsets', 'states_in_fp32'),
+        [
+            pytest.param(1, 65, 4, 32, 32, 'gv', True, torch.float16, None, False, id='value-gate-one-token-tail'),
+            pytest.param(1, 15, 4, 64, 64, 'gk', False, torch.float16, [0, 1, 15], True, id='key-gate-packed-tails'),
+            pytest.param(2, 33, 2, 17, 48, 'g', False, torch.bfloat16, None, False, id='scalar-gate-odd-dims'),
+            pytest.param(1, 64, 2, 32, 32, 'g_gamma', True, torch.float32, None, True, id='gamma-aligned'),
+            pytest.param(1, 1025, 2, 64, 60, 'gk', True, torch.float16, None, True, id='key-gate-long-tail'),
+            pytest.param(2, 129, 2, 33, 35, 'none', False, torch.float32, None, True, id='ungated-multi-chunk-tail'),
+            pytest.param(1, 17, 2, 8, 8, 'gk', False, torch.float16, None, True, id='sub-16-key-value-tail'),
+            pytest.param(1, 17, 2, 32, 8, 'gv', True, torch.float32, [0, 1, 17], True, id='sub-16-value-packed'),
+        ],
+    )
+    def test_chunk_state_poisoned_tail(B, T, H, K, V, gate_kind, state_v_first, dtype, offsets, states_in_fp32, monkeypatch):
+        torch.manual_seed(42)
+        monkeypatch.setenv('TRITON_F32_DEFAULT', 'ieee')
+        chunk_size = 64
+        scale = K**-0.5
+        q = poison_tail(torch.randn(B, T, H, K, dtype=dtype, device=device), chunk_size)
+        k = poison_tail(torch.randn_like(q), chunk_size)
+        v = poison_tail(torch.randn(B, T, H, V, dtype=dtype, device=device), chunk_size)
+        do = poison_tail(torch.randn_like(v), chunk_size)
+        if gate_kind == 'none':
+            gate = None
+        elif gate_kind == 'g_gamma':
+            gate = F.logsigmoid(torch.randn(H, device=device))
+        else:
+            gate_shape = (B, T, H) if gate_kind == 'g' else (B, T, H, K if gate_kind == 'gk' else V)
+            gate = F.logsigmoid(torch.randn(gate_shape, dtype=dtype, device=device))
+        segments = [(i, 0, T) for i in range(B)] if offsets is None else [(0, bos, eos)
+                                                                          for bos, eos in zip(offsets[:-1], offsets[1:])]
+        h0 = torch.randn(len(segments), H, K, V, device=device, requires_grad=True)
+        dht = torch.randn_like(h0)
+        loss = h0.new_zeros(())
+        chunk_states, final_states, boundary_states = [], [], []
+        for i_n, (i_b, bos, eos) in enumerate(segments):
+            state = h0[i_n]
+            states = []
+            for i_t in range(bos, eos):
+                if (i_t - bos) % chunk_size == 0:
+                    states.append(state.detach().clone())
+                if gate_kind == 'none':
+                    decay = 1.
+                elif gate_kind == 'g_gamma':
+                    decay = gate.exp2()[:, None, None]
+                elif gate_kind == 'g':
+                    decay = gate[i_b, i_t].float().exp()[:, None, None]
+                elif gate_kind == 'gk':
+                    decay = gate[i_b, i_t].float().exp()[:, :, None]
+                else:
+                    decay = gate[i_b, i_t].float().exp()[:, None, :]
+                state = state * decay + k[i_b, i_t].float()[:, :, None] * v[i_b, i_t].float()[:, None, :]
+                out = torch.einsum('hk,hkv-&gt;hv', q[i_b, i_t].float(), state) * scale
+                loss = loss + (out * do[i_b, i_t]).sum()
+                if (i_t - bos + 1) % chunk_size == 0 or i_t == eos - 1:
+                    state = state.clone()
+                    boundary_states.append(state)
+            loss = loss + (state * dht[i_n]).sum()
+            chunk_states.append(torch.stack(states))
+            final_states.append(state)
+        ref_dh0, *ref_dh = torch.autograd.grad(loss, (h0, *boundary_states))
+        ref_dh = torch.stack(ref_dh).reshape(B, -1, H, K, V)
+        ref_h = torch.stack(chunk_states) if offsets is None else torch.cat(chunk_states).unsqueeze(0)
+        ref_ht = torch.stack(final_states)
+        cu_seqlens = torch.tensor(offsets, dtype=torch.int32, device=device) if offsets is not None else None
+        if gate_kind == 'none':
+            gate_kwargs = {}
+        else:
+            gate_value = gate if gate_kind == 'g_gamma' else poison_tail(
+                chunk_local_cumsum(gate, chunk_size=chunk_size, scale=RCP_LN2, cu_seqlens=cu_seqlens), chunk_size,
+            )
+            gate_kwargs = {gate_kind: gate_value}
+        h0_in = h0.transpose(-1, -2).contiguous() if state_v_first else h0
+        dht_in = dht.transpose(-1, -2).contiguous() if state_v_first else dht
+        h, ht = chunk_fwd_h(
+            k=k, v=v, **gate_kwargs, h0=h0_in, output_final_state=True,
+            state_v_first=state_v_first, cu_seqlens=cu_seqlens, chunk_size=chunk_size, states_in_fp32=states_in_fp32,
+        )
+        dh, dh0 = chunk_bwd_dh(
+            q=q, k=k, v=v, **gate_kwargs, do=do, h0=h0_in, dht=dht_in, scale=scale,
+            state_v_first=state_v_first, cu_seqlens=cu_seqlens, chunk_size=chunk_size, states_in_fp32=states_in_fp32,
+        )
+        if state_v_first:
+            h, ht, dh, dh0 = (x.transpose(-1, -2) for x in (h, ht, dh, dh0))
+        assert_close('h', ref_h, h, 0.005)
+&gt;       assert_close('ht', ref_ht, ht, 0.005)
+
+tests/ops/common/test_chunk_h.py:113: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+prefix = 'ht'
+ref = tensor([[[[-0.1581,  0.6184,  0.1464,  ..., -0.0742, -1.2032,  1.0954],
+          [-0.3599,  0.1007, -0.4154,  ..., -0...,  1.8889,  ...,  1.0380,  0.5742, -0.9644],
+          [ 1.5420, -0.0846,  1.1891,  ...,  0.4915,  1.1741, -0.6207]]]])
+tri = tensor([[[[nan, nan, nan,  ..., nan, nan, nan],
+          [nan, nan, nan,  ..., nan, nan, nan],
+          [nan, nan, n......, nan, nan, nan],
+          [nan, nan, nan,  ..., nan, nan, nan],
+          [nan, nan, nan,  ..., nan, nan, nan]]]])
+ratio = 0.005, warning = False, err_atol = 1e-06
+
+    def assert_close(prefix, ref, tri, ratio, warning=False, err_atol=1e-6):
+        abs_atol = get_abs_err(ref, tri)
+        error_rate = get_err_ratio(ref, tri)
+        msg = f"{prefix:&gt;16} diff: {abs_atol:.6f} ratio: {error_rate:.6f}"
+        logger.info(msg)
+        if abs_atol &lt;= err_atol:
+            return
+        assert not torch.isnan(ref).any(), f"{prefix}: NaN detected in ref"
+&gt;       assert not torch.isnan(tri).any(), f"{prefix}: NaN detected in tri"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: ht: NaN detected in tri
+
+fla/utils/testing.py:36: AssertionError</failure></testcase><testcase classname="tests.ops.common.test_chunk_h" name="test_chunk_state_poisoned_tail[ungated-multi-chunk-tail]" time="6.228"><failure message="AssertionError: dh0: NaN detected in tri">B = 2, T = 129, H = 2, K = 33, V = 35, gate_kind = 'none', state_v_first = False
+dtype = torch.float32, offsets = None, states_in_fp32 = True
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f033a8af320&gt;
+
+    @pytest.mark.skipif(not IS_NPU, reason='Ascend state-kernel DMA regression')
+    @pytest.mark.parametrize(
+        ('B', 'T', 'H', 'K', 'V', 'gate_kind', 'state_v_first', 'dtype', 'offsets', 'states_in_fp32'),
+        [
+            pytest.param(1, 65, 4, 32, 32, 'gv', True, torch.float16, None, False, id='value-gate-one-token-tail'),
+            pytest.param(1, 15, 4, 64, 64, 'gk', False, torch.float16, [0, 1, 15], True, id='key-gate-packed-tails'),
+            pytest.param(2, 33, 2, 17, 48, 'g', False, torch.bfloat16, None, False, id='scalar-gate-odd-dims'),
+            pytest.param(1, 64, 2, 32, 32, 'g_gamma', True, torch.float32, None, True, id='gamma-aligned'),
+            pytest.param(1, 1025, 2, 64, 60, 'gk', True, torch.float16, None, True, id='key-gate-long-tail'),
+            pytest.param(2, 129, 2, 33, 35, 'none', False, torch.float32, None, True, id='ungated-multi-chunk-tail'),
+            pytest.param(1, 17, 2, 8, 8, 'gk', False, torch.float16, None, True, id='sub-16-key-value-tail'),
+            pytest.param(1, 17, 2, 32, 8, 'gv', True, torch.float32, [0, 1, 17], True, id='sub-16-value-packed'),
+        ],
+    )
+    def test_chunk_state_poisoned_tail(B, T, H, K, V, gate_kind, state_v_first, dtype, offsets, states_in_fp32, monkeypatch):
+        torch.manual_seed(42)
+        monkeypatch.setenv('TRITON_F32_DEFAULT', 'ieee')
+        chunk_size = 64
+        scale = K**-0.5
+        q = poison_tail(torch.randn(B, T, H, K, dtype=dtype, device=device), chunk_size)
+        k = poison_tail(torch.randn_like(q), chunk_size)
+        v = poison_tail(torch.randn(B, T, H, V, dtype=dtype, device=device), chunk_size)
+        do = poison_tail(torch.randn_like(v), chunk_size)
+        if gate_kind == 'none':
+            gate = None
+        elif gate_kind == 'g_gamma':
+            gate = F.logsigmoid(torch.randn(H, device=device))
+        else:
+            gate_shape = (B, T, H) if gate_kind == 'g' else (B, T, H, K if gate_kind == 'gk' else V)
+            gate = F.logsigmoid(torch.randn(gate_shape, dtype=dtype, device=device))
+        segments = [(i, 0, T) for i in range(B)] if offsets is None else [(0, bos, eos)
+                                                                          for bos, eos in zip(offsets[:-1], offsets[1:])]
+        h0 = torch.randn(len(segments), H, K, V, device=device, requires_grad=True)
+        dht = torch.randn_like(h0)
+        loss = h0.new_zeros(())
+        chunk_states, final_states, boundary_states = [], [], []
+        for i_n, (i_b, bos, eos) in enumerate(segments):
+            state = h0[i_n]
+            states = []
+            for i_t in range(bos, eos):
+                if (i_t - bos) % chunk_size == 0:
+                    states.append(state.detach().clone())
+                if gate_kind == 'none':
+                    decay = 1.
+                elif gate_kind == 'g_gamma':
+                    decay = gate.exp2()[:, None, None]
+                elif gate_kind == 'g':
+                    decay = gate[i_b, i_t].float().exp()[:, None, None]
+                elif gate_kind == 'gk':
+                    decay = gate[i_b, i_t].float().exp()[:, :, None]
+                else:
+                    decay = gate[i_b, i_t].float().exp()[:, None, :]
+                state = state * decay + k[i_b, i_t].float()[:, :, None] * v[i_b, i_t].float()[:, None, :]
+                out = torch.einsum('hk,hkv-&gt;hv', q[i_b, i_t].float(), state) * scale
+                loss = loss + (out * do[i_b, i_t]).sum()
+                if (i_t - bos + 1) % chunk_size == 0 or i_t == eos - 1:
+                    state = state.clone()
+                    boundary_states.append(state)
+            loss = loss + (state * dht[i_n]).sum()
+            chunk_states.append(torch.stack(states))
+            final_states.append(state)
+        ref_dh0, *ref_dh = torch.autograd.grad(loss, (h0, *boundary_states))
+        ref_dh = torch.stack(ref_dh).reshape(B, -1, H, K, V)
+        ref_h = torch.stack(chunk_states) if offsets is None else torch.cat(chunk_states).unsqueeze(0)
+        ref_ht = torch.stack(final_states)
+        cu_seqlens = torch.tensor(offsets, dtype=torch.int32, device=device) if offsets is not None else None
+        if gate_kind == 'none':
+            gate_kwargs = {}
+        else:
+            gate_value = gate if gate_kind == 'g_gamma' else poison_tail(
+                chunk_local_cumsum(gate, chunk_size=chunk_size, scale=RCP_LN2, cu_seqlens=cu_seqlens), chunk_size,
+            )
+            gate_kwargs = {gate_kind: gate_value}
+        h0_in = h0.transpose(-1, -2).contiguous() if state_v_first else h0
+        dht_in = dht.transpose(-1, -2).contiguous() if state_v_first else dht
+        h, ht = chunk_fwd_h(
+            k=k, v=v, **gate_kwargs, h0=h0_in, output_final_state=True,
+            state_v_first=state_v_first, cu_seqlens=cu_seqlens, chunk_size=chunk_size, states_in_fp32=states_in_fp32,
+        )
+        dh, dh0 = chunk_bwd_dh(
+            q=q, k=k, v=v, **gate_kwargs, do=do, h0=h0_in, dht=dht_in, scale=scale,
+            state_v_first=state_v_first, cu_seqlens=cu_seqlens, chunk_size=chunk_size, states_in_fp32=states_in_fp32,
+        )
+        if state_v_first:
+            h, ht, dh, dh0 = (x.transpose(-1, -2) for x in (h, ht, dh, dh0))
+        assert_close('h', ref_h, h, 0.005)
+        assert_close('ht', ref_ht, ht, 0.005)
+&gt;       assert_close('dh0', ref_dh0, dh0, 0.005)
+
+tests/ops/common/test_chunk_h.py:114: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+prefix = 'dh0'
+ref = tensor([[[[ 1.6359, -0.0503,  1.7704,  ...,  4.0402,  1.3574, -3.6024],
+          [-0.6968,  0.3864,  0.8687,  ..., -2..., -2.0604,  ...,  0.3184, -1.8720,  0.2351],
+          [ 3.1730,  4.2972, -0.6363,  ..., -0.8291, -0.5623,  0.9320]]]])
+tri = tensor([[[[ 1.6359, -0.0503,  1.7704,  ...,  4.0402,  1.3574, -3.6024],
+          [-0.6968,  0.3864,  0.8687,  ..., -2...,     nan,  ...,     nan,     nan,     nan],
+          [    nan,     nan,     nan,  ...,     nan,     nan,     nan]]]])
+ratio = 0.005, warning = False, err_atol = 1e-06
+
+    def assert_close(prefix, ref, tri, ratio, warning=False, err_atol=1e-6):
+        abs_atol = get_abs_err(ref, tri)
+        error_rate = get_err_ratio(ref, tri)
+        msg = f"{prefix:&gt;16} diff: {abs_atol:.6f} ratio: {error_rate:.6f}"
+        logger.info(msg)
+        if abs_atol &lt;= err_atol:
+            return
+        assert not torch.isnan(ref).any(), f"{prefix}: NaN detected in ref"
+&gt;       assert not torch.isnan(tri).any(), f"{prefix}: NaN detected in tri"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: dh0: NaN detected in tri
+
+fla/utils/testing.py:36: AssertionError</failure></testcase><testcase classname="tests.ops.common.test_chunk_h" name="test_chunk_state_poisoned_tail[sub-16-key-value-tail]" time="5.508"><failure message="AssertionError: ht: NaN detected in tri">B = 1, T = 17, H = 2, K = 8, V = 8, gate_kind = 'gk', state_v_first = False
+dtype = torch.float16, offsets = None, states_in_fp32 = True
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f033a897ec0&gt;
+
+    @pytest.mark.skipif(not IS_NPU, reason='Ascend state-kernel DMA regression')
+    @pytest.mark.parametrize(
+        ('B', 'T', 'H', 'K', 'V', 'gate_kind', 'state_v_first', 'dtype', 'offsets', 'states_in_fp32'),
+        [
+            pytest.param(1, 65, 4, 32, 32, 'gv', True, torch.float16, None, False, id='value-gate-one-token-tail'),
+            pytest.param(1, 15, 4, 64, 64, 'gk', False, torch.float16, [0, 1, 15], True, id='key-gate-packed-tails'),
+            pytest.param(2, 33, 2, 17, 48, 'g', False, torch.bfloat16, None, False, id='scalar-gate-odd-dims'),
+            pytest.param(1, 64, 2, 32, 32, 'g_gamma', True, torch.float32, None, True, id='gamma-aligned'),
+            pytest.param(1, 1025, 2, 64, 60, 'gk', True, torch.float16, None, True, id='key-gate-long-tail'),
+            pytest.param(2, 129, 2, 33, 35, 'none', False, torch.float32, None, True, id='ungated-multi-chunk-tail'),
+            pytest.param(1, 17, 2, 8, 8, 'gk', False, torch.float16, None, True, id='sub-16-key-value-tail'),
+            pytest.param(1, 17, 2, 32, 8, 'gv', True, torch.float32, [0, 1, 17], True, id='sub-16-value-packed'),
+        ],
+    )
+    def test_chunk_state_poisoned_tail(B, T, H, K, V, gate_kind, state_v_first, dtype, offsets, states_in_fp32, monkeypatch):
+        torch.manual_seed(42)
+        monkeypatch.setenv('TRITON_F32_DEFAULT', 'ieee')
+        chunk_size = 64
+        scale = K**-0.5
+        q = poison_tail(torch.randn(B, T, H, K, dtype=dtype, device=device), chunk_size)
+        k = poison_tail(torch.randn_like(q), chunk_size)
+        v = poison_tail(torch.randn(B, T, H, V, dtype=dtype, device=device), chunk_size)
+        do = poison_tail(torch.randn_like(v), chunk_size)
+        if gate_kind == 'none':
+            gate = None
+        elif gate_kind == 'g_gamma':
+            gate = F.logsigmoid(torch.randn(H, device=device))
+        else:
+            gate_shape = (B, T, H) if gate_kind == 'g' else (B, T, H, K if gate_kind == 'gk' else V)
+            gate = F.logsigmoid(torch.randn(gate_shape, dtype=dtype, device=device))
+        segments = [(i, 0, T) for i in range(B)] if offsets is None else [(0, bos, eos)
+                                                                          for bos, eos in zip(offsets[:-1], offsets[1:])]
+        h0 = torch.randn(len(segments), H, K, V, device=device, requires_grad=True)
+        dht = torch.randn_like(h0)
+        loss = h0.new_zeros(())
+        chunk_states, final_states, boundary_states = [], [], []
+        for i_n, (i_b, bos, eos) in enumerate(segments):
+            state = h0[i_n]
+            states = []
+            for i_t in range(bos, eos):
+                if (i_t - bos) % chunk_size == 0:
+                    states.append(state.detach().clone())
+                if gate_kind == 'none':
+                    decay = 1.
+                elif gate_kind == 'g_gamma':
+                    decay = gate.exp2()[:, None, None]
+                elif gate_kind == 'g':
+                    decay = gate[i_b, i_t].float().exp()[:, None, None]
+                elif gate_kind == 'gk':
+                    decay = gate[i_b, i_t].float().exp()[:, :, None]
+                else:
+                    decay = gate[i_b, i_t].float().exp()[:, None, :]
+                state = state * decay + k[i_b, i_t].float()[:, :, None] * v[i_b, i_t].float()[:, None, :]
+                out = torch.einsum('hk,hkv-&gt;hv', q[i_b, i_t].float(), state) * scale
+                loss = loss + (out * do[i_b, i_t]).sum()
+                if (i_t - bos + 1) % chunk_size == 0 or i_t == eos - 1:
+                    state = state.clone()
+                    boundary_states.append(state)
+            loss = loss + (state * dht[i_n]).sum()
+            chunk_states.append(torch.stack(states))
+            final_states.append(state)
+        ref_dh0, *ref_dh = torch.autograd.grad(loss, (h0, *boundary_states))
+        ref_dh = torch.stack(ref_dh).reshape(B, -1, H, K, V)
+        ref_h = torch.stack(chunk_states) if offsets is None else torch.cat(chunk_states).unsqueeze(0)
+        ref_ht = torch.stack(final_states)
+        cu_seqlens = torch.tensor(offsets, dtype=torch.int32, device=device) if offsets is not None else None
+        if gate_kind == 'none':
+            gate_kwargs = {}
+        else:
+            gate_value = gate if gate_kind == 'g_gamma' else poison_tail(
+                chunk_local_cumsum(gate, chunk_size=chunk_size, scale=RCP_LN2, cu_seqlens=cu_seqlens), chunk_size,
+            )
+            gate_kwargs = {gate_kind: gate_value}
+        h0_in = h0.transpose(-1, -2).contiguous() if state_v_first else h0
+        dht_in = dht.transpose(-1, -2).contiguous() if state_v_first else dht
+        h, ht = chunk_fwd_h(
+            k=k, v=v, **gate_kwargs, h0=h0_in, output_final_state=True,
+            state_v_first=state_v_first, cu_seqlens=cu_seqlens, chunk_size=chunk_size, states_in_fp32=states_in_fp32,
+        )
+        dh, dh0 = chunk_bwd_dh(
+            q=q, k=k, v=v, **gate_kwargs, do=do, h0=h0_in, dht=dht_in, scale=scale,
+            state_v_first=state_v_first, cu_seqlens=cu_seqlens, chunk_size=chunk_size, states_in_fp32=states_in_fp32,
+        )
+        if state_v_first:
+            h, ht, dh, dh0 = (x.transpose(-1, -2) for x in (h, ht, dh, dh0))
+        assert_close('h', ref_h, h, 0.005)
+&gt;       assert_close('ht', ref_ht, ht, 0.005)
+
+tests/ops/common/test_chunk_h.py:113: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+prefix = 'ht'
+ref = tensor([[[[ 1.3930e+00, -2.2944e+00,  2.4277e+00, -1.0002e+00, -1.0265e+00,
+           -1.2505e+00, -1.1472e+00, -2.51...[-2.8582e-02, -1.0702e-01,  9.5533e-02,  1.2328e+00,  1.0693e+00,
+            4.2448e-01,  4.7263e-01, -5.5117e-01]]]])
+tri = tensor([[[[nan, nan, nan, nan, nan, nan, nan, nan],
+          [nan, nan, nan, nan, nan, nan, nan, nan],
+          [nan..., nan, nan],
+          [nan, nan, nan, nan, nan, nan, nan, nan],
+          [nan, nan, nan, nan, nan, nan, nan, nan]]]])
+ratio = 0.005, warning = False, err_atol = 1e-06
+
+    def assert_close(prefix, ref, tri, ratio, warning=False, err_atol=1e-6):
+        abs_atol = get_abs_err(ref, tri)
+        error_rate = get_err_ratio(ref, tri)
+        msg = f"{prefix:&gt;16} diff: {abs_atol:.6f} ratio: {error_rate:.6f}"
+        logger.info(msg)
+        if abs_atol &lt;= err_atol:
+            return
+        assert not torch.isnan(ref).any(), f"{prefix}: NaN detected in ref"
+&gt;       assert not torch.isnan(tri).any(), f"{prefix}: NaN detected in tri"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: ht: NaN detected in tri
+
+fla/utils/testing.py:36: AssertionError</failure></testcase><testcase classname="tests.ops.common.test_chunk_h" name="test_chunk_state_poisoned_tail[sub-16-value-packed]" time="6.326"><failure message="AssertionError: dh0: NaN detected in tri">B = 1, T = 17, H = 2, K = 32, V = 8, gate_kind = 'gv', state_v_first = True
+dtype = torch.float32, offsets = [0, 1, 17], states_in_fp32 = True
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f033aa71940&gt;
+
+    @pytest.mark.skipif(not IS_NPU, reason='Ascend state-kernel DMA regression')
+    @pytest.mark.parametrize(
+        ('B', 'T', 'H', 'K', 'V', 'gate_kind', 'state_v_first', 'dtype', 'offsets', 'states_in_fp32'),
+        [
+            pytest.param(1, 65, 4, 32, 32, 'gv', True, torch.float16, None, False, id='value-gate-one-token-tail'),
+            pytest.param(1, 15, 4, 64, 64, 'gk', False, torch.float16, [0, 1, 15], True, id='key-gate-packed-tails'),
+            pytest.param(2, 33, 2, 17, 48, 'g', False, torch.bfloat16, None, False, id='scalar-gate-odd-dims'),
+            pytest.param(1, 64, 2, 32, 32, 'g_gamma', True, torch.float32, None, True, id='gamma-aligned'),
+            pytest.param(1, 1025, 2, 64, 60, 'gk', True, torch.float16, None, True, id='key-gate-long-tail'),
+            pytest.param(2, 129, 2, 33, 35, 'none', False, torch.float32, None, True, id='ungated-multi-chunk-tail'),
+            pytest.param(1, 17, 2, 8, 8, 'gk', False, torch.float16, None, True, id='sub-16-key-value-tail'),
+            pytest.param(1, 17, 2, 32, 8, 'gv', True, torch.float32, [0, 1, 17], True, id='sub-16-value-packed'),
+        ],
+    )
+    def test_chunk_state_poisoned_tail(B, T, H, K, V, gate_kind, state_v_first, dtype, offsets, states_in_fp32, monkeypatch):
+        torch.manual_seed(42)
+        monkeypatch.setenv('TRITON_F32_DEFAULT', 'ieee')
+        chunk_size = 64
+        scale = K**-0.5
+        q = poison_tail(torch.randn(B, T, H, K, dtype=dtype, device=device), chunk_size)
+        k = poison_tail(torch.randn_like(q), chunk_size)
+        v = poison_tail(torch.randn(B, T, H, V, dtype=dtype, device=device), chunk_size)
+        do = poison_tail(torch.randn_like(v), chunk_size)
+        if gate_kind == 'none':
+            gate = None
+        elif gate_kind == 'g_gamma':
+            gate = F.logsigmoid(torch.randn(H, device=device))
+        else:
+            gate_shape = (B, T, H) if gate_kind == 'g' else (B, T, H, K if gate_kind == 'gk' else V)
+            gate = F.logsigmoid(torch.randn(gate_shape, dtype=dtype, device=device))
+        segments = [(i, 0, T) for i in range(B)] if offsets is None else [(0, bos, eos)
+                                                                          for bos, eos in zip(offsets[:-1], offsets[1:])]
+        h0 = torch.randn(len(segments), H, K, V, device=device, requires_grad=True)
+        dht = torch.randn_like(h0)
+        loss = h0.new_zeros(())
+        chunk_states, final_states, boundary_states = [], [], []
+        for i_n, (i_b, bos, eos) in enumerate(segments):
+            state = h0[i_n]
+            states = []
+            for i_t in range(bos, eos):
+                if (i_t - bos) % chunk_size == 0:
+                    states.append(state.detach().clone())
+                if gate_kind == 'none':
+                    decay = 1.
+                elif gate_kind == 'g_gamma':
+                    decay = gate.exp2()[:, None, None]
+                elif gate_kind == 'g':
+                    decay = gate[i_b, i_t].float().exp()[:, None, None]
+                elif gate_kind == 'gk':
+                    decay = gate[i_b, i_t].float().exp()[:, :, None]
+                else:
+                    decay = gate[i_b, i_t].float().exp()[:, None, :]
+                state = state * decay + k[i_b, i_t].float()[:, :, None] * v[i_b, i_t].float()[:, None, :]
+                out = torch.einsum('hk,hkv-&gt;hv', q[i_b, i_t].float(), state) * scale
+                loss = loss + (out * do[i_b, i_t]).sum()
+                if (i_t - bos + 1) % chunk_size == 0 or i_t == eos - 1:
+                    state = state.clone()
+                    boundary_states.append(state)
+            loss = loss + (state * dht[i_n]).sum()
+            chunk_states.append(torch.stack(states))
+            final_states.append(state)
+        ref_dh0, *ref_dh = torch.autograd.grad(loss, (h0, *boundary_states))
+        ref_dh = torch.stack(ref_dh).reshape(B, -1, H, K, V)
+        ref_h = torch.stack(chunk_states) if offsets is None else torch.cat(chunk_states).unsqueeze(0)
+        ref_ht = torch.stack(final_states)
+        cu_seqlens = torch.tensor(offsets, dtype=torch.int32, device=device) if offsets is not None else None
+        if gate_kind == 'none':
+            gate_kwargs = {}
+        else:
+            gate_value = gate if gate_kind == 'g_gamma' else poison_tail(
+                chunk_local_cumsum(gate, chunk_size=chunk_size, scale=RCP_LN2, cu_seqlens=cu_seqlens), chunk_size,
+            )
+            gate_kwargs = {gate_kind: gate_value}
+        h0_in = h0.transpose(-1, -2).contiguous() if state_v_first else h0
+        dht_in = dht.transpose(-1, -2).contiguous() if state_v_first else dht
+        h, ht = chunk_fwd_h(
+            k=k, v=v, **gate_kwargs, h0=h0_in, output_final_state=True,
+            state_v_first=state_v_first, cu_seqlens=cu_seqlens, chunk_size=chunk_size, states_in_fp32=states_in_fp32,
+        )
+        dh, dh0 = chunk_bwd_dh(
+            q=q, k=k, v=v, **gate_kwargs, do=do, h0=h0_in, dht=dht_in, scale=scale,
+            state_v_first=state_v_first, cu_seqlens=cu_seqlens, chunk_size=chunk_size, states_in_fp32=states_in_fp32,
+        )
+        if state_v_first:
+            h, ht, dh, dh0 = (x.transpose(-1, -2) for x in (h, ht, dh, dh0))
+        assert_close('h', ref_h, h, 0.005)
+        assert_close('ht', ref_ht, ht, 0.005)
+&gt;       assert_close('dh0', ref_dh0, dh0, 0.005)
+
+tests/ops/common/test_chunk_h.py:114: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+prefix = 'dh0'
+ref = tensor([[[[-3.8386e-01,  1.0347e-01, -4.3567e-01,  ..., -1.0327e-01,
+            3.8401e-01,  8.3522e-01],
+          [...838e-03],
+          [ 1.6069e-02, -7.1424e-02,  6.1086e-02,  ..., -1.5319e-01,
+           -2.1360e-02, -1.7227e-02]]]])
+tri = tensor([[[[nan, nan, nan,  ..., nan, nan, nan],
+          [nan, nan, nan,  ..., nan, nan, nan],
+          [nan, nan, n......, nan, nan, nan],
+          [nan, nan, nan,  ..., nan, nan, nan],
+          [nan, nan, nan,  ..., nan, nan, nan]]]])
+ratio = 0.005, warning = False, err_atol = 1e-06
+
+    def assert_close(prefix, ref, tri, ratio, warning=False, err_atol=1e-6):
+        abs_atol = get_abs_err(ref, tri)
+        error_rate = get_err_ratio(ref, tri)
+        msg = f"{prefix:&gt;16} diff: {abs_atol:.6f} ratio: {error_rate:.6f}"
+        logger.info(msg)
+        if abs_atol &lt;= err_atol:
+            return
+        assert not torch.isnan(ref).any(), f"{prefix}: NaN detected in ref"
+&gt;       assert not torch.isnan(tri).any(), f"{prefix}: NaN detected in tri"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: dh0: NaN detected in tri
+
+fla/utils/testing.py:36: AssertionError</failure></testcase></testsuite></testsuites>

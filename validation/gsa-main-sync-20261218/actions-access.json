@@ -1,0 +1,11 @@
+{
+  "checked_at_utc": "2026-12-18",
+  "repository": "fla-org/flash-linear-attention",
+  "repository_permissions": {"admin": false, "maintain": false, "pull": true, "push": false, "triage": false},
+  "probe": "GET repos/fla-org/flash-linear-attention/actions/permissions",
+  "http_status": 403,
+  "message": "You must have repository read permissions or have the repository Actions policies fine-grained permission.",
+  "current_dispatch_attempted": false,
+  "upstream_ci_claimed": false,
+  "note": "The earlier dispatch denial remains in the December 10 evidence. Current trusted agent workflows default to FLA_CI_ENV=1; current local NPU runs and the PR's dedicated full-workflow GSA steps use FLA_CI_ENV=0. No relaxed run is counted as strict acceptance."
+}

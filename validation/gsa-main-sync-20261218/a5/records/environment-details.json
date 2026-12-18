@@ -1,0 +1,18 @@
+{
+  "uname": [
+    "Linux",
+    "a1166e839caf",
+    "6.6.0-159.4.3.154.oe2403sp4.x86_64",
+    "#1 SMP Mon Jun 29 00:35:21 CST 2026",
+    "x86_64",
+    "x86_64"
+  ],
+  "cgroup_v1": {
+    "/sys/fs/cgroup/memory/memory.limit_in_bytes": "34359738368",
+    "/sys/fs/cgroup/memory/memory.usage_in_bytes": "5378334720",
+    "/sys/fs/cgroup/cpu/cpu.cfs_quota_us": "3200000",
+    "/sys/fs/cgroup/cpu/cpu.cfs_period_us": "100000"
+  },
+  "affinity_cpus": 256,
+  "disk_free_bytes": 206622842880
+}

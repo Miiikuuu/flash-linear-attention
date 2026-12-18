@@ -1,0 +1,44 @@
+[
+  {
+    "case": "dense-gamma-fp16",
+    "before": 0.06771157495677471,
+    "after": 0.06909389048814774,
+    "change_percent": 2.0414759695893236
+  },
+  {
+    "case": "packed-gamma-fp16",
+    "before": 0.07199263200163841,
+    "after": 0.07312954403460026,
+    "change_percent": 1.5792060956126397
+  },
+  {
+    "case": "dense-gamma-fp32",
+    "before": 0.06796140223741531,
+    "after": 0.06691017188131809,
+    "change_percent": -1.5468049826648178
+  },
+  {
+    "case": "dense-gamma-bf16-vfirst",
+    "before": 0.06758607923984528,
+    "after": 0.06938888691365719,
+    "change_percent": 2.667424555601494
+  },
+  {
+    "case": "gateless-odd-fp32",
+    "before": 0.06823777221143246,
+    "after": 0.0694741029292345,
+    "change_percent": 1.8117981841073494
+  },
+  {
+    "case": "packed-time-fp32",
+    "before": 0.07142685353755951,
+    "after": 0.07305433973670006,
+    "change_percent": 2.2785354786554413
+  },
+  {
+    "case": "dense-time-fp16",
+    "before": 0.07229810580611229,
+    "after": 0.07463200017809868,
+    "change_percent": 3.2281542454865697
+  }
+]

@@ -1,0 +1,2071 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.13, pytest-8.4.2, pluggy-1.7.0 -- /workspace/gsa-1986-main-sync-20261218/env-ci/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/gsa-1986-main-sync-20261218/integration
+configfile: pyproject.toml
+plugins: anyio-4.16.0, xdist-3.6.1, huggingface_hub-2.8.0
+collecting ... collected 86 items / 67 deselected / 19 selected
+
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[gamma-exact-fp16] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.backends:backends.py:198 [FLA Backend] fla.ops.common.chunk_o.chunk_bwd_dv -> triton_ascend
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000122 ratio: 0.000000
+PASSED                                                                   [  5%]
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[gamma-tail-fp32] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 10%]
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[gamma-long-partial-features] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000244 ratio: 0.000000
+PASSED                                                                   [ 15%]
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[time-tail-vfirst] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000031 ratio: 0.000000
+PASSED                                                                   [ 21%]
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[gateless-odd-features] FAILED [ 26%]
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[gateless-odd-features] ERROR [ 26%]
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[gamma-bf16-vfirst] FAILED [ 31%]
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[gamma-bf16-vfirst] ERROR [ 31%]
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[packed-time-empty-sequence] FAILED [ 36%]
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[packed-time-empty-sequence] ERROR [ 36%]
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[packed-gamma-tail] FAILED [ 42%]
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[packed-gamma-tail] ERROR [ 42%]
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[time-exact-fp16] FAILED [ 47%]
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[time-exact-fp16] ERROR [ 47%]
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[gateless-exact-fp16] FAILED [ 52%]
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[gateless-exact-fp16] ERROR [ 52%]
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[gamma-one-key-tile] FAILED [ 57%]
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[gamma-one-key-tile] ERROR [ 57%]
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[gamma-partial-key] FAILED [ 63%]
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[gamma-partial-key] ERROR [ 63%]
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[dense-launch-chunks] FAILED [ 68%]
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[dense-launch-chunks] ERROR [ 68%]
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[packed-launch-chunks] FAILED [ 73%]
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[packed-launch-chunks] ERROR [ 73%]
+tests/ops/test_gsa.py::test_chunk_stages[dense-fp16-tail-vfirst] FAILED  [ 78%]
+tests/ops/test_gsa.py::test_chunk_stages[dense-fp16-tail-vfirst] ERROR   [ 78%]
+tests/ops/test_gsa.py::test_chunk_stages[dense-fp32-odd-key] FAILED      [ 84%]
+tests/ops/test_gsa.py::test_chunk_stages[dense-fp32-odd-key] ERROR       [ 84%]
+tests/ops/test_gsa.py::test_chunk_stages[packed-fp16-subchunks] FAILED   [ 89%]
+tests/ops/test_gsa.py::test_chunk_stages[packed-fp16-subchunks] ERROR    [ 89%]
+tests/ops/test_gsa.py::test_chunk_stages[dense-fp32-one-token-tail] FAILED [ 94%]
+tests/ops/test_gsa.py::test_chunk_stages[dense-fp32-one-token-tail] ERROR [ 94%]
+tests/ops/test_gsa.py::test_chunk_stages[dense-fp16-multi-chunk-tail] FAILED [100%]
+tests/ops/test_gsa.py::test_chunk_stages[dense-fp16-multi-chunk-tail] ERROR [100%]
+
+==================================== ERRORS ====================================
+________ ERROR at teardown of test_chunk_bwd_dv[gateless-odd-features] _________
+
+request = <SubRequest 'poison_torch_memory' for <Function test_chunk_bwd_dv[gateless-odd-features]>>
+
+    @pytest.fixture(scope="function", autouse=True)
+    def poison_torch_memory(request):
+        # guard operator/module tests and the CP tests moved from them
+        path = str(request.node.fspath)
+        cp_poisoned = any(path.endswith(f'tests/cp/{name}') for name in ('test_intracard.py', 'test_graph.py'))
+        if 'tests/ops/' not in path and 'tests/modules/' not in path and not cp_poisoned:
+            yield
+            return
+    
+        with patch('torch.empty', new=_guarded_empty), \
+                patch('torch.empty_like', new=_guarded_empty_like), \
+                patch('torch.Tensor.new_empty', new=_guarded_new_empty):
+            yield
+            if hasattr(device_torch_lib, 'synchronize') and device_torch_lib.is_available():
+>               device_torch_lib.synchronize()
+
+tests/conftest.py:198: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+device = None
+
+    def synchronize(device=None):
+        r"""Waits for all kernels in all streams on a NPU device to complete.
+    
+        Arguments:
+            device (torch.device or int, optional): device for which to synchronize.
+                It uses the current device, given by :func:`~torch_npu.npu.current_device`,
+                if :attr:`device` is ``None`` (default).
+        """
+        torch_npu.npu._lazy_init()
+        with torch_npu.npu.device(device):
+>           return torch_npu._C._npu_synchronize()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           RuntimeError: npuSynchronizeDevice:../torch_npu/csrc/core/npu/NPUStream.cpp:714 NPU function error: AclrtSynchronizeDeviceWithTimeout, error code is 507015
+E           [ERROR] 2026-12-18-05:51:58 (PID:66097, Device:0, RankID:-1) ERR00100 PTA call acl api failed
+E           [Error]: The aicore execution is abnormal. 
+E                   Rectify the fault based on the error information in the ascend log.
+E           EE9999: Inner Error!
+E           EE9999[PID: 66097] 2026-12-18-05:51:58.582.003 (EE9999):  rtDeviceSynchronizeWithTimeout execution failed, reason=aicore exception[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:69]
+E           TraceBack (most recent call last):
+
+../env-ci/lib/python3.12/site-packages/torch_npu/npu/utils.py:75: RuntimeError
+__________ ERROR at teardown of test_chunk_bwd_dv[gamma-bf16-vfirst] ___________
+
+request = <SubRequest 'poison_torch_memory' for <Function test_chunk_bwd_dv[gamma-bf16-vfirst]>>
+
+    @pytest.fixture(scope="function", autouse=True)
+    def poison_torch_memory(request):
+        # guard operator/module tests and the CP tests moved from them
+        path = str(request.node.fspath)
+        cp_poisoned = any(path.endswith(f'tests/cp/{name}') for name in ('test_intracard.py', 'test_graph.py'))
+        if 'tests/ops/' not in path and 'tests/modules/' not in path and not cp_poisoned:
+            yield
+            return
+    
+        with patch('torch.empty', new=_guarded_empty), \
+                patch('torch.empty_like', new=_guarded_empty_like), \
+                patch('torch.Tensor.new_empty', new=_guarded_new_empty):
+            yield
+            if hasattr(device_torch_lib, 'synchronize') and device_torch_lib.is_available():
+>               device_torch_lib.synchronize()
+
+tests/conftest.py:198: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+device = None
+
+    def synchronize(device=None):
+        r"""Waits for all kernels in all streams on a NPU device to complete.
+    
+        Arguments:
+            device (torch.device or int, optional): device for which to synchronize.
+                It uses the current device, given by :func:`~torch_npu.npu.current_device`,
+                if :attr:`device` is ``None`` (default).
+        """
+        torch_npu.npu._lazy_init()
+        with torch_npu.npu.device(device):
+>           return torch_npu._C._npu_synchronize()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           RuntimeError: npuSynchronizeDevice:../torch_npu/csrc/core/npu/NPUStream.cpp:714 NPU function error: AclrtSynchronizeDeviceWithTimeout, error code is 507015
+E           [ERROR] 2026-12-18-05:51:58 (PID:66097, Device:0, RankID:-1) ERR00100 PTA call acl api failed
+E           [Error]: The aicore execution is abnormal. 
+E                   Rectify the fault based on the error information in the ascend log.
+E           EE9999: Inner Error!
+E           EE9999[PID: 66097] 2026-12-18-05:51:58.648.658 (EE9999):  rtDeviceSynchronizeWithTimeout execution failed, reason=aicore exception[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:69]
+E           TraceBack (most recent call last):
+
+../env-ci/lib/python3.12/site-packages/torch_npu/npu/utils.py:75: RuntimeError
+----------------------------- Captured stderr call -----------------------------
+[E1218 05:51:58.260805940 OpParamMaker.cpp:616] operator():../third_party/op-plugin/op_plugin/ops/opapi/FillKernelNpuOpApi.cpp:25 NPU function error: call aclnnInplaceFillScalar failed, error code is 507015
+[ERROR] 2026-12-18-05:51:58 (PID:66097, Device:0, RankID:-1) ERR00100 PTA call acl api failed
+[Error]: The aicore execution is abnormal. 
+        Rectify the fault based on the error information in the ascend log.
+[PID: 66097] 2026-12-18-05:51:58.626.793 AclNN_Runtime_Error(EZ9903): aclrtLaunchKernelWithHostArgs failed, return: 507015
+        Solution: In this scenario, collect the plog when the fault occurs and locate the fault based on the plog.
+TraceBack (most recent call last):
+        Failed to submit kernel task, retCode=0x7150026.[FUNC:InternalLaunchKernelSubmit][FILE:aix_stars.cc][LINE:462]
+        kernel launch submit failed.[FUNC:StreamLaunchKernelV2][FILE:aix_stars.cc][LINE:609]
+        rtsLaunchKernelWithHostArgs execution failed, reason=aicore exception[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:69]
+        aclrtLaunchKernelWithHostArgs failed, return: 507015
+        Launch kernel failed.
+        KernelLaunch failed: /usr/local/Ascend/cann-9.1.0/opp/built-in/op_impl/ai_core/tbe//kernel/ascend910b/ops_legacy/fill/Fill_7a67dfcb516b3f2cbade19dab69dbcf0_high_performance.o
+        Kernel Run failed. opType: 4, Fill
+        launch failed for Fill, errno:361001.
+
+Exception raised from operator() at ../third_party/op-plugin/op_plugin/ops/opapi/FillKernelNpuOpApi.cpp:25 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0xc8 (0xffffb02d5978 in /workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #1: c10::detail::torchCheckFail(char const*, char const*, unsigned int, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) + 0xc4 (0xffffb0279adc in /workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #2: <unknown function> + 0x259feac (0xffffa3e5feac in /workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #3: <unknown function> + 0x4da7bfc (0xffffa6667bfc in /workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #4: <unknown function> + 0x1a95dc0 (0xffffa3355dc0 in /workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #5: <unknown function> + 0x1a96dfc (0xffffa3356dfc in /workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #6: <unknown function> + 0x1a94888 (0xffffa3354888 in /workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #7: <unknown function> + 0x7dcd24 (0xffffa16ecd24 in /workspace/gsa-1986-review-20261210/cann-sdk-9.1.0/aarch64-linux/lib64/libhccl.so)
+frame #8: <unknown function> + 0x803c8 (0xffffbdd103c8 in /lib/aarch64-linux-gnu/libc.so.6)
+frame #9: <unknown function> + 0xe9edc (0xffffbdd79edc in /lib/aarch64-linux-gnu/libc.so.6)
+
+______ ERROR at teardown of test_chunk_bwd_dv[packed-time-empty-sequence] ______
+
+request = <SubRequest 'poison_torch_memory' for <Function test_chunk_bwd_dv[packed-time-empty-sequence]>>
+
+    @pytest.fixture(scope="function", autouse=True)
+    def poison_torch_memory(request):
+        # guard operator/module tests and the CP tests moved from them
+        path = str(request.node.fspath)
+        cp_poisoned = any(path.endswith(f'tests/cp/{name}') for name in ('test_intracard.py', 'test_graph.py'))
+        if 'tests/ops/' not in path and 'tests/modules/' not in path and not cp_poisoned:
+            yield
+            return
+    
+        with patch('torch.empty', new=_guarded_empty), \
+                patch('torch.empty_like', new=_guarded_empty_like), \
+                patch('torch.Tensor.new_empty', new=_guarded_new_empty):
+            yield
+            if hasattr(device_torch_lib, 'synchronize') and device_torch_lib.is_available():
+>               device_torch_lib.synchronize()
+
+tests/conftest.py:198: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+device = None
+
+    def synchronize(device=None):
+        r"""Waits for all kernels in all streams on a NPU device to complete.
+    
+        Arguments:
+            device (torch.device or int, optional): device for which to synchronize.
+                It uses the current device, given by :func:`~torch_npu.npu.current_device`,
+                if :attr:`device` is ``None`` (default).
+        """
+        torch_npu.npu._lazy_init()
+        with torch_npu.npu.device(device):
+>           return torch_npu._C._npu_synchronize()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           RuntimeError: npuSynchronizeDevice:../torch_npu/csrc/core/npu/NPUStream.cpp:714 NPU function error: AclrtSynchronizeDeviceWithTimeout, error code is 507015
+E           [ERROR] 2026-12-18-05:51:58 (PID:66097, Device:0, RankID:-1) ERR00100 PTA call acl api failed
+E           [Error]: The aicore execution is abnormal. 
+E                   Rectify the fault based on the error information in the ascend log.
+E           EE9999: Inner Error!
+E           EE9999[PID: 66097] 2026-12-18-05:51:58.700.271 (EE9999):  rtDeviceSynchronizeWithTimeout execution failed, reason=aicore exception[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:69]
+E           TraceBack (most recent call last):
+
+../env-ci/lib/python3.12/site-packages/torch_npu/npu/utils.py:75: RuntimeError
+----------------------------- Captured stderr call -----------------------------
+[W1218 05:51:58.317017150 CopyKernelOpApi.cpp:95] Warning: EE9999: Inner Error!
+EE9999[PID: 66097] 2026-12-18-05:51:58.683.488 (EE9999):  rtStreamSynchronize execution failed, reason=aicore exception[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:69]
+TraceBack (most recent call last):
+ (function copy_between_host_and_device_opapi)
+__________ ERROR at teardown of test_chunk_bwd_dv[packed-gamma-tail] ___________
+
+request = <SubRequest 'poison_torch_memory' for <Function test_chunk_bwd_dv[packed-gamma-tail]>>
+
+    @pytest.fixture(scope="function", autouse=True)
+    def poison_torch_memory(request):
+        # guard operator/module tests and the CP tests moved from them
+        path = str(request.node.fspath)
+        cp_poisoned = any(path.endswith(f'tests/cp/{name}') for name in ('test_intracard.py', 'test_graph.py'))
+        if 'tests/ops/' not in path and 'tests/modules/' not in path and not cp_poisoned:
+            yield
+            return
+    
+        with patch('torch.empty', new=_guarded_empty), \
+                patch('torch.empty_like', new=_guarded_empty_like), \
+                patch('torch.Tensor.new_empty', new=_guarded_new_empty):
+            yield
+            if hasattr(device_torch_lib, 'synchronize') and device_torch_lib.is_available():
+>               device_torch_lib.synchronize()
+
+tests/conftest.py:198: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+device = None
+
+    def synchronize(device=None):
+        r"""Waits for all kernels in all streams on a NPU device to complete.
+    
+        Arguments:
+            device (torch.device or int, optional): device for which to synchronize.
+                It uses the current device, given by :func:`~torch_npu.npu.current_device`,
+                if :attr:`device` is ``None`` (default).
+        """
+        torch_npu.npu._lazy_init()
+        with torch_npu.npu.device(device):
+>           return torch_npu._C._npu_synchronize()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           RuntimeError: npuSynchronizeDevice:../torch_npu/csrc/core/npu/NPUStream.cpp:714 NPU function error: AclrtSynchronizeDeviceWithTimeout, error code is 507015
+E           [ERROR] 2026-12-18-05:51:58 (PID:66097, Device:0, RankID:-1) ERR00100 PTA call acl api failed
+E           [Error]: The aicore execution is abnormal. 
+E                   Rectify the fault based on the error information in the ascend log.
+E           EE9999: Inner Error!
+E           EE9999[PID: 66097] 2026-12-18-05:51:58.751.744 (EE9999):  rtDeviceSynchronizeWithTimeout execution failed, reason=aicore exception[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:69]
+E           TraceBack (most recent call last):
+
+../env-ci/lib/python3.12/site-packages/torch_npu/npu/utils.py:75: RuntimeError
+----------------------------- Captured stderr call -----------------------------
+[W1218 05:51:58.368530620 CopyKernelOpApi.cpp:95] Warning: EE9999: Inner Error!
+EE9999[PID: 66097] 2026-12-18-05:51:58.735.089 (EE9999):  rtStreamSynchronize execution failed, reason=aicore exception[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:69]
+TraceBack (most recent call last):
+ (function copy_between_host_and_device_opapi)
+___________ ERROR at teardown of test_chunk_bwd_dv[time-exact-fp16] ____________
+
+request = <SubRequest 'poison_torch_memory' for <Function test_chunk_bwd_dv[time-exact-fp16]>>
+
+    @pytest.fixture(scope="function", autouse=True)
+    def poison_torch_memory(request):
+        # guard operator/module tests and the CP tests moved from them
+        path = str(request.node.fspath)
+        cp_poisoned = any(path.endswith(f'tests/cp/{name}') for name in ('test_intracard.py', 'test_graph.py'))
+        if 'tests/ops/' not in path and 'tests/modules/' not in path and not cp_poisoned:
+            yield
+            return
+    
+        with patch('torch.empty', new=_guarded_empty), \
+                patch('torch.empty_like', new=_guarded_empty_like), \
+                patch('torch.Tensor.new_empty', new=_guarded_new_empty):
+            yield
+            if hasattr(device_torch_lib, 'synchronize') and device_torch_lib.is_available():
+>               device_torch_lib.synchronize()
+
+tests/conftest.py:198: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+device = None
+
+    def synchronize(device=None):
+        r"""Waits for all kernels in all streams on a NPU device to complete.
+    
+        Arguments:
+            device (torch.device or int, optional): device for which to synchronize.
+                It uses the current device, given by :func:`~torch_npu.npu.current_device`,
+                if :attr:`device` is ``None`` (default).
+        """
+        torch_npu.npu._lazy_init()
+        with torch_npu.npu.device(device):
+>           return torch_npu._C._npu_synchronize()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           RuntimeError: npuSynchronizeDevice:../torch_npu/csrc/core/npu/NPUStream.cpp:714 NPU function error: AclrtSynchronizeDeviceWithTimeout, error code is 507015
+E           [ERROR] 2026-12-18-05:51:58 (PID:66097, Device:0, RankID:-1) ERR00100 PTA call acl api failed
+E           [Error]: The aicore execution is abnormal. 
+E                   Rectify the fault based on the error information in the ascend log.
+E           EE9999: Inner Error!
+E           EE9999[PID: 66097] 2026-12-18-05:51:58.807.656 (EE9999):  rtDeviceSynchronizeWithTimeout execution failed, reason=aicore exception[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:69]
+E           TraceBack (most recent call last):
+
+../env-ci/lib/python3.12/site-packages/torch_npu/npu/utils.py:75: RuntimeError
+----------------------------- Captured stderr call -----------------------------
+[W1218 05:51:58.423054550 CopyKernelOpApi.cpp:95] Warning: EE9999: Inner Error!
+EE9999[PID: 66097] 2026-12-18-05:51:58.789.684 (EE9999):  rtStreamSynchronize execution failed, reason=aicore exception[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:69]
+TraceBack (most recent call last):
+ (function copy_between_host_and_device_opapi)
+_________ ERROR at teardown of test_chunk_bwd_dv[gateless-exact-fp16] __________
+
+request = <SubRequest 'poison_torch_memory' for <Function test_chunk_bwd_dv[gateless-exact-fp16]>>
+
+    @pytest.fixture(scope="function", autouse=True)
+    def poison_torch_memory(request):
+        # guard operator/module tests and the CP tests moved from them
+        path = str(request.node.fspath)
+        cp_poisoned = any(path.endswith(f'tests/cp/{name}') for name in ('test_intracard.py', 'test_graph.py'))
+        if 'tests/ops/' not in path and 'tests/modules/' not in path and not cp_poisoned:
+            yield
+            return
+    
+        with patch('torch.empty', new=_guarded_empty), \
+                patch('torch.empty_like', new=_guarded_empty_like), \
+                patch('torch.Tensor.new_empty', new=_guarded_new_empty):
+            yield
+            if hasattr(device_torch_lib, 'synchronize') and device_torch_lib.is_available():
+>               device_torch_lib.synchronize()
+
+tests/conftest.py:198: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+device = None
+
+    def synchronize(device=None):
+        r"""Waits for all kernels in all streams on a NPU device to complete.
+    
+        Arguments:
+            device (torch.device or int, optional): device for which to synchronize.
+                It uses the current device, given by :func:`~torch_npu.npu.current_device`,
+                if :attr:`device` is ``None`` (default).
+        """
+        torch_npu.npu._lazy_init()
+        with torch_npu.npu.device(device):
+>           return torch_npu._C._npu_synchronize()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           RuntimeError: npuSynchronizeDevice:../torch_npu/csrc/core/npu/NPUStream.cpp:714 NPU function error: AclrtSynchronizeDeviceWithTimeout, error code is 507015
+E           [ERROR] 2026-12-18-05:51:58 (PID:66097, Device:0, RankID:-1) ERR00100 PTA call acl api failed
+E           [Error]: The aicore execution is abnormal. 
+E                   Rectify the fault based on the error information in the ascend log.
+E           EE9999: Inner Error!
+E           EE9999[PID: 66097] 2026-12-18-05:51:58.864.521 (EE9999):  rtDeviceSynchronizeWithTimeout execution failed, reason=aicore exception[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:69]
+E           TraceBack (most recent call last):
+
+../env-ci/lib/python3.12/site-packages/torch_npu/npu/utils.py:75: RuntimeError
+----------------------------- Captured stderr call -----------------------------
+[W1218 05:51:58.479435810 CopyKernelOpApi.cpp:95] Warning: EE9999: Inner Error!
+EE9999[PID: 66097] 2026-12-18-05:51:58.845.737 (EE9999):  rtStreamSynchronize execution failed, reason=aicore exception[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:69]
+TraceBack (most recent call last):
+ (function copy_between_host_and_device_opapi)
+__________ ERROR at teardown of test_chunk_bwd_dv[gamma-one-key-tile] __________
+
+request = <SubRequest 'poison_torch_memory' for <Function test_chunk_bwd_dv[gamma-one-key-tile]>>
+
+    @pytest.fixture(scope="function", autouse=True)
+    def poison_torch_memory(request):
+        # guard operator/module tests and the CP tests moved from them
+        path = str(request.node.fspath)
+        cp_poisoned = any(path.endswith(f'tests/cp/{name}') for name in ('test_intracard.py', 'test_graph.py'))
+        if 'tests/ops/' not in path and 'tests/modules/' not in path and not cp_poisoned:
+            yield
+            return
+    
+        with patch('torch.empty', new=_guarded_empty), \
+                patch('torch.empty_like', new=_guarded_empty_like), \
+                patch('torch.Tensor.new_empty', new=_guarded_new_empty):
+            yield
+            if hasattr(device_torch_lib, 'synchronize') and device_torch_lib.is_available():
+>               device_torch_lib.synchronize()
+
+tests/conftest.py:198: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+device = None
+
+    def synchronize(device=None):
+        r"""Waits for all kernels in all streams on a NPU device to complete.
+    
+        Arguments:
+            device (torch.device or int, optional): device for which to synchronize.
+                It uses the current device, given by :func:`~torch_npu.npu.current_device`,
+                if :attr:`device` is ``None`` (default).
+        """
+        torch_npu.npu._lazy_init()
+        with torch_npu.npu.device(device):
+>           return torch_npu._C._npu_synchronize()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           RuntimeError: npuSynchronizeDevice:../torch_npu/csrc/core/npu/NPUStream.cpp:714 NPU function error: AclrtSynchronizeDeviceWithTimeout, error code is 507015
+E           [ERROR] 2026-12-18-05:51:58 (PID:66097, Device:0, RankID:-1) ERR00100 PTA call acl api failed
+E           [Error]: The aicore execution is abnormal. 
+E                   Rectify the fault based on the error information in the ascend log.
+E           EE9999: Inner Error!
+E           EE9999[PID: 66097] 2026-12-18-05:51:58.918.980 (EE9999):  rtDeviceSynchronizeWithTimeout execution failed, reason=aicore exception[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:69]
+E           TraceBack (most recent call last):
+
+../env-ci/lib/python3.12/site-packages/torch_npu/npu/utils.py:75: RuntimeError
+----------------------------- Captured stderr call -----------------------------
+[W1218 05:51:58.534338210 CopyKernelOpApi.cpp:95] Warning: EE9999: Inner Error!
+EE9999[PID: 66097] 2026-12-18-05:51:58.900.929 (EE9999):  rtStreamSynchronize execution failed, reason=aicore exception[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:69]
+TraceBack (most recent call last):
+ (function copy_between_host_and_device_opapi)
+__________ ERROR at teardown of test_chunk_bwd_dv[gamma-partial-key] ___________
+
+request = <SubRequest 'poison_torch_memory' for <Function test_chunk_bwd_dv[gamma-partial-key]>>
+
+    @pytest.fixture(scope="function", autouse=True)
+    def poison_torch_memory(request):
+        # guard operator/module tests and the CP tests moved from them
+        path = str(request.node.fspath)
+        cp_poisoned = any(path.endswith(f'tests/cp/{name}') for name in ('test_intracard.py', 'test_graph.py'))
+        if 'tests/ops/' not in path and 'tests/modules/' not in path and not cp_poisoned:
+            yield
+            return
+    
+        with patch('torch.empty', new=_guarded_empty), \
+                patch('torch.empty_like', new=_guarded_empty_like), \
+                patch('torch.Tensor.new_empty', new=_guarded_new_empty):
+            yield
+            if hasattr(device_torch_lib, 'synchronize') and device_torch_lib.is_available():
+>               device_torch_lib.synchronize()
+
+tests/conftest.py:198: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+device = None
+
+    def synchronize(device=None):
+        r"""Waits for all kernels in all streams on a NPU device to complete.
+    
+        Arguments:
+            device (torch.device or int, optional): device for which to synchronize.
+                It uses the current device, given by :func:`~torch_npu.npu.current_device`,
+                if :attr:`device` is ``None`` (default).
+        """
+        torch_npu.npu._lazy_init()
+        with torch_npu.npu.device(device):
+>           return torch_npu._C._npu_synchronize()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           RuntimeError: npuSynchronizeDevice:../torch_npu/csrc/core/npu/NPUStream.cpp:714 NPU function error: AclrtSynchronizeDeviceWithTimeout, error code is 507015
+E           [ERROR] 2026-12-18-05:51:58 (PID:66097, Device:0, RankID:-1) ERR00100 PTA call acl api failed
+E           [Error]: The aicore execution is abnormal. 
+E                   Rectify the fault based on the error information in the ascend log.
+E           EE9999: Inner Error!
+E           EE9999[PID: 66097] 2026-12-18-05:51:58.974.662 (EE9999):  rtDeviceSynchronizeWithTimeout execution failed, reason=aicore exception[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:69]
+E           TraceBack (most recent call last):
+
+../env-ci/lib/python3.12/site-packages/torch_npu/npu/utils.py:75: RuntimeError
+----------------------------- Captured stderr call -----------------------------
+[W1218 05:51:58.589955260 CopyKernelOpApi.cpp:95] Warning: EE9999: Inner Error!
+EE9999[PID: 66097] 2026-12-18-05:51:58.956.479 (EE9999):  rtStreamSynchronize execution failed, reason=aicore exception[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:69]
+TraceBack (most recent call last):
+ (function copy_between_host_and_device_opapi)
+_________ ERROR at teardown of test_chunk_bwd_dv[dense-launch-chunks] __________
+
+request = <SubRequest 'poison_torch_memory' for <Function test_chunk_bwd_dv[dense-launch-chunks]>>
+
+    @pytest.fixture(scope="function", autouse=True)
+    def poison_torch_memory(request):
+        # guard operator/module tests and the CP tests moved from them
+        path = str(request.node.fspath)
+        cp_poisoned = any(path.endswith(f'tests/cp/{name}') for name in ('test_intracard.py', 'test_graph.py'))
+        if 'tests/ops/' not in path and 'tests/modules/' not in path and not cp_poisoned:
+            yield
+            return
+    
+        with patch('torch.empty', new=_guarded_empty), \
+                patch('torch.empty_like', new=_guarded_empty_like), \
+                patch('torch.Tensor.new_empty', new=_guarded_new_empty):
+            yield
+            if hasattr(device_torch_lib, 'synchronize') and device_torch_lib.is_available():
+>               device_torch_lib.synchronize()
+
+tests/conftest.py:198: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+device = None
+
+    def synchronize(device=None):
+        r"""Waits for all kernels in all streams on a NPU device to complete.
+    
+        Arguments:
+            device (torch.device or int, optional): device for which to synchronize.
+                It uses the current device, given by :func:`~torch_npu.npu.current_device`,
+                if :attr:`device` is ``None`` (default).
+        """
+        torch_npu.npu._lazy_init()
+        with torch_npu.npu.device(device):
+>           return torch_npu._C._npu_synchronize()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           RuntimeError: npuSynchronizeDevice:../torch_npu/csrc/core/npu/NPUStream.cpp:714 NPU function error: AclrtSynchronizeDeviceWithTimeout, error code is 507015
+E           [ERROR] 2026-12-18-05:52:01 (PID:66097, Device:0, RankID:-1) ERR00100 PTA call acl api failed
+E           [Error]: The aicore execution is abnormal. 
+E                   Rectify the fault based on the error information in the ascend log.
+E           EE9999: Inner Error!
+E           EE9999[PID: 66097] 2026-12-18-05:52:01.940.038 (EE9999):  rtDeviceSynchronizeWithTimeout execution failed, reason=aicore exception[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:69]
+E           TraceBack (most recent call last):
+
+../env-ci/lib/python3.12/site-packages/torch_npu/npu/utils.py:75: RuntimeError
+----------------------------- Captured stderr call -----------------------------
+[W1218 05:52:01.551963260 CopyKernelOpApi.cpp:95] Warning: EE9999: Inner Error!
+EE9999[PID: 66097] 2026-12-18-05:52:01.909.950 (EE9999):  rtStreamSynchronize execution failed, reason=aicore exception[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:69]
+TraceBack (most recent call last):
+ (function copy_between_host_and_device_opapi)
+_________ ERROR at teardown of test_chunk_bwd_dv[packed-launch-chunks] _________
+
+request = <SubRequest 'poison_torch_memory' for <Function test_chunk_bwd_dv[packed-launch-chunks]>>
+
+    @pytest.fixture(scope="function", autouse=True)
+    def poison_torch_memory(request):
+        # guard operator/module tests and the CP tests moved from them
+        path = str(request.node.fspath)
+        cp_poisoned = any(path.endswith(f'tests/cp/{name}') for name in ('test_intracard.py', 'test_graph.py'))
+        if 'tests/ops/' not in path and 'tests/modules/' not in path and not cp_poisoned:
+            yield
+            return
+    
+        with patch('torch.empty', new=_guarded_empty), \
+                patch('torch.empty_like', new=_guarded_empty_like), \
+                patch('torch.Tensor.new_empty', new=_guarded_new_empty):
+            yield
+            if hasattr(device_torch_lib, 'synchronize') and device_torch_lib.is_available():
+>               device_torch_lib.synchronize()
+
+tests/conftest.py:198: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+device = None
+
+    def synchronize(device=None):
+        r"""Waits for all kernels in all streams on a NPU device to complete.
+    
+        Arguments:
+            device (torch.device or int, optional): device for which to synchronize.
+                It uses the current device, given by :func:`~torch_npu.npu.current_device`,
+                if :attr:`device` is ``None`` (default).
+        """
+        torch_npu.npu._lazy_init()
+        with torch_npu.npu.device(device):
+>           return torch_npu._C._npu_synchronize()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           RuntimeError: npuSynchronizeDevice:../torch_npu/csrc/core/npu/NPUStream.cpp:714 NPU function error: AclrtSynchronizeDeviceWithTimeout, error code is 507015
+E           [ERROR] 2026-12-18-05:52:03 (PID:66097, Device:0, RankID:-1) ERR00100 PTA call acl api failed
+E           [Error]: The aicore execution is abnormal. 
+E                   Rectify the fault based on the error information in the ascend log.
+E           EE9999: Inner Error!
+E           EE9999[PID: 66097] 2026-12-18-05:52:03.705.018 (EE9999):  rtDeviceSynchronizeWithTimeout execution failed, reason=aicore exception[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:69]
+E           TraceBack (most recent call last):
+
+../env-ci/lib/python3.12/site-packages/torch_npu/npu/utils.py:75: RuntimeError
+----------------------------- Captured stderr call -----------------------------
+[W1218 05:52:03.318781880 CopyKernelOpApi.cpp:95] Warning: EE9999: Inner Error!
+EE9999[PID: 66097] 2026-12-18-05:52:03.680.735 (EE9999):  rtStreamSynchronize execution failed, reason=aicore exception[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:69]
+TraceBack (most recent call last):
+ (function copy_between_host_and_device_opapi)
+________ ERROR at teardown of test_chunk_stages[dense-fp16-tail-vfirst] ________
+
+request = <SubRequest 'poison_torch_memory' for <Function test_chunk_stages[dense-fp16-tail-vfirst]>>
+
+    @pytest.fixture(scope="function", autouse=True)
+    def poison_torch_memory(request):
+        # guard operator/module tests and the CP tests moved from them
+        path = str(request.node.fspath)
+        cp_poisoned = any(path.endswith(f'tests/cp/{name}') for name in ('test_intracard.py', 'test_graph.py'))
+        if 'tests/ops/' not in path and 'tests/modules/' not in path and not cp_poisoned:
+            yield
+            return
+    
+        with patch('torch.empty', new=_guarded_empty), \
+                patch('torch.empty_like', new=_guarded_empty_like), \
+                patch('torch.Tensor.new_empty', new=_guarded_new_empty):
+            yield
+            if hasattr(device_torch_lib, 'synchronize') and device_torch_lib.is_available():
+>               device_torch_lib.synchronize()
+
+tests/conftest.py:198: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+device = None
+
+    def synchronize(device=None):
+        r"""Waits for all kernels in all streams on a NPU device to complete.
+    
+        Arguments:
+            device (torch.device or int, optional): device for which to synchronize.
+                It uses the current device, given by :func:`~torch_npu.npu.current_device`,
+                if :attr:`device` is ``None`` (default).
+        """
+        torch_npu.npu._lazy_init()
+        with torch_npu.npu.device(device):
+>           return torch_npu._C._npu_synchronize()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           RuntimeError: npuSynchronizeDevice:../torch_npu/csrc/core/npu/NPUStream.cpp:714 NPU function error: AclrtSynchronizeDeviceWithTimeout, error code is 507015
+E           [ERROR] 2026-12-18-05:52:03 (PID:66097, Device:0, RankID:-1) ERR00100 PTA call acl api failed
+E           [Error]: The aicore execution is abnormal. 
+E                   Rectify the fault based on the error information in the ascend log.
+E           EE9999: Inner Error!
+E           EE9999[PID: 66097] 2026-12-18-05:52:03.800.526 (EE9999):  rtDeviceSynchronizeWithTimeout execution failed, reason=aicore exception[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:69]
+E           TraceBack (most recent call last):
+
+../env-ci/lib/python3.12/site-packages/torch_npu/npu/utils.py:75: RuntimeError
+----------------------------- Captured stderr call -----------------------------
+[W1218 05:52:03.374845740 CopyKernelOpApi.cpp:95] Warning: EE9999: Inner Error!
+EE9999[PID: 66097] 2026-12-18-05:52:03.741.402 (EE9999):  rtStreamSynchronize execution failed, reason=aicore exception[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:69]
+TraceBack (most recent call last):
+ (function copy_between_host_and_device_opapi)
+__________ ERROR at teardown of test_chunk_stages[dense-fp32-odd-key] __________
+
+request = <SubRequest 'poison_torch_memory' for <Function test_chunk_stages[dense-fp32-odd-key]>>
+
+    @pytest.fixture(scope="function", autouse=True)
+    def poison_torch_memory(request):
+        # guard operator/module tests and the CP tests moved from them
+        path = str(request.node.fspath)
+        cp_poisoned = any(path.endswith(f'tests/cp/{name}') for name in ('test_intracard.py', 'test_graph.py'))
+        if 'tests/ops/' not in path and 'tests/modules/' not in path and not cp_poisoned:
+            yield
+            return
+    
+        with patch('torch.empty', new=_guarded_empty), \
+                patch('torch.empty_like', new=_guarded_empty_like), \
+                patch('torch.Tensor.new_empty', new=_guarded_new_empty):
+            yield
+            if hasattr(device_torch_lib, 'synchronize') and device_torch_lib.is_available():
+>               device_torch_lib.synchronize()
+
+tests/conftest.py:198: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+device = None
+
+    def synchronize(device=None):
+        r"""Waits for all kernels in all streams on a NPU device to complete.
+    
+        Arguments:
+            device (torch.device or int, optional): device for which to synchronize.
+                It uses the current device, given by :func:`~torch_npu.npu.current_device`,
+                if :attr:`device` is ``None`` (default).
+        """
+        torch_npu.npu._lazy_init()
+        with torch_npu.npu.device(device):
+>           return torch_npu._C._npu_synchronize()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           RuntimeError: npuSynchronizeDevice:../torch_npu/csrc/core/npu/NPUStream.cpp:714 NPU function error: AclrtSynchronizeDeviceWithTimeout, error code is 507015
+E           [ERROR] 2026-12-18-05:52:03 (PID:66097, Device:0, RankID:-1) ERR00100 PTA call acl api failed
+E           [Error]: The aicore execution is abnormal. 
+E                   Rectify the fault based on the error information in the ascend log.
+E           EE9999: Inner Error!
+E           EE9999[PID: 66097] 2026-12-18-05:52:03.884.542 (EE9999):  rtDeviceSynchronizeWithTimeout execution failed, reason=aicore exception[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:69]
+E           TraceBack (most recent call last):
+
+../env-ci/lib/python3.12/site-packages/torch_npu/npu/utils.py:75: RuntimeError
+----------------------------- Captured stderr call -----------------------------
+[W1218 05:52:03.461596600 CopyKernelOpApi.cpp:95] Warning: EE9999: Inner Error!
+EE9999[PID: 66097] 2026-12-18-05:52:03.828.239 (EE9999):  rtStreamSynchronize execution failed, reason=aicore exception[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:69]
+TraceBack (most recent call last):
+ (function copy_between_host_and_device_opapi)
+________ ERROR at teardown of test_chunk_stages[packed-fp16-subchunks] _________
+
+request = <SubRequest 'poison_torch_memory' for <Function test_chunk_stages[packed-fp16-subchunks]>>
+
+    @pytest.fixture(scope="function", autouse=True)
+    def poison_torch_memory(request):
+        # guard operator/module tests and the CP tests moved from them
+        path = str(request.node.fspath)
+        cp_poisoned = any(path.endswith(f'tests/cp/{name}') for name in ('test_intracard.py', 'test_graph.py'))
+        if 'tests/ops/' not in path and 'tests/modules/' not in path and not cp_poisoned:
+            yield
+            return
+    
+        with patch('torch.empty', new=_guarded_empty), \
+                patch('torch.empty_like', new=_guarded_empty_like), \
+                patch('torch.Tensor.new_empty', new=_guarded_new_empty):
+            yield
+            if hasattr(device_torch_lib, 'synchronize') and device_torch_lib.is_available():
+>               device_torch_lib.synchronize()
+
+tests/conftest.py:198: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+device = None
+
+    def synchronize(device=None):
+        r"""Waits for all kernels in all streams on a NPU device to complete.
+    
+        Arguments:
+            device (torch.device or int, optional): device for which to synchronize.
+                It uses the current device, given by :func:`~torch_npu.npu.current_device`,
+                if :attr:`device` is ``None`` (default).
+        """
+        torch_npu.npu._lazy_init()
+        with torch_npu.npu.device(device):
+>           return torch_npu._C._npu_synchronize()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           RuntimeError: npuSynchronizeDevice:../torch_npu/csrc/core/npu/NPUStream.cpp:714 NPU function error: AclrtSynchronizeDeviceWithTimeout, error code is 507015
+E           [ERROR] 2026-12-18-05:52:03 (PID:66097, Device:0, RankID:-1) ERR00100 PTA call acl api failed
+E           [Error]: The aicore execution is abnormal. 
+E                   Rectify the fault based on the error information in the ascend log.
+E           EE9999: Inner Error!
+E           EE9999[PID: 66097] 2026-12-18-05:52:03.967.306 (EE9999):  rtDeviceSynchronizeWithTimeout execution failed, reason=aicore exception[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:69]
+E           TraceBack (most recent call last):
+
+../env-ci/lib/python3.12/site-packages/torch_npu/npu/utils.py:75: RuntimeError
+----------------------------- Captured stderr call -----------------------------
+[W1218 05:52:03.544082230 CopyKernelOpApi.cpp:95] Warning: EE9999: Inner Error!
+EE9999[PID: 66097] 2026-12-18-05:52:03.910.820 (EE9999):  rtStreamSynchronize execution failed, reason=aicore exception[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:69]
+TraceBack (most recent call last):
+ (function copy_between_host_and_device_opapi)
+______ ERROR at teardown of test_chunk_stages[dense-fp32-one-token-tail] _______
+
+request = <SubRequest 'poison_torch_memory' for <Function test_chunk_stages[dense-fp32-one-token-tail]>>
+
+    @pytest.fixture(scope="function", autouse=True)
+    def poison_torch_memory(request):
+        # guard operator/module tests and the CP tests moved from them
+        path = str(request.node.fspath)
+        cp_poisoned = any(path.endswith(f'tests/cp/{name}') for name in ('test_intracard.py', 'test_graph.py'))
+        if 'tests/ops/' not in path and 'tests/modules/' not in path and not cp_poisoned:
+            yield
+            return
+    
+        with patch('torch.empty', new=_guarded_empty), \
+                patch('torch.empty_like', new=_guarded_empty_like), \
+                patch('torch.Tensor.new_empty', new=_guarded_new_empty):
+            yield
+            if hasattr(device_torch_lib, 'synchronize') and device_torch_lib.is_available():
+>               device_torch_lib.synchronize()
+
+tests/conftest.py:198: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+device = None
+
+    def synchronize(device=None):
+        r"""Waits for all kernels in all streams on a NPU device to complete.
+    
+        Arguments:
+            device (torch.device or int, optional): device for which to synchronize.
+                It uses the current device, given by :func:`~torch_npu.npu.current_device`,
+                if :attr:`device` is ``None`` (default).
+        """
+        torch_npu.npu._lazy_init()
+        with torch_npu.npu.device(device):
+>           return torch_npu._C._npu_synchronize()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           RuntimeError: npuSynchronizeDevice:../torch_npu/csrc/core/npu/NPUStream.cpp:714 NPU function error: AclrtSynchronizeDeviceWithTimeout, error code is 507015
+E           [ERROR] 2026-12-18-05:52:04 (PID:66097, Device:0, RankID:-1) ERR00100 PTA call acl api failed
+E           [Error]: The aicore execution is abnormal. 
+E                   Rectify the fault based on the error information in the ascend log.
+E           EE9999: Inner Error!
+E           EE9999[PID: 66097] 2026-12-18-05:52:04.048.946 (EE9999):  rtDeviceSynchronizeWithTimeout execution failed, reason=aicore exception[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:69]
+E           TraceBack (most recent call last):
+
+../env-ci/lib/python3.12/site-packages/torch_npu/npu/utils.py:75: RuntimeError
+----------------------------- Captured stderr call -----------------------------
+[W1218 05:52:03.625941950 CopyKernelOpApi.cpp:95] Warning: EE9999: Inner Error!
+EE9999[PID: 66097] 2026-12-18-05:52:03.992.708 (EE9999):  rtStreamSynchronize execution failed, reason=aicore exception[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:69]
+TraceBack (most recent call last):
+ (function copy_between_host_and_device_opapi)
+_____ ERROR at teardown of test_chunk_stages[dense-fp16-multi-chunk-tail] ______
+
+request = <SubRequest 'poison_torch_memory' for <Function test_chunk_stages[dense-fp16-multi-chunk-tail]>>
+
+    @pytest.fixture(scope="function", autouse=True)
+    def poison_torch_memory(request):
+        # guard operator/module tests and the CP tests moved from them
+        path = str(request.node.fspath)
+        cp_poisoned = any(path.endswith(f'tests/cp/{name}') for name in ('test_intracard.py', 'test_graph.py'))
+        if 'tests/ops/' not in path and 'tests/modules/' not in path and not cp_poisoned:
+            yield
+            return
+    
+        with patch('torch.empty', new=_guarded_empty), \
+                patch('torch.empty_like', new=_guarded_empty_like), \
+                patch('torch.Tensor.new_empty', new=_guarded_new_empty):
+            yield
+            if hasattr(device_torch_lib, 'synchronize') and device_torch_lib.is_available():
+>               device_torch_lib.synchronize()
+
+tests/conftest.py:198: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+device = None
+
+    def synchronize(device=None):
+        r"""Waits for all kernels in all streams on a NPU device to complete.
+    
+        Arguments:
+            device (torch.device or int, optional): device for which to synchronize.
+                It uses the current device, given by :func:`~torch_npu.npu.current_device`,
+                if :attr:`device` is ``None`` (default).
+        """
+        torch_npu.npu._lazy_init()
+        with torch_npu.npu.device(device):
+>           return torch_npu._C._npu_synchronize()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           RuntimeError: npuSynchronizeDevice:../torch_npu/csrc/core/npu/NPUStream.cpp:714 NPU function error: AclrtSynchronizeDeviceWithTimeout, error code is 507015
+E           [ERROR] 2026-12-18-05:52:04 (PID:66097, Device:0, RankID:-1) ERR00100 PTA call acl api failed
+E           [Error]: The aicore execution is abnormal. 
+E                   Rectify the fault based on the error information in the ascend log.
+E           EE9999: Inner Error!
+E           EE9999[PID: 66097] 2026-12-18-05:52:04.134.658 (EE9999):  rtDeviceSynchronizeWithTimeout execution failed, reason=aicore exception[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:69]
+E           TraceBack (most recent call last):
+
+../env-ci/lib/python3.12/site-packages/torch_npu/npu/utils.py:75: RuntimeError
+----------------------------- Captured stderr call -----------------------------
+[W1218 05:52:04.708836140 CopyKernelOpApi.cpp:95] Warning: EE9999: Inner Error!
+EE9999[PID: 66097] 2026-12-18-05:52:04.075.122 (EE9999):  rtStreamSynchronize execution failed, reason=aicore exception[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:69]
+TraceBack (most recent call last):
+ (function copy_between_host_and_device_opapi)
+=================================== FAILURES ===================================
+___________________ test_chunk_bwd_dv[gateless-odd-features] ___________________
+
+dtype = torch.float32, T = 65, K = 33, V = 35, BT = 16, gate = 'none'
+vfirst = False, packed = False
+
+    @pytest.mark.skipif(not IS_NPU, reason='Ascend common dv regression')
+    @pytest.mark.parametrize('dtype,T,K,V,BT,gate,vfirst,packed', [
+        (torch.float16, 64, 64, 64, 32, 'gamma', False, False),
+        (torch.float32, 63, 64, 64, 64, 'gamma', False, False),
+        (torch.float16, 500, 60, 60, 64, 'gamma', False, False),
+        (torch.float16, 65, 48, 60, 32, 'time', True, False),
+        (torch.float32, 65, 33, 35, 16, 'none', False, False),
+        (torch.bfloat16, 65, 64, 48, 64, 'gamma', True, False),
+        (torch.float32, 65, 33, 35, 32, 'time', True, True),
+        (torch.float16, 65, 48, 60, 64, 'gamma', False, True),
+        (torch.float16, 64, 64, 64, 32, 'time', False, False),
+        (torch.float16, 64, 64, 64, 32, 'none', False, False),
+        (torch.float16, 64, 32, 64, 32, 'gamma', False, False),
+        (torch.float16, 64, 48, 60, 32, 'gamma', False, False),
+        (torch.float16, 16385, 64, 64, 32, 'gamma', False, False),
+        (torch.float16, 32769, 48, 60, 64, 'gamma', False, True),
+    ], ids=[
+        'gamma-exact-fp16',
+        'gamma-tail-fp32',
+        'gamma-long-partial-features',
+        'time-tail-vfirst',
+        'gateless-odd-features',
+        'gamma-bf16-vfirst',
+        'packed-time-empty-sequence',
+        'packed-gamma-tail',
+        'time-exact-fp16',
+        'gateless-exact-fp16',
+        'gamma-one-key-tile',
+        'gamma-partial-key',
+        'dense-launch-chunks',
+        'packed-launch-chunks',
+    ])
+    def test_chunk_bwd_dv(dtype, T, K, V, BT, gate, vfirst, packed):
+        torch.manual_seed(42)
+        B, H, HV = (1 if packed else 2), 2, 4
+        offsets = [0, 0, 1, 17, T] if packed else list(range(0, (B + 1) * T, T))
+        chunks = [(b, i, min(i + BT, end)) for b, (start, end) in enumerate(zip(offsets, offsets[1:]))
+                  for i in range(start, end, BT)]
+        q = torch.randn(B, T, H, K, dtype=dtype) * 0.2
+        k = torch.randn_like(q) * 0.2
+        do = torch.randn(B, T, HV, V, dtype=dtype) * 0.2
+        dh = torch.randn(1, len(chunks), HV, K, V) * 0.2
+        gamma = -torch.arange(1, HV + 1).float() / 64
+        g = torch.zeros(B * T, HV)
+        expected = torch.empty(B * T, HV, V)
+        qf, kf, dof = (x.reshape(B * T, x.shape[-2], x.shape[-1]).float() for x in (q, k, do))
+        for ci, (_, start, end) in enumerate(chunks):
+            n = end - start
+            local_g = torch.zeros(n, HV)
+            if gate == 'gamma':
+                local_g = torch.arange(1, n + 1).float()[:, None] * gamma
+            elif gate == 'time':
+                local_g = (-torch.rand(n, HV) * 0.1).cumsum(0)
+            g[start:end] = local_g
+            for h in range(HV):
+                kh, qh = kf[start:end, h // 2], qf[start:end, h // 2]
+                a = (kh @ qh.T) * (local_g[:, h][None, :] - local_g[:, h][:, None]).exp2()
+                a = (a.triu() / math.sqrt(K)).to(dtype).float()
+                inter = (kh @ dh[0, ci, h].to(dtype).float()) * (local_g[-1, h] - local_g[:, h]).exp2()[:, None]
+                expected[start:end, h] = a @ dof[start:end, h] + inter
+        dh = dh.reshape(B, -1, HV, K, V)
+        if vfirst:
+            dh = dh.transpose(-1, -2).contiguous()
+        inputs = [_with_poisoned_tail(x) for x in (q, k, do, dh)]
+        g_input = _with_poisoned_tail(g.reshape(B, T, HV)) if gate == 'time' else None
+        gamma_input = gamma.npu() if gate == 'gamma' else None
+        saved = [x.clone() for x in inputs]
+        actual = chunk_bwd_dv(
+            q=inputs[0], k=inputs[1], do=inputs[2], dh=inputs[3],
+            g=g_input,
+            g_gamma=gamma_input,
+            state_v_first=vfirst, chunk_size=BT,
+            cu_seqlens=torch.tensor(offsets, dtype=torch.int32, device='npu') if packed else None,
+        )
+>       assert torch.isfinite(actual).all()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: operator():../torch_npu/csrc/aten/common/LocalScalarDenseNpu.cpp:23 NPU function error: c10_npu::acl::AclrtSynchronizeStreamWithTimeout(copy_stream), error code is 507015
+E       [ERROR] 2026-12-18-05:51:58 (PID:66097, Device:0, RankID:-1) ERR00100 PTA call acl api failed
+E       [Error]: The aicore execution is abnormal. 
+E               Rectify the fault based on the error information in the ascend log.
+E       EZ9999: Inner Error!
+E       EZ9999[PID: 66097] 2026-12-18-05:51:58.508.171 (EZ9999):  The error from device(chipId:0, dieId:0), serial number is 232, there is an exception of fftsplus aivector error, core id is 1, error code = 0, dump info: pc start: 0x1240003f9a50, current: 0x1240003f9e48, vec error info: 0xe800000031, mte error info: 0xe70600002a, ifu error info: 0x1000000000000, ccu error info: 0xf800041, cube error info: 0, biu error info: 0, aic error mask: 0x6500020bd00028c, para base: 0x12c100000080, aic cond: 0.
+E       The extend info: errcode:(0, 0x800, 0) errorStr: The UB address accessed by the VEC instruction is not aligned. fixp_error0 info: 0x600002a, fixp_error1 info: 0xe7, fsmId:0, tslot:7, thread:0, ctxid:0, blk:3, sublk:0, subErrType:4.
+E       For details, see the troubleshooting document on the Ascend official website. Search for the keyword "AI Core Error".[FUNC:PrintCoreInfo][FILE:device_error_core_proc.cc][LINE:1060]
+E       TraceBack (most recent call last):
+E              An error occurred in the kernel task, retCode=0x26, [aicore exception].[FUNC:PreCheckTaskErr][FILE:davinci_kernel_task.cc][LINE:1262]
+E              rtStreamSynchronizeWithTimeout execution failed, reason=aicore exception[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:69]
+
+tests/ops/common/test_chunk_o.py:98: RuntimeError
+_____________________ test_chunk_bwd_dv[gamma-bf16-vfirst] _____________________
+
+dtype = torch.bfloat16, T = 65, K = 64, V = 48, BT = 64, gate = 'gamma'
+vfirst = True, packed = False
+
+    @pytest.mark.skipif(not IS_NPU, reason='Ascend common dv regression')
+    @pytest.mark.parametrize('dtype,T,K,V,BT,gate,vfirst,packed', [
+        (torch.float16, 64, 64, 64, 32, 'gamma', False, False),
+        (torch.float32, 63, 64, 64, 64, 'gamma', False, False),
+        (torch.float16, 500, 60, 60, 64, 'gamma', False, False),
+        (torch.float16, 65, 48, 60, 32, 'time', True, False),
+        (torch.float32, 65, 33, 35, 16, 'none', False, False),
+        (torch.bfloat16, 65, 64, 48, 64, 'gamma', True, False),
+        (torch.float32, 65, 33, 35, 32, 'time', True, True),
+        (torch.float16, 65, 48, 60, 64, 'gamma', False, True),
+        (torch.float16, 64, 64, 64, 32, 'time', False, False),
+        (torch.float16, 64, 64, 64, 32, 'none', False, False),
+        (torch.float16, 64, 32, 64, 32, 'gamma', False, False),
+        (torch.float16, 64, 48, 60, 32, 'gamma', False, False),
+        (torch.float16, 16385, 64, 64, 32, 'gamma', False, False),
+        (torch.float16, 32769, 48, 60, 64, 'gamma', False, True),
+    ], ids=[
+        'gamma-exact-fp16',
+        'gamma-tail-fp32',
+        'gamma-long-partial-features',
+        'time-tail-vfirst',
+        'gateless-odd-features',
+        'gamma-bf16-vfirst',
+        'packed-time-empty-sequence',
+        'packed-gamma-tail',
+        'time-exact-fp16',
+        'gateless-exact-fp16',
+        'gamma-one-key-tile',
+        'gamma-partial-key',
+        'dense-launch-chunks',
+        'packed-launch-chunks',
+    ])
+    def test_chunk_bwd_dv(dtype, T, K, V, BT, gate, vfirst, packed):
+        torch.manual_seed(42)
+        B, H, HV = (1 if packed else 2), 2, 4
+        offsets = [0, 0, 1, 17, T] if packed else list(range(0, (B + 1) * T, T))
+        chunks = [(b, i, min(i + BT, end)) for b, (start, end) in enumerate(zip(offsets, offsets[1:]))
+                  for i in range(start, end, BT)]
+        q = torch.randn(B, T, H, K, dtype=dtype) * 0.2
+        k = torch.randn_like(q) * 0.2
+        do = torch.randn(B, T, HV, V, dtype=dtype) * 0.2
+        dh = torch.randn(1, len(chunks), HV, K, V) * 0.2
+        gamma = -torch.arange(1, HV + 1).float() / 64
+        g = torch.zeros(B * T, HV)
+        expected = torch.empty(B * T, HV, V)
+        qf, kf, dof = (x.reshape(B * T, x.shape[-2], x.shape[-1]).float() for x in (q, k, do))
+        for ci, (_, start, end) in enumerate(chunks):
+            n = end - start
+            local_g = torch.zeros(n, HV)
+            if gate == 'gamma':
+                local_g = torch.arange(1, n + 1).float()[:, None] * gamma
+            elif gate == 'time':
+                local_g = (-torch.rand(n, HV) * 0.1).cumsum(0)
+            g[start:end] = local_g
+            for h in range(HV):
+                kh, qh = kf[start:end, h // 2], qf[start:end, h // 2]
+                a = (kh @ qh.T) * (local_g[:, h][None, :] - local_g[:, h][:, None]).exp2()
+                a = (a.triu() / math.sqrt(K)).to(dtype).float()
+                inter = (kh @ dh[0, ci, h].to(dtype).float()) * (local_g[-1, h] - local_g[:, h]).exp2()[:, None]
+                expected[start:end, h] = a @ dof[start:end, h] + inter
+        dh = dh.reshape(B, -1, HV, K, V)
+        if vfirst:
+            dh = dh.transpose(-1, -2).contiguous()
+>       inputs = [_with_poisoned_tail(x) for x in (q, k, do, dh)]
+                  ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/ops/common/test_chunk_o.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+x = tensor([[[[-1.6211e-01, -3.0664e-01,  8.1055e-02,  ..., -2.9053e-02,
+            6.4941e-02,  4.7852e-01],
+          [...3.8330e-02, -1.3477e-01, -6.2988e-02,  ...,  5.6250e-01,
+            1.4648e-01,  2.2461e-01]]]], dtype=torch.bfloat16)
+
+    def _with_poisoned_tail(x):
+        storage = torch.full((x.numel() + 8192,), float('nan'), dtype=x.dtype, device='npu')
+        logical = storage[:x.numel()].view(x.shape)
+>       logical.copy_(x)
+E       RuntimeError: The Inner error is reported as above. The process exits for this inner error, and the current working operator name is aclnnInplaceFillScalar.
+E       Since the operator is called asynchronously, the stacktrace may be inaccurate. If you want to get the accurate stacktrace, please set the environment variable ASCEND_LAUNCH_BLOCKING=1.
+E       Note: ASCEND_LAUNCH_BLOCKING=1 will force ops to run in synchronous mode, resulting in performance degradation. Please unset ASCEND_LAUNCH_BLOCKING in time after debugging.
+E       [ERROR] 2026-12-18-05:51:58 (PID:66097, Device:0, RankID:-1) ERR00100 PTA call acl api failed.
+
+tests/ops/common/test_chunk_o.py:20: RuntimeError
+----------------------------- Captured stderr call -----------------------------
+[E1218 05:51:58.260805940 OpParamMaker.cpp:616] operator():../third_party/op-plugin/op_plugin/ops/opapi/FillKernelNpuOpApi.cpp:25 NPU function error: call aclnnInplaceFillScalar failed, error code is 507015
+[ERROR] 2026-12-18-05:51:58 (PID:66097, Device:0, RankID:-1) ERR00100 PTA call acl api failed
+[Error]: The aicore execution is abnormal. 
+        Rectify the fault based on the error information in the ascend log.
+[PID: 66097] 2026-12-18-05:51:58.626.793 AclNN_Runtime_Error(EZ9903): aclrtLaunchKernelWithHostArgs failed, return: 507015
+        Solution: In this scenario, collect the plog when the fault occurs and locate the fault based on the plog.
+TraceBack (most recent call last):
+        Failed to submit kernel task, retCode=0x7150026.[FUNC:InternalLaunchKernelSubmit][FILE:aix_stars.cc][LINE:462]
+        kernel launch submit failed.[FUNC:StreamLaunchKernelV2][FILE:aix_stars.cc][LINE:609]
+        rtsLaunchKernelWithHostArgs execution failed, reason=aicore exception[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:69]
+        aclrtLaunchKernelWithHostArgs failed, return: 507015
+        Launch kernel failed.
+        KernelLaunch failed: /usr/local/Ascend/cann-9.1.0/opp/built-in/op_impl/ai_core/tbe//kernel/ascend910b/ops_legacy/fill/Fill_7a67dfcb516b3f2cbade19dab69dbcf0_high_performance.o
+        Kernel Run failed. opType: 4, Fill
+        launch failed for Fill, errno:361001.
+
+Exception raised from operator() at ../third_party/op-plugin/op_plugin/ops/opapi/FillKernelNpuOpApi.cpp:25 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0xc8 (0xffffb02d5978 in /workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #1: c10::detail::torchCheckFail(char const*, char const*, unsigned int, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) + 0xc4 (0xffffb0279adc in /workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #2: <unknown function> + 0x259feac (0xffffa3e5feac in /workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #3: <unknown function> + 0x4da7bfc (0xffffa6667bfc in /workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #4: <unknown function> + 0x1a95dc0 (0xffffa3355dc0 in /workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #5: <unknown function> + 0x1a96dfc (0xffffa3356dfc in /workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #6: <unknown function> + 0x1a94888 (0xffffa3354888 in /workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #7: <unknown function> + 0x7dcd24 (0xffffa16ecd24 in /workspace/gsa-1986-review-20261210/cann-sdk-9.1.0/aarch64-linux/lib64/libhccl.so)
+frame #8: <unknown function> + 0x803c8 (0xffffbdd103c8 in /lib/aarch64-linux-gnu/libc.so.6)
+frame #9: <unknown function> + 0xe9edc (0xffffbdd79edc in /lib/aarch64-linux-gnu/libc.so.6)
+
+________________ test_chunk_bwd_dv[packed-time-empty-sequence] _________________
+
+dtype = torch.float32, T = 65, K = 33, V = 35, BT = 32, gate = 'time'
+vfirst = True, packed = True
+
+    @pytest.mark.skipif(not IS_NPU, reason='Ascend common dv regression')
+    @pytest.mark.parametrize('dtype,T,K,V,BT,gate,vfirst,packed', [
+        (torch.float16, 64, 64, 64, 32, 'gamma', False, False),
+        (torch.float32, 63, 64, 64, 64, 'gamma', False, False),
+        (torch.float16, 500, 60, 60, 64, 'gamma', False, False),
+        (torch.float16, 65, 48, 60, 32, 'time', True, False),
+        (torch.float32, 65, 33, 35, 16, 'none', False, False),
+        (torch.bfloat16, 65, 64, 48, 64, 'gamma', True, False),
+        (torch.float32, 65, 33, 35, 32, 'time', True, True),
+        (torch.float16, 65, 48, 60, 64, 'gamma', False, True),
+        (torch.float16, 64, 64, 64, 32, 'time', False, False),
+        (torch.float16, 64, 64, 64, 32, 'none', False, False),
+        (torch.float16, 64, 32, 64, 32, 'gamma', False, False),
+        (torch.float16, 64, 48, 60, 32, 'gamma', False, False),
+        (torch.float16, 16385, 64, 64, 32, 'gamma', False, False),
+        (torch.float16, 32769, 48, 60, 64, 'gamma', False, True),
+    ], ids=[
+        'gamma-exact-fp16',
+        'gamma-tail-fp32',
+        'gamma-long-partial-features',
+        'time-tail-vfirst',
+        'gateless-odd-features',
+        'gamma-bf16-vfirst',
+        'packed-time-empty-sequence',
+        'packed-gamma-tail',
+        'time-exact-fp16',
+        'gateless-exact-fp16',
+        'gamma-one-key-tile',
+        'gamma-partial-key',
+        'dense-launch-chunks',
+        'packed-launch-chunks',
+    ])
+    def test_chunk_bwd_dv(dtype, T, K, V, BT, gate, vfirst, packed):
+        torch.manual_seed(42)
+        B, H, HV = (1 if packed else 2), 2, 4
+        offsets = [0, 0, 1, 17, T] if packed else list(range(0, (B + 1) * T, T))
+        chunks = [(b, i, min(i + BT, end)) for b, (start, end) in enumerate(zip(offsets, offsets[1:]))
+                  for i in range(start, end, BT)]
+        q = torch.randn(B, T, H, K, dtype=dtype) * 0.2
+        k = torch.randn_like(q) * 0.2
+        do = torch.randn(B, T, HV, V, dtype=dtype) * 0.2
+        dh = torch.randn(1, len(chunks), HV, K, V) * 0.2
+        gamma = -torch.arange(1, HV + 1).float() / 64
+        g = torch.zeros(B * T, HV)
+        expected = torch.empty(B * T, HV, V)
+        qf, kf, dof = (x.reshape(B * T, x.shape[-2], x.shape[-1]).float() for x in (q, k, do))
+        for ci, (_, start, end) in enumerate(chunks):
+            n = end - start
+            local_g = torch.zeros(n, HV)
+            if gate == 'gamma':
+                local_g = torch.arange(1, n + 1).float()[:, None] * gamma
+            elif gate == 'time':
+                local_g = (-torch.rand(n, HV) * 0.1).cumsum(0)
+            g[start:end] = local_g
+            for h in range(HV):
+                kh, qh = kf[start:end, h // 2], qf[start:end, h // 2]
+                a = (kh @ qh.T) * (local_g[:, h][None, :] - local_g[:, h][:, None]).exp2()
+                a = (a.triu() / math.sqrt(K)).to(dtype).float()
+                inter = (kh @ dh[0, ci, h].to(dtype).float()) * (local_g[-1, h] - local_g[:, h]).exp2()[:, None]
+                expected[start:end, h] = a @ dof[start:end, h] + inter
+        dh = dh.reshape(B, -1, HV, K, V)
+        if vfirst:
+            dh = dh.transpose(-1, -2).contiguous()
+>       inputs = [_with_poisoned_tail(x) for x in (q, k, do, dh)]
+                  ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/ops/common/test_chunk_o.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+x = tensor([[[[ 0.3854,  0.2975,  0.1801,  ..., -0.0503,  0.1720, -0.2769],
+          [-0.1742, -0.0447,  0.3435,  ...,  0..., -0.3955,  ...,  0.0473,  0.1524, -0.1013],
+          [ 0.1499,  0.2136, -0.5273,  ..., -0.0299,  0.2386, -0.1673]]]])
+
+    def _with_poisoned_tail(x):
+        storage = torch.full((x.numel() + 8192,), float('nan'), dtype=x.dtype, device='npu')
+        logical = storage[:x.numel()].view(x.shape)
+>       logical.copy_(x)
+E       RuntimeError: ACL stream synchronize failed, error code:507015
+
+tests/ops/common/test_chunk_o.py:20: RuntimeError
+----------------------------- Captured stderr call -----------------------------
+[W1218 05:51:58.317017150 CopyKernelOpApi.cpp:95] Warning: EE9999: Inner Error!
+EE9999[PID: 66097] 2026-12-18-05:51:58.683.488 (EE9999):  rtStreamSynchronize execution failed, reason=aicore exception[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:69]
+TraceBack (most recent call last):
+ (function copy_between_host_and_device_opapi)
+_____________________ test_chunk_bwd_dv[packed-gamma-tail] _____________________
+
+dtype = torch.float16, T = 65, K = 48, V = 60, BT = 64, gate = 'gamma'
+vfirst = False, packed = True
+
+    @pytest.mark.skipif(not IS_NPU, reason='Ascend common dv regression')
+    @pytest.mark.parametrize('dtype,T,K,V,BT,gate,vfirst,packed', [
+        (torch.float16, 64, 64, 64, 32, 'gamma', False, False),
+        (torch.float32, 63, 64, 64, 64, 'gamma', False, False),
+        (torch.float16, 500, 60, 60, 64, 'gamma', False, False),
+        (torch.float16, 65, 48, 60, 32, 'time', True, False),
+        (torch.float32, 65, 33, 35, 16, 'none', False, False),
+        (torch.bfloat16, 65, 64, 48, 64, 'gamma', True, False),
+        (torch.float32, 65, 33, 35, 32, 'time', True, True),
+        (torch.float16, 65, 48, 60, 64, 'gamma', False, True),
+        (torch.float16, 64, 64, 64, 32, 'time', False, False),
+        (torch.float16, 64, 64, 64, 32, 'none', False, False),
+        (torch.float16, 64, 32, 64, 32, 'gamma', False, False),
+        (torch.float16, 64, 48, 60, 32, 'gamma', False, False),
+        (torch.float16, 16385, 64, 64, 32, 'gamma', False, False),
+        (torch.float16, 32769, 48, 60, 64, 'gamma', False, True),
+    ], ids=[
+        'gamma-exact-fp16',
+        'gamma-tail-fp32',
+        'gamma-long-partial-features',
+        'time-tail-vfirst',
+        'gateless-odd-features',
+        'gamma-bf16-vfirst',
+        'packed-time-empty-sequence',
+        'packed-gamma-tail',
+        'time-exact-fp16',
+        'gateless-exact-fp16',
+        'gamma-one-key-tile',
+        'gamma-partial-key',
+        'dense-launch-chunks',
+        'packed-launch-chunks',
+    ])
+    def test_chunk_bwd_dv(dtype, T, K, V, BT, gate, vfirst, packed):
+        torch.manual_seed(42)
+        B, H, HV = (1 if packed else 2), 2, 4
+        offsets = [0, 0, 1, 17, T] if packed else list(range(0, (B + 1) * T, T))
+        chunks = [(b, i, min(i + BT, end)) for b, (start, end) in enumerate(zip(offsets, offsets[1:]))
+                  for i in range(start, end, BT)]
+        q = torch.randn(B, T, H, K, dtype=dtype) * 0.2
+        k = torch.randn_like(q) * 0.2
+        do = torch.randn(B, T, HV, V, dtype=dtype) * 0.2
+        dh = torch.randn(1, len(chunks), HV, K, V) * 0.2
+        gamma = -torch.arange(1, HV + 1).float() / 64
+        g = torch.zeros(B * T, HV)
+        expected = torch.empty(B * T, HV, V)
+        qf, kf, dof = (x.reshape(B * T, x.shape[-2], x.shape[-1]).float() for x in (q, k, do))
+        for ci, (_, start, end) in enumerate(chunks):
+            n = end - start
+            local_g = torch.zeros(n, HV)
+            if gate == 'gamma':
+                local_g = torch.arange(1, n + 1).float()[:, None] * gamma
+            elif gate == 'time':
+                local_g = (-torch.rand(n, HV) * 0.1).cumsum(0)
+            g[start:end] = local_g
+            for h in range(HV):
+                kh, qh = kf[start:end, h // 2], qf[start:end, h // 2]
+                a = (kh @ qh.T) * (local_g[:, h][None, :] - local_g[:, h][:, None]).exp2()
+                a = (a.triu() / math.sqrt(K)).to(dtype).float()
+                inter = (kh @ dh[0, ci, h].to(dtype).float()) * (local_g[-1, h] - local_g[:, h]).exp2()[:, None]
+                expected[start:end, h] = a @ dof[start:end, h] + inter
+        dh = dh.reshape(B, -1, HV, K, V)
+        if vfirst:
+            dh = dh.transpose(-1, -2).contiguous()
+>       inputs = [_with_poisoned_tail(x) for x in (q, k, do, dh)]
+                  ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/ops/common/test_chunk_o.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+x = tensor([[[[ 7.7393e-02,  2.9419e-01,  2.9373e-02,  ...,  1.7468e-01,
+            5.1270e-02, -9.8267e-02],
+          [...-2.3895e-02,  1.7871e-01, -3.0022e-03,  ...,  1.4844e-01,
+           -1.9798e-03, -2.2876e-01]]]], dtype=torch.float16)
+
+    def _with_poisoned_tail(x):
+        storage = torch.full((x.numel() + 8192,), float('nan'), dtype=x.dtype, device='npu')
+        logical = storage[:x.numel()].view(x.shape)
+>       logical.copy_(x)
+E       RuntimeError: ACL stream synchronize failed, error code:507015
+
+tests/ops/common/test_chunk_o.py:20: RuntimeError
+----------------------------- Captured stderr call -----------------------------
+[W1218 05:51:58.368530620 CopyKernelOpApi.cpp:95] Warning: EE9999: Inner Error!
+EE9999[PID: 66097] 2026-12-18-05:51:58.735.089 (EE9999):  rtStreamSynchronize execution failed, reason=aicore exception[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:69]
+TraceBack (most recent call last):
+ (function copy_between_host_and_device_opapi)
+______________________ test_chunk_bwd_dv[time-exact-fp16] ______________________
+
+dtype = torch.float16, T = 64, K = 64, V = 64, BT = 32, gate = 'time'
+vfirst = False, packed = False
+
+    @pytest.mark.skipif(not IS_NPU, reason='Ascend common dv regression')
+    @pytest.mark.parametrize('dtype,T,K,V,BT,gate,vfirst,packed', [
+        (torch.float16, 64, 64, 64, 32, 'gamma', False, False),
+        (torch.float32, 63, 64, 64, 64, 'gamma', False, False),
+        (torch.float16, 500, 60, 60, 64, 'gamma', False, False),
+        (torch.float16, 65, 48, 60, 32, 'time', True, False),
+        (torch.float32, 65, 33, 35, 16, 'none', False, False),
+        (torch.bfloat16, 65, 64, 48, 64, 'gamma', True, False),
+        (torch.float32, 65, 33, 35, 32, 'time', True, True),
+        (torch.float16, 65, 48, 60, 64, 'gamma', False, True),
+        (torch.float16, 64, 64, 64, 32, 'time', False, False),
+        (torch.float16, 64, 64, 64, 32, 'none', False, False),
+        (torch.float16, 64, 32, 64, 32, 'gamma', False, False),
+        (torch.float16, 64, 48, 60, 32, 'gamma', False, False),
+        (torch.float16, 16385, 64, 64, 32, 'gamma', False, False),
+        (torch.float16, 32769, 48, 60, 64, 'gamma', False, True),
+    ], ids=[
+        'gamma-exact-fp16',
+        'gamma-tail-fp32',
+        'gamma-long-partial-features',
+        'time-tail-vfirst',
+        'gateless-odd-features',
+        'gamma-bf16-vfirst',
+        'packed-time-empty-sequence',
+        'packed-gamma-tail',
+        'time-exact-fp16',
+        'gateless-exact-fp16',
+        'gamma-one-key-tile',
+        'gamma-partial-key',
+        'dense-launch-chunks',
+        'packed-launch-chunks',
+    ])
+    def test_chunk_bwd_dv(dtype, T, K, V, BT, gate, vfirst, packed):
+        torch.manual_seed(42)
+        B, H, HV = (1 if packed else 2), 2, 4
+        offsets = [0, 0, 1, 17, T] if packed else list(range(0, (B + 1) * T, T))
+        chunks = [(b, i, min(i + BT, end)) for b, (start, end) in enumerate(zip(offsets, offsets[1:]))
+                  for i in range(start, end, BT)]
+        q = torch.randn(B, T, H, K, dtype=dtype) * 0.2
+        k = torch.randn_like(q) * 0.2
+        do = torch.randn(B, T, HV, V, dtype=dtype) * 0.2
+        dh = torch.randn(1, len(chunks), HV, K, V) * 0.2
+        gamma = -torch.arange(1, HV + 1).float() / 64
+        g = torch.zeros(B * T, HV)
+        expected = torch.empty(B * T, HV, V)
+        qf, kf, dof = (x.reshape(B * T, x.shape[-2], x.shape[-1]).float() for x in (q, k, do))
+        for ci, (_, start, end) in enumerate(chunks):
+            n = end - start
+            local_g = torch.zeros(n, HV)
+            if gate == 'gamma':
+                local_g = torch.arange(1, n + 1).float()[:, None] * gamma
+            elif gate == 'time':
+                local_g = (-torch.rand(n, HV) * 0.1).cumsum(0)
+            g[start:end] = local_g
+            for h in range(HV):
+                kh, qh = kf[start:end, h // 2], qf[start:end, h // 2]
+                a = (kh @ qh.T) * (local_g[:, h][None, :] - local_g[:, h][:, None]).exp2()
+                a = (a.triu() / math.sqrt(K)).to(dtype).float()
+                inter = (kh @ dh[0, ci, h].to(dtype).float()) * (local_g[-1, h] - local_g[:, h]).exp2()[:, None]
+                expected[start:end, h] = a @ dof[start:end, h] + inter
+        dh = dh.reshape(B, -1, HV, K, V)
+        if vfirst:
+            dh = dh.transpose(-1, -2).contiguous()
+>       inputs = [_with_poisoned_tail(x) for x in (q, k, do, dh)]
+                  ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/ops/common/test_chunk_o.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+x = tensor([[[[ 0.0774,  0.2942,  0.0294,  ...,  0.4199,  0.0212,  0.1487],
+          [-0.0595, -0.1390, -0.0206,  ...,  0....1223, -0.0448],
+          [ 0.0739, -0.0207,  0.0840,  ...,  0.0837, -0.2070, -0.4204]]]],
+       dtype=torch.float16)
+
+    def _with_poisoned_tail(x):
+        storage = torch.full((x.numel() + 8192,), float('nan'), dtype=x.dtype, device='npu')
+        logical = storage[:x.numel()].view(x.shape)
+>       logical.copy_(x)
+E       RuntimeError: ACL stream synchronize failed, error code:507015
+
+tests/ops/common/test_chunk_o.py:20: RuntimeError
+----------------------------- Captured stderr call -----------------------------
+[W1218 05:51:58.423054550 CopyKernelOpApi.cpp:95] Warning: EE9999: Inner Error!
+EE9999[PID: 66097] 2026-12-18-05:51:58.789.684 (EE9999):  rtStreamSynchronize execution failed, reason=aicore exception[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:69]
+TraceBack (most recent call last):
+ (function copy_between_host_and_device_opapi)
+____________________ test_chunk_bwd_dv[gateless-exact-fp16] ____________________
+
+dtype = torch.float16, T = 64, K = 64, V = 64, BT = 32, gate = 'none'
+vfirst = False, packed = False
+
+    @pytest.mark.skipif(not IS_NPU, reason='Ascend common dv regression')
+    @pytest.mark.parametrize('dtype,T,K,V,BT,gate,vfirst,packed', [
+        (torch.float16, 64, 64, 64, 32, 'gamma', False, False),
+        (torch.float32, 63, 64, 64, 64, 'gamma', False, False),
+        (torch.float16, 500, 60, 60, 64, 'gamma', False, False),
+        (torch.float16, 65, 48, 60, 32, 'time', True, False),
+        (torch.float32, 65, 33, 35, 16, 'none', False, False),
+        (torch.bfloat16, 65, 64, 48, 64, 'gamma', True, False),
+        (torch.float32, 65, 33, 35, 32, 'time', True, True),
+        (torch.float16, 65, 48, 60, 64, 'gamma', False, True),
+        (torch.float16, 64, 64, 64, 32, 'time', False, False),
+        (torch.float16, 64, 64, 64, 32, 'none', False, False),
+        (torch.float16, 64, 32, 64, 32, 'gamma', False, False),
+        (torch.float16, 64, 48, 60, 32, 'gamma', False, False),
+        (torch.float16, 16385, 64, 64, 32, 'gamma', False, False),
+        (torch.float16, 32769, 48, 60, 64, 'gamma', False, True),
+    ], ids=[
+        'gamma-exact-fp16',
+        'gamma-tail-fp32',
+        'gamma-long-partial-features',
+        'time-tail-vfirst',
+        'gateless-odd-features',
+        'gamma-bf16-vfirst',
+        'packed-time-empty-sequence',
+        'packed-gamma-tail',
+        'time-exact-fp16',
+        'gateless-exact-fp16',
+        'gamma-one-key-tile',
+        'gamma-partial-key',
+        'dense-launch-chunks',
+        'packed-launch-chunks',
+    ])
+    def test_chunk_bwd_dv(dtype, T, K, V, BT, gate, vfirst, packed):
+        torch.manual_seed(42)
+        B, H, HV = (1 if packed else 2), 2, 4
+        offsets = [0, 0, 1, 17, T] if packed else list(range(0, (B + 1) * T, T))
+        chunks = [(b, i, min(i + BT, end)) for b, (start, end) in enumerate(zip(offsets, offsets[1:]))
+                  for i in range(start, end, BT)]
+        q = torch.randn(B, T, H, K, dtype=dtype) * 0.2
+        k = torch.randn_like(q) * 0.2
+        do = torch.randn(B, T, HV, V, dtype=dtype) * 0.2
+        dh = torch.randn(1, len(chunks), HV, K, V) * 0.2
+        gamma = -torch.arange(1, HV + 1).float() / 64
+        g = torch.zeros(B * T, HV)
+        expected = torch.empty(B * T, HV, V)
+        qf, kf, dof = (x.reshape(B * T, x.shape[-2], x.shape[-1]).float() for x in (q, k, do))
+        for ci, (_, start, end) in enumerate(chunks):
+            n = end - start
+            local_g = torch.zeros(n, HV)
+            if gate == 'gamma':
+                local_g = torch.arange(1, n + 1).float()[:, None] * gamma
+            elif gate == 'time':
+                local_g = (-torch.rand(n, HV) * 0.1).cumsum(0)
+            g[start:end] = local_g
+            for h in range(HV):
+                kh, qh = kf[start:end, h // 2], qf[start:end, h // 2]
+                a = (kh @ qh.T) * (local_g[:, h][None, :] - local_g[:, h][:, None]).exp2()
+                a = (a.triu() / math.sqrt(K)).to(dtype).float()
+                inter = (kh @ dh[0, ci, h].to(dtype).float()) * (local_g[-1, h] - local_g[:, h]).exp2()[:, None]
+                expected[start:end, h] = a @ dof[start:end, h] + inter
+        dh = dh.reshape(B, -1, HV, K, V)
+        if vfirst:
+            dh = dh.transpose(-1, -2).contiguous()
+>       inputs = [_with_poisoned_tail(x) for x in (q, k, do, dh)]
+                  ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/ops/common/test_chunk_o.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+x = tensor([[[[ 0.0774,  0.2942,  0.0294,  ...,  0.4199,  0.0212,  0.1487],
+          [-0.0595, -0.1390, -0.0206,  ...,  0....1223, -0.0448],
+          [ 0.0739, -0.0207,  0.0840,  ...,  0.0837, -0.2070, -0.4204]]]],
+       dtype=torch.float16)
+
+    def _with_poisoned_tail(x):
+        storage = torch.full((x.numel() + 8192,), float('nan'), dtype=x.dtype, device='npu')
+        logical = storage[:x.numel()].view(x.shape)
+>       logical.copy_(x)
+E       RuntimeError: ACL stream synchronize failed, error code:507015
+
+tests/ops/common/test_chunk_o.py:20: RuntimeError
+----------------------------- Captured stderr call -----------------------------
+[W1218 05:51:58.479435810 CopyKernelOpApi.cpp:95] Warning: EE9999: Inner Error!
+EE9999[PID: 66097] 2026-12-18-05:51:58.845.737 (EE9999):  rtStreamSynchronize execution failed, reason=aicore exception[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:69]
+TraceBack (most recent call last):
+ (function copy_between_host_and_device_opapi)
+____________________ test_chunk_bwd_dv[gamma-one-key-tile] _____________________
+
+dtype = torch.float16, T = 64, K = 32, V = 64, BT = 32, gate = 'gamma'
+vfirst = False, packed = False
+
+    @pytest.mark.skipif(not IS_NPU, reason='Ascend common dv regression')
+    @pytest.mark.parametrize('dtype,T,K,V,BT,gate,vfirst,packed', [
+        (torch.float16, 64, 64, 64, 32, 'gamma', False, False),
+        (torch.float32, 63, 64, 64, 64, 'gamma', False, False),
+        (torch.float16, 500, 60, 60, 64, 'gamma', False, False),
+        (torch.float16, 65, 48, 60, 32, 'time', True, False),
+        (torch.float32, 65, 33, 35, 16, 'none', False, False),
+        (torch.bfloat16, 65, 64, 48, 64, 'gamma', True, False),
+        (torch.float32, 65, 33, 35, 32, 'time', True, True),
+        (torch.float16, 65, 48, 60, 64, 'gamma', False, True),
+        (torch.float16, 64, 64, 64, 32, 'time', False, False),
+        (torch.float16, 64, 64, 64, 32, 'none', False, False),
+        (torch.float16, 64, 32, 64, 32, 'gamma', False, False),
+        (torch.float16, 64, 48, 60, 32, 'gamma', False, False),
+        (torch.float16, 16385, 64, 64, 32, 'gamma', False, False),
+        (torch.float16, 32769, 48, 60, 64, 'gamma', False, True),
+    ], ids=[
+        'gamma-exact-fp16',
+        'gamma-tail-fp32',
+        'gamma-long-partial-features',
+        'time-tail-vfirst',
+        'gateless-odd-features',
+        'gamma-bf16-vfirst',
+        'packed-time-empty-sequence',
+        'packed-gamma-tail',
+        'time-exact-fp16',
+        'gateless-exact-fp16',
+        'gamma-one-key-tile',
+        'gamma-partial-key',
+        'dense-launch-chunks',
+        'packed-launch-chunks',
+    ])
+    def test_chunk_bwd_dv(dtype, T, K, V, BT, gate, vfirst, packed):
+        torch.manual_seed(42)
+        B, H, HV = (1 if packed else 2), 2, 4
+        offsets = [0, 0, 1, 17, T] if packed else list(range(0, (B + 1) * T, T))
+        chunks = [(b, i, min(i + BT, end)) for b, (start, end) in enumerate(zip(offsets, offsets[1:]))
+                  for i in range(start, end, BT)]
+        q = torch.randn(B, T, H, K, dtype=dtype) * 0.2
+        k = torch.randn_like(q) * 0.2
+        do = torch.randn(B, T, HV, V, dtype=dtype) * 0.2
+        dh = torch.randn(1, len(chunks), HV, K, V) * 0.2
+        gamma = -torch.arange(1, HV + 1).float() / 64
+        g = torch.zeros(B * T, HV)
+        expected = torch.empty(B * T, HV, V)
+        qf, kf, dof = (x.reshape(B * T, x.shape[-2], x.shape[-1]).float() for x in (q, k, do))
+        for ci, (_, start, end) in enumerate(chunks):
+            n = end - start
+            local_g = torch.zeros(n, HV)
+            if gate == 'gamma':
+                local_g = torch.arange(1, n + 1).float()[:, None] * gamma
+            elif gate == 'time':
+                local_g = (-torch.rand(n, HV) * 0.1).cumsum(0)
+            g[start:end] = local_g
+            for h in range(HV):
+                kh, qh = kf[start:end, h // 2], qf[start:end, h // 2]
+                a = (kh @ qh.T) * (local_g[:, h][None, :] - local_g[:, h][:, None]).exp2()
+                a = (a.triu() / math.sqrt(K)).to(dtype).float()
+                inter = (kh @ dh[0, ci, h].to(dtype).float()) * (local_g[-1, h] - local_g[:, h]).exp2()[:, None]
+                expected[start:end, h] = a @ dof[start:end, h] + inter
+        dh = dh.reshape(B, -1, HV, K, V)
+        if vfirst:
+            dh = dh.transpose(-1, -2).contiguous()
+>       inputs = [_with_poisoned_tail(x) for x in (q, k, do, dh)]
+                  ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/ops/common/test_chunk_o.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+x = tensor([[[[ 7.7393e-02,  2.9419e-01,  2.9373e-02,  ...,  6.0974e-02,
+            1.4526e-01, -5.7129e-02],
+          [...-1.7471e-02,  6.7261e-02,  5.5847e-02,  ..., -2.6276e-02,
+            7.8735e-02, -1.2903e-01]]]], dtype=torch.float16)
+
+    def _with_poisoned_tail(x):
+        storage = torch.full((x.numel() + 8192,), float('nan'), dtype=x.dtype, device='npu')
+        logical = storage[:x.numel()].view(x.shape)
+>       logical.copy_(x)
+E       RuntimeError: ACL stream synchronize failed, error code:507015
+
+tests/ops/common/test_chunk_o.py:20: RuntimeError
+----------------------------- Captured stderr call -----------------------------
+[W1218 05:51:58.534338210 CopyKernelOpApi.cpp:95] Warning: EE9999: Inner Error!
+EE9999[PID: 66097] 2026-12-18-05:51:58.900.929 (EE9999):  rtStreamSynchronize execution failed, reason=aicore exception[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:69]
+TraceBack (most recent call last):
+ (function copy_between_host_and_device_opapi)
+_____________________ test_chunk_bwd_dv[gamma-partial-key] _____________________
+
+dtype = torch.float16, T = 64, K = 48, V = 60, BT = 32, gate = 'gamma'
+vfirst = False, packed = False
+
+    @pytest.mark.skipif(not IS_NPU, reason='Ascend common dv regression')
+    @pytest.mark.parametrize('dtype,T,K,V,BT,gate,vfirst,packed', [
+        (torch.float16, 64, 64, 64, 32, 'gamma', False, False),
+        (torch.float32, 63, 64, 64, 64, 'gamma', False, False),
+        (torch.float16, 500, 60, 60, 64, 'gamma', False, False),
+        (torch.float16, 65, 48, 60, 32, 'time', True, False),
+        (torch.float32, 65, 33, 35, 16, 'none', False, False),
+        (torch.bfloat16, 65, 64, 48, 64, 'gamma', True, False),
+        (torch.float32, 65, 33, 35, 32, 'time', True, True),
+        (torch.float16, 65, 48, 60, 64, 'gamma', False, True),
+        (torch.float16, 64, 64, 64, 32, 'time', False, False),
+        (torch.float16, 64, 64, 64, 32, 'none', False, False),
+        (torch.float16, 64, 32, 64, 32, 'gamma', False, False),
+        (torch.float16, 64, 48, 60, 32, 'gamma', False, False),
+        (torch.float16, 16385, 64, 64, 32, 'gamma', False, False),
+        (torch.float16, 32769, 48, 60, 64, 'gamma', False, True),
+    ], ids=[
+        'gamma-exact-fp16',
+        'gamma-tail-fp32',
+        'gamma-long-partial-features',
+        'time-tail-vfirst',
+        'gateless-odd-features',
+        'gamma-bf16-vfirst',
+        'packed-time-empty-sequence',
+        'packed-gamma-tail',
+        'time-exact-fp16',
+        'gateless-exact-fp16',
+        'gamma-one-key-tile',
+        'gamma-partial-key',
+        'dense-launch-chunks',
+        'packed-launch-chunks',
+    ])
+    def test_chunk_bwd_dv(dtype, T, K, V, BT, gate, vfirst, packed):
+        torch.manual_seed(42)
+        B, H, HV = (1 if packed else 2), 2, 4
+        offsets = [0, 0, 1, 17, T] if packed else list(range(0, (B + 1) * T, T))
+        chunks = [(b, i, min(i + BT, end)) for b, (start, end) in enumerate(zip(offsets, offsets[1:]))
+                  for i in range(start, end, BT)]
+        q = torch.randn(B, T, H, K, dtype=dtype) * 0.2
+        k = torch.randn_like(q) * 0.2
+        do = torch.randn(B, T, HV, V, dtype=dtype) * 0.2
+        dh = torch.randn(1, len(chunks), HV, K, V) * 0.2
+        gamma = -torch.arange(1, HV + 1).float() / 64
+        g = torch.zeros(B * T, HV)
+        expected = torch.empty(B * T, HV, V)
+        qf, kf, dof = (x.reshape(B * T, x.shape[-2], x.shape[-1]).float() for x in (q, k, do))
+        for ci, (_, start, end) in enumerate(chunks):
+            n = end - start
+            local_g = torch.zeros(n, HV)
+            if gate == 'gamma':
+                local_g = torch.arange(1, n + 1).float()[:, None] * gamma
+            elif gate == 'time':
+                local_g = (-torch.rand(n, HV) * 0.1).cumsum(0)
+            g[start:end] = local_g
+            for h in range(HV):
+                kh, qh = kf[start:end, h // 2], qf[start:end, h // 2]
+                a = (kh @ qh.T) * (local_g[:, h][None, :] - local_g[:, h][:, None]).exp2()
+                a = (a.triu() / math.sqrt(K)).to(dtype).float()
+                inter = (kh @ dh[0, ci, h].to(dtype).float()) * (local_g[-1, h] - local_g[:, h]).exp2()[:, None]
+                expected[start:end, h] = a @ dof[start:end, h] + inter
+        dh = dh.reshape(B, -1, HV, K, V)
+        if vfirst:
+            dh = dh.transpose(-1, -2).contiguous()
+>       inputs = [_with_poisoned_tail(x) for x in (q, k, do, dh)]
+                  ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/ops/common/test_chunk_o.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+x = tensor([[[[ 7.7393e-02,  2.9419e-01,  2.9373e-02,  ...,  1.7468e-01,
+            5.1270e-02, -9.8267e-02],
+          [... 2.4805e-01,  5.3314e-02, -2.3689e-03,  ..., -4.3915e-02,
+           -3.3887e-01, -8.7097e-02]]]], dtype=torch.float16)
+
+    def _with_poisoned_tail(x):
+        storage = torch.full((x.numel() + 8192,), float('nan'), dtype=x.dtype, device='npu')
+        logical = storage[:x.numel()].view(x.shape)
+>       logical.copy_(x)
+E       RuntimeError: ACL stream synchronize failed, error code:507015
+
+tests/ops/common/test_chunk_o.py:20: RuntimeError
+----------------------------- Captured stderr call -----------------------------
+[W1218 05:51:58.589955260 CopyKernelOpApi.cpp:95] Warning: EE9999: Inner Error!
+EE9999[PID: 66097] 2026-12-18-05:51:58.956.479 (EE9999):  rtStreamSynchronize execution failed, reason=aicore exception[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:69]
+TraceBack (most recent call last):
+ (function copy_between_host_and_device_opapi)
+____________________ test_chunk_bwd_dv[dense-launch-chunks] ____________________
+
+dtype = torch.float16, T = 16385, K = 64, V = 64, BT = 32, gate = 'gamma'
+vfirst = False, packed = False
+
+    @pytest.mark.skipif(not IS_NPU, reason='Ascend common dv regression')
+    @pytest.mark.parametrize('dtype,T,K,V,BT,gate,vfirst,packed', [
+        (torch.float16, 64, 64, 64, 32, 'gamma', False, False),
+        (torch.float32, 63, 64, 64, 64, 'gamma', False, False),
+        (torch.float16, 500, 60, 60, 64, 'gamma', False, False),
+        (torch.float16, 65, 48, 60, 32, 'time', True, False),
+        (torch.float32, 65, 33, 35, 16, 'none', False, False),
+        (torch.bfloat16, 65, 64, 48, 64, 'gamma', True, False),
+        (torch.float32, 65, 33, 35, 32, 'time', True, True),
+        (torch.float16, 65, 48, 60, 64, 'gamma', False, True),
+        (torch.float16, 64, 64, 64, 32, 'time', False, False),
+        (torch.float16, 64, 64, 64, 32, 'none', False, False),
+        (torch.float16, 64, 32, 64, 32, 'gamma', False, False),
+        (torch.float16, 64, 48, 60, 32, 'gamma', False, False),
+        (torch.float16, 16385, 64, 64, 32, 'gamma', False, False),
+        (torch.float16, 32769, 48, 60, 64, 'gamma', False, True),
+    ], ids=[
+        'gamma-exact-fp16',
+        'gamma-tail-fp32',
+        'gamma-long-partial-features',
+        'time-tail-vfirst',
+        'gateless-odd-features',
+        'gamma-bf16-vfirst',
+        'packed-time-empty-sequence',
+        'packed-gamma-tail',
+        'time-exact-fp16',
+        'gateless-exact-fp16',
+        'gamma-one-key-tile',
+        'gamma-partial-key',
+        'dense-launch-chunks',
+        'packed-launch-chunks',
+    ])
+    def test_chunk_bwd_dv(dtype, T, K, V, BT, gate, vfirst, packed):
+        torch.manual_seed(42)
+        B, H, HV = (1 if packed else 2), 2, 4
+        offsets = [0, 0, 1, 17, T] if packed else list(range(0, (B + 1) * T, T))
+        chunks = [(b, i, min(i + BT, end)) for b, (start, end) in enumerate(zip(offsets, offsets[1:]))
+                  for i in range(start, end, BT)]
+        q = torch.randn(B, T, H, K, dtype=dtype) * 0.2
+        k = torch.randn_like(q) * 0.2
+        do = torch.randn(B, T, HV, V, dtype=dtype) * 0.2
+        dh = torch.randn(1, len(chunks), HV, K, V) * 0.2
+        gamma = -torch.arange(1, HV + 1).float() / 64
+        g = torch.zeros(B * T, HV)
+        expected = torch.empty(B * T, HV, V)
+        qf, kf, dof = (x.reshape(B * T, x.shape[-2], x.shape[-1]).float() for x in (q, k, do))
+        for ci, (_, start, end) in enumerate(chunks):
+            n = end - start
+            local_g = torch.zeros(n, HV)
+            if gate == 'gamma':
+                local_g = torch.arange(1, n + 1).float()[:, None] * gamma
+            elif gate == 'time':
+                local_g = (-torch.rand(n, HV) * 0.1).cumsum(0)
+            g[start:end] = local_g
+            for h in range(HV):
+                kh, qh = kf[start:end, h // 2], qf[start:end, h // 2]
+                a = (kh @ qh.T) * (local_g[:, h][None, :] - local_g[:, h][:, None]).exp2()
+                a = (a.triu() / math.sqrt(K)).to(dtype).float()
+                inter = (kh @ dh[0, ci, h].to(dtype).float()) * (local_g[-1, h] - local_g[:, h]).exp2()[:, None]
+                expected[start:end, h] = a @ dof[start:end, h] + inter
+        dh = dh.reshape(B, -1, HV, K, V)
+        if vfirst:
+            dh = dh.transpose(-1, -2).contiguous()
+>       inputs = [_with_poisoned_tail(x) for x in (q, k, do, dh)]
+                  ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/ops/common/test_chunk_o.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+x = tensor([[[[ 0.0774,  0.2942,  0.0294,  ...,  0.4199,  0.0212,  0.1487],
+          [-0.0595, -0.1390, -0.0206,  ...,  0....1620,  0.0313],
+          [ 0.0919,  0.1272, -0.2106,  ..., -0.1494, -0.4050, -0.0421]]]],
+       dtype=torch.float16)
+
+    def _with_poisoned_tail(x):
+        storage = torch.full((x.numel() + 8192,), float('nan'), dtype=x.dtype, device='npu')
+        logical = storage[:x.numel()].view(x.shape)
+>       logical.copy_(x)
+E       RuntimeError: ACL stream synchronize failed, error code:507015
+
+tests/ops/common/test_chunk_o.py:20: RuntimeError
+----------------------------- Captured stderr call -----------------------------
+[W1218 05:52:01.551963260 CopyKernelOpApi.cpp:95] Warning: EE9999: Inner Error!
+EE9999[PID: 66097] 2026-12-18-05:52:01.909.950 (EE9999):  rtStreamSynchronize execution failed, reason=aicore exception[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:69]
+TraceBack (most recent call last):
+ (function copy_between_host_and_device_opapi)
+___________________ test_chunk_bwd_dv[packed-launch-chunks] ____________________
+
+dtype = torch.float16, T = 32769, K = 48, V = 60, BT = 64, gate = 'gamma'
+vfirst = False, packed = True
+
+    @pytest.mark.skipif(not IS_NPU, reason='Ascend common dv regression')
+    @pytest.mark.parametrize('dtype,T,K,V,BT,gate,vfirst,packed', [
+        (torch.float16, 64, 64, 64, 32, 'gamma', False, False),
+        (torch.float32, 63, 64, 64, 64, 'gamma', False, False),
+        (torch.float16, 500, 60, 60, 64, 'gamma', False, False),
+        (torch.float16, 65, 48, 60, 32, 'time', True, False),
+        (torch.float32, 65, 33, 35, 16, 'none', False, False),
+        (torch.bfloat16, 65, 64, 48, 64, 'gamma', True, False),
+        (torch.float32, 65, 33, 35, 32, 'time', True, True),
+        (torch.float16, 65, 48, 60, 64, 'gamma', False, True),
+        (torch.float16, 64, 64, 64, 32, 'time', False, False),
+        (torch.float16, 64, 64, 64, 32, 'none', False, False),
+        (torch.float16, 64, 32, 64, 32, 'gamma', False, False),
+        (torch.float16, 64, 48, 60, 32, 'gamma', False, False),
+        (torch.float16, 16385, 64, 64, 32, 'gamma', False, False),
+        (torch.float16, 32769, 48, 60, 64, 'gamma', False, True),
+    ], ids=[
+        'gamma-exact-fp16',
+        'gamma-tail-fp32',
+        'gamma-long-partial-features',
+        'time-tail-vfirst',
+        'gateless-odd-features',
+        'gamma-bf16-vfirst',
+        'packed-time-empty-sequence',
+        'packed-gamma-tail',
+        'time-exact-fp16',
+        'gateless-exact-fp16',
+        'gamma-one-key-tile',
+        'gamma-partial-key',
+        'dense-launch-chunks',
+        'packed-launch-chunks',
+    ])
+    def test_chunk_bwd_dv(dtype, T, K, V, BT, gate, vfirst, packed):
+        torch.manual_seed(42)
+        B, H, HV = (1 if packed else 2), 2, 4
+        offsets = [0, 0, 1, 17, T] if packed else list(range(0, (B + 1) * T, T))
+        chunks = [(b, i, min(i + BT, end)) for b, (start, end) in enumerate(zip(offsets, offsets[1:]))
+                  for i in range(start, end, BT)]
+        q = torch.randn(B, T, H, K, dtype=dtype) * 0.2
+        k = torch.randn_like(q) * 0.2
+        do = torch.randn(B, T, HV, V, dtype=dtype) * 0.2
+        dh = torch.randn(1, len(chunks), HV, K, V) * 0.2
+        gamma = -torch.arange(1, HV + 1).float() / 64
+        g = torch.zeros(B * T, HV)
+        expected = torch.empty(B * T, HV, V)
+        qf, kf, dof = (x.reshape(B * T, x.shape[-2], x.shape[-1]).float() for x in (q, k, do))
+        for ci, (_, start, end) in enumerate(chunks):
+            n = end - start
+            local_g = torch.zeros(n, HV)
+            if gate == 'gamma':
+                local_g = torch.arange(1, n + 1).float()[:, None] * gamma
+            elif gate == 'time':
+                local_g = (-torch.rand(n, HV) * 0.1).cumsum(0)
+            g[start:end] = local_g
+            for h in range(HV):
+                kh, qh = kf[start:end, h // 2], qf[start:end, h // 2]
+                a = (kh @ qh.T) * (local_g[:, h][None, :] - local_g[:, h][:, None]).exp2()
+                a = (a.triu() / math.sqrt(K)).to(dtype).float()
+                inter = (kh @ dh[0, ci, h].to(dtype).float()) * (local_g[-1, h] - local_g[:, h]).exp2()[:, None]
+                expected[start:end, h] = a @ dof[start:end, h] + inter
+        dh = dh.reshape(B, -1, HV, K, V)
+        if vfirst:
+            dh = dh.transpose(-1, -2).contiguous()
+>       inputs = [_with_poisoned_tail(x) for x in (q, k, do, dh)]
+                  ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/ops/common/test_chunk_o.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+x = tensor([[[[ 7.7393e-02,  2.9419e-01,  2.9373e-02,  ...,  1.7468e-01,
+            5.1270e-02, -9.8267e-02],
+          [...-4.2822e-01, -1.0040e-01,  3.2373e-01,  ...,  4.4434e-02,
+           -2.1130e-01, -4.6722e-02]]]], dtype=torch.float16)
+
+    def _with_poisoned_tail(x):
+        storage = torch.full((x.numel() + 8192,), float('nan'), dtype=x.dtype, device='npu')
+        logical = storage[:x.numel()].view(x.shape)
+>       logical.copy_(x)
+E       RuntimeError: ACL stream synchronize failed, error code:507015
+
+tests/ops/common/test_chunk_o.py:20: RuntimeError
+----------------------------- Captured stderr call -----------------------------
+[W1218 05:52:03.318781880 CopyKernelOpApi.cpp:95] Warning: EE9999: Inner Error!
+EE9999[PID: 66097] 2026-12-18-05:52:03.680.735 (EE9999):  rtStreamSynchronize execution failed, reason=aicore exception[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:69]
+TraceBack (most recent call last):
+ (function copy_between_host_and_device_opapi)
+__________________ test_chunk_stages[dense-fp16-tail-vfirst] ___________________
+
+T = 63, K = 64, V = 32, dtype = torch.float16, state_v_first = True
+chunk_size = 64, offsets = None
+
+    @pytest.mark.skipif(not IS_NPU, reason='Ascend GSA forward accumulator regression')
+    @pytest.mark.parametrize(
+        ('T', 'K', 'V', 'dtype', 'state_v_first', 'chunk_size', 'offsets'),
+        [
+            pytest.param(63, 64, 32, torch.float16, True, 64, None, id='dense-fp16-tail-vfirst'),
+            pytest.param(65, 33, 48, torch.float32, False, 64, None, id='dense-fp32-odd-key'),
+            pytest.param(65, 33, 48, torch.float16, True, 32, [0, 1, 17, 65], id='packed-fp16-subchunks'),
+            pytest.param(17, 32, 32, torch.float32, True, 16, None, id='dense-fp32-one-token-tail'),
+            pytest.param(129, 60, 64, torch.float16, True, 64, None, id='dense-fp16-multi-chunk-tail'),
+        ],
+    )
+    def test_chunk_stages(T, K, V, dtype, state_v_first, chunk_size, offsets):
+        torch.manual_seed(42)
+        B, H = (2 if offsets is None else 1), 2
+        q = torch.randn(B, T, H, K, dtype=dtype, device=device)
+        k = torch.randn_like(q)
+        v = torch.randn(B, T, H, V, dtype=dtype, device=device)
+        gates = F.logsigmoid(torch.randn_like(v)).float()
+        segments = [(b, 0, T) for b in range(B)] if offsets is None else [
+            (0, bos, eos) for bos, eos in zip(offsets[:-1], offsets[1:])
+        ]
+        h0 = torch.randn(len(segments), H, K, V, device=device)
+>       q_cpu, k_cpu, v_cpu, g_cpu = (x.float().cpu().requires_grad_() for x in (q, k, v, gates))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/ops/test_gsa.py:635: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <tuple_iterator object at 0xffff3425c340>
+
+>   q_cpu, k_cpu, v_cpu, g_cpu = (x.float().cpu().requires_grad_() for x in (q, k, v, gates))
+                                  ^^^^^^^^^^^^^^^
+E   RuntimeError: ACL stream synchronize failed, error code:507015
+
+tests/ops/test_gsa.py:635: RuntimeError
+----------------------------- Captured stderr call -----------------------------
+[W1218 05:52:03.374845740 CopyKernelOpApi.cpp:95] Warning: EE9999: Inner Error!
+EE9999[PID: 66097] 2026-12-18-05:52:03.741.402 (EE9999):  rtStreamSynchronize execution failed, reason=aicore exception[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:69]
+TraceBack (most recent call last):
+ (function copy_between_host_and_device_opapi)
+____________________ test_chunk_stages[dense-fp32-odd-key] _____________________
+
+T = 65, K = 33, V = 48, dtype = torch.float32, state_v_first = False
+chunk_size = 64, offsets = None
+
+    @pytest.mark.skipif(not IS_NPU, reason='Ascend GSA forward accumulator regression')
+    @pytest.mark.parametrize(
+        ('T', 'K', 'V', 'dtype', 'state_v_first', 'chunk_size', 'offsets'),
+        [
+            pytest.param(63, 64, 32, torch.float16, True, 64, None, id='dense-fp16-tail-vfirst'),
+            pytest.param(65, 33, 48, torch.float32, False, 64, None, id='dense-fp32-odd-key'),
+            pytest.param(65, 33, 48, torch.float16, True, 32, [0, 1, 17, 65], id='packed-fp16-subchunks'),
+            pytest.param(17, 32, 32, torch.float32, True, 16, None, id='dense-fp32-one-token-tail'),
+            pytest.param(129, 60, 64, torch.float16, True, 64, None, id='dense-fp16-multi-chunk-tail'),
+        ],
+    )
+    def test_chunk_stages(T, K, V, dtype, state_v_first, chunk_size, offsets):
+        torch.manual_seed(42)
+        B, H = (2 if offsets is None else 1), 2
+        q = torch.randn(B, T, H, K, dtype=dtype, device=device)
+        k = torch.randn_like(q)
+        v = torch.randn(B, T, H, V, dtype=dtype, device=device)
+        gates = F.logsigmoid(torch.randn_like(v)).float()
+        segments = [(b, 0, T) for b in range(B)] if offsets is None else [
+            (0, bos, eos) for bos, eos in zip(offsets[:-1], offsets[1:])
+        ]
+        h0 = torch.randn(len(segments), H, K, V, device=device)
+>       q_cpu, k_cpu, v_cpu, g_cpu = (x.float().cpu().requires_grad_() for x in (q, k, v, gates))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/ops/test_gsa.py:635: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <tuple_iterator object at 0xffff3425ddb0>
+
+>   q_cpu, k_cpu, v_cpu, g_cpu = (x.float().cpu().requires_grad_() for x in (q, k, v, gates))
+                                  ^^^^^^^^^^^^^^^
+E   RuntimeError: ACL stream synchronize failed, error code:507015
+
+tests/ops/test_gsa.py:635: RuntimeError
+----------------------------- Captured stderr call -----------------------------
+[W1218 05:52:03.461596600 CopyKernelOpApi.cpp:95] Warning: EE9999: Inner Error!
+EE9999[PID: 66097] 2026-12-18-05:52:03.828.239 (EE9999):  rtStreamSynchronize execution failed, reason=aicore exception[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:69]
+TraceBack (most recent call last):
+ (function copy_between_host_and_device_opapi)
+___________________ test_chunk_stages[packed-fp16-subchunks] ___________________
+
+T = 65, K = 33, V = 48, dtype = torch.float16, state_v_first = True
+chunk_size = 32, offsets = [0, 1, 17, 65]
+
+    @pytest.mark.skipif(not IS_NPU, reason='Ascend GSA forward accumulator regression')
+    @pytest.mark.parametrize(
+        ('T', 'K', 'V', 'dtype', 'state_v_first', 'chunk_size', 'offsets'),
+        [
+            pytest.param(63, 64, 32, torch.float16, True, 64, None, id='dense-fp16-tail-vfirst'),
+            pytest.param(65, 33, 48, torch.float32, False, 64, None, id='dense-fp32-odd-key'),
+            pytest.param(65, 33, 48, torch.float16, True, 32, [0, 1, 17, 65], id='packed-fp16-subchunks'),
+            pytest.param(17, 32, 32, torch.float32, True, 16, None, id='dense-fp32-one-token-tail'),
+            pytest.param(129, 60, 64, torch.float16, True, 64, None, id='dense-fp16-multi-chunk-tail'),
+        ],
+    )
+    def test_chunk_stages(T, K, V, dtype, state_v_first, chunk_size, offsets):
+        torch.manual_seed(42)
+        B, H = (2 if offsets is None else 1), 2
+        q = torch.randn(B, T, H, K, dtype=dtype, device=device)
+        k = torch.randn_like(q)
+        v = torch.randn(B, T, H, V, dtype=dtype, device=device)
+        gates = F.logsigmoid(torch.randn_like(v)).float()
+        segments = [(b, 0, T) for b in range(B)] if offsets is None else [
+            (0, bos, eos) for bos, eos in zip(offsets[:-1], offsets[1:])
+        ]
+        h0 = torch.randn(len(segments), H, K, V, device=device)
+>       q_cpu, k_cpu, v_cpu, g_cpu = (x.float().cpu().requires_grad_() for x in (q, k, v, gates))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/ops/test_gsa.py:635: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <tuple_iterator object at 0xffff34211a20>
+
+>   q_cpu, k_cpu, v_cpu, g_cpu = (x.float().cpu().requires_grad_() for x in (q, k, v, gates))
+                                  ^^^^^^^^^^^^^^^
+E   RuntimeError: ACL stream synchronize failed, error code:507015
+
+tests/ops/test_gsa.py:635: RuntimeError
+----------------------------- Captured stderr call -----------------------------
+[W1218 05:52:03.544082230 CopyKernelOpApi.cpp:95] Warning: EE9999: Inner Error!
+EE9999[PID: 66097] 2026-12-18-05:52:03.910.820 (EE9999):  rtStreamSynchronize execution failed, reason=aicore exception[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:69]
+TraceBack (most recent call last):
+ (function copy_between_host_and_device_opapi)
+_________________ test_chunk_stages[dense-fp32-one-token-tail] _________________
+
+T = 17, K = 32, V = 32, dtype = torch.float32, state_v_first = True
+chunk_size = 16, offsets = None
+
+    @pytest.mark.skipif(not IS_NPU, reason='Ascend GSA forward accumulator regression')
+    @pytest.mark.parametrize(
+        ('T', 'K', 'V', 'dtype', 'state_v_first', 'chunk_size', 'offsets'),
+        [
+            pytest.param(63, 64, 32, torch.float16, True, 64, None, id='dense-fp16-tail-vfirst'),
+            pytest.param(65, 33, 48, torch.float32, False, 64, None, id='dense-fp32-odd-key'),
+            pytest.param(65, 33, 48, torch.float16, True, 32, [0, 1, 17, 65], id='packed-fp16-subchunks'),
+            pytest.param(17, 32, 32, torch.float32, True, 16, None, id='dense-fp32-one-token-tail'),
+            pytest.param(129, 60, 64, torch.float16, True, 64, None, id='dense-fp16-multi-chunk-tail'),
+        ],
+    )
+    def test_chunk_stages(T, K, V, dtype, state_v_first, chunk_size, offsets):
+        torch.manual_seed(42)
+        B, H = (2 if offsets is None else 1), 2
+        q = torch.randn(B, T, H, K, dtype=dtype, device=device)
+        k = torch.randn_like(q)
+        v = torch.randn(B, T, H, V, dtype=dtype, device=device)
+        gates = F.logsigmoid(torch.randn_like(v)).float()
+        segments = [(b, 0, T) for b in range(B)] if offsets is None else [
+            (0, bos, eos) for bos, eos in zip(offsets[:-1], offsets[1:])
+        ]
+        h0 = torch.randn(len(segments), H, K, V, device=device)
+>       q_cpu, k_cpu, v_cpu, g_cpu = (x.float().cpu().requires_grad_() for x in (q, k, v, gates))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/ops/test_gsa.py:635: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <tuple_iterator object at 0xffff3444afb0>
+
+>   q_cpu, k_cpu, v_cpu, g_cpu = (x.float().cpu().requires_grad_() for x in (q, k, v, gates))
+                                  ^^^^^^^^^^^^^^^
+E   RuntimeError: ACL stream synchronize failed, error code:507015
+
+tests/ops/test_gsa.py:635: RuntimeError
+----------------------------- Captured stderr call -----------------------------
+[W1218 05:52:03.625941950 CopyKernelOpApi.cpp:95] Warning: EE9999: Inner Error!
+EE9999[PID: 66097] 2026-12-18-05:52:03.992.708 (EE9999):  rtStreamSynchronize execution failed, reason=aicore exception[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:69]
+TraceBack (most recent call last):
+ (function copy_between_host_and_device_opapi)
+________________ test_chunk_stages[dense-fp16-multi-chunk-tail] ________________
+
+T = 129, K = 60, V = 64, dtype = torch.float16, state_v_first = True
+chunk_size = 64, offsets = None
+
+    @pytest.mark.skipif(not IS_NPU, reason='Ascend GSA forward accumulator regression')
+    @pytest.mark.parametrize(
+        ('T', 'K', 'V', 'dtype', 'state_v_first', 'chunk_size', 'offsets'),
+        [
+            pytest.param(63, 64, 32, torch.float16, True, 64, None, id='dense-fp16-tail-vfirst'),
+            pytest.param(65, 33, 48, torch.float32, False, 64, None, id='dense-fp32-odd-key'),
+            pytest.param(65, 33, 48, torch.float16, True, 32, [0, 1, 17, 65], id='packed-fp16-subchunks'),
+            pytest.param(17, 32, 32, torch.float32, True, 16, None, id='dense-fp32-one-token-tail'),
+            pytest.param(129, 60, 64, torch.float16, True, 64, None, id='dense-fp16-multi-chunk-tail'),
+        ],
+    )
+    def test_chunk_stages(T, K, V, dtype, state_v_first, chunk_size, offsets):
+        torch.manual_seed(42)
+        B, H = (2 if offsets is None else 1), 2
+        q = torch.randn(B, T, H, K, dtype=dtype, device=device)
+        k = torch.randn_like(q)
+        v = torch.randn(B, T, H, V, dtype=dtype, device=device)
+        gates = F.logsigmoid(torch.randn_like(v)).float()
+        segments = [(b, 0, T) for b in range(B)] if offsets is None else [
+            (0, bos, eos) for bos, eos in zip(offsets[:-1], offsets[1:])
+        ]
+        h0 = torch.randn(len(segments), H, K, V, device=device)
+>       q_cpu, k_cpu, v_cpu, g_cpu = (x.float().cpu().requires_grad_() for x in (q, k, v, gates))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/ops/test_gsa.py:635: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <tuple_iterator object at 0xffff34449e70>
+
+>   q_cpu, k_cpu, v_cpu, g_cpu = (x.float().cpu().requires_grad_() for x in (q, k, v, gates))
+                                  ^^^^^^^^^^^^^^^
+E   RuntimeError: ACL stream synchronize failed, error code:507015
+
+tests/ops/test_gsa.py:635: RuntimeError
+----------------------------- Captured stderr call -----------------------------
+[W1218 05:52:04.708836140 CopyKernelOpApi.cpp:95] Warning: EE9999: Inner Error!
+EE9999[PID: 66097] 2026-12-18-05:52:04.075.122 (EE9999):  rtStreamSynchronize execution failed, reason=aicore exception[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:69]
+TraceBack (most recent call last):
+ (function copy_between_host_and_device_opapi)
+=============================== warnings summary ===============================
+../env-ci/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:13
+  /workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+    @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+
+../env-ci/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:35
+  /workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+    @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+
+../env-ci/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:49
+  /workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+    @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+
+../env-ci/lib/python3.12/site-packages/torch/jit/_script.py:362: 14 warnings
+  /workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/torch/jit/_script.py:362: DeprecationWarning: `torch.jit.script_method` is deprecated. Please switch to `torch.compile` or `torch.export`.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: /workspace/gsa-1986-main-sync-20261218/records/integration.xml -
+=========================== short test summary info ============================
+ERROR tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[gateless-odd-features]
+ERROR tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[gamma-bf16-vfirst]
+ERROR tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[packed-time-empty-sequence]
+ERROR tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[packed-gamma-tail]
+ERROR tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[time-exact-fp16] - ...
+ERROR tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[gateless-exact-fp16]
+ERROR tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[gamma-one-key-tile]
+ERROR tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[gamma-partial-key]
+ERROR tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[dense-launch-chunks]
+ERROR tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[packed-launch-chunks]
+ERROR tests/ops/test_gsa.py::test_chunk_stages[dense-fp16-tail-vfirst] - Runt...
+ERROR tests/ops/test_gsa.py::test_chunk_stages[dense-fp32-odd-key] - RuntimeE...
+ERROR tests/ops/test_gsa.py::test_chunk_stages[packed-fp16-subchunks] - Runti...
+ERROR tests/ops/test_gsa.py::test_chunk_stages[dense-fp32-one-token-tail] - R...
+ERROR tests/ops/test_gsa.py::test_chunk_stages[dense-fp16-multi-chunk-tail]
+FAILED tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[gateless-odd-features]
+FAILED tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[gamma-bf16-vfirst]
+FAILED tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[packed-time-empty-sequence]
+FAILED tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[packed-gamma-tail]
+FAILED tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[time-exact-fp16]
+FAILED tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[gateless-exact-fp16]
+FAILED tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[gamma-one-key-tile]
+FAILED tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[gamma-partial-key]
+FAILED tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[dense-launch-chunks]
+FAILED tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[packed-launch-chunks]
+FAILED tests/ops/test_gsa.py::test_chunk_stages[dense-fp16-tail-vfirst] - Run...
+FAILED tests/ops/test_gsa.py::test_chunk_stages[dense-fp32-odd-key] - Runtime...
+FAILED tests/ops/test_gsa.py::test_chunk_stages[packed-fp16-subchunks] - Runt...
+FAILED tests/ops/test_gsa.py::test_chunk_stages[dense-fp32-one-token-tail] - ...
+FAILED tests/ops/test_gsa.py::test_chunk_stages[dense-fp16-multi-chunk-tail]
+===== 15 failed, 4 passed, 67 deselected, 17 warnings, 15 errors in 43.94s =====
+[W1218 05:52:05.163763290 NPUStream.cpp:734] Warning: NPU warning, error code is 507015[Error]: 
+[Error]: The aicore execution is abnormal. 
+        Rectify the fault based on the error information in the ascend log.
+EE9999: Inner Error!
+EE9999[PID: 66097] 2026-12-18-05:52:05.529.692 (EE9999):  rtDeviceSynchronizeWithTimeout execution failed, reason=aicore exception[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:69]
+TraceBack (most recent call last):
+ (function npuSynchronizeUsedDevices)
+[W1218 05:52:05.164706400 NPUStream.cpp:716] Warning: NPU warning, error code is 507015[Error]: 
+[Error]: The aicore execution is abnormal. 
+        Rectify the fault based on the error information in the ascend log.
+EE9999: Inner Error!
+EE9999[PID: 66097] 2026-12-18-05:52:05.531.470 (EE9999):  rtDeviceSynchronizeWithTimeout execution failed, reason=aicore exception[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:69]
+TraceBack (most recent call last):
+ (function npuSynchronizeDevice)

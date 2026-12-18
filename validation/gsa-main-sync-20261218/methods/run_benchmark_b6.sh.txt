@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+set -euo pipefail
+r=$1
+sdk_root=$2
+while [[ ! -f "$r/legacy-dv.exit" ]]; do sleep 10; done
+[[ -f "$r/legacy-dv.exit" ]]
+for group in gsa states gla integration callers; do [[ $(cat "$r/records/$group.exit") == 0 ]]; done
+source "$sdk_root/task-cann-env-v5.sh" "$sdk_root"
+py="$r/env-ci/bin/python"
+export LC_ALL=C.UTF-8 FLA_CI_ENV=0 TRITON_F32_DEFAULT=ieee ASCEND_RT_VISIBLE_DEVICES=0
+export MAX_JOBS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+export PATH="$r/env-ci/bin:$PATH"
+export TRITON_CACHE_DIR="$r/triton-cache" TMPDIR="$r/tmp"
+unset TRITON_INTERPRET FLA_DISABLE_BACKEND_DISPATCH SKIP_TEST_CHUNK_VARLEN
+[[ ! -e "$r/benchmark-records/source-a.json" && ! -e "$r/benchmark-records/source-b.json" ]]
+mkdir "$r/baseline-b6"
+tar --warning=no-timestamp -xzf "$r/baseline-b6.tar.gz" -C "$r/baseline-b6"
+mkdir -p "$r/baseline-b6/tests/ops/common"
+cp "$r/source/tests/ops/common/test_chunk_h.py" "$r/baseline-b6/tests/ops/common/test_chunk_h.py"
+cp "$r/source/tests/ops/test_gla.py" "$r/baseline-b6/tests/ops/test_gla.py"
+export PYTHONPATH="$r/baseline-b6:$task_sdk/python/site-packages:$task_sdk/$task_arch-linux/python/site-packages:$TBE_IMPL_PATH"
+cd "$r/baseline-b6"
+"$py" - <<'PY' > "$r/records/baseline-b6-source.json"
+import hashlib
+import json
+from pathlib import Path
+import fla
+
+root = Path.cwd()
+assert Path(fla.__file__).resolve() == root / 'fla/__init__.py'
+print(json.dumps({'revision': 'b6ed1da8b070817bcae3841a46a6513218116465',
+                  'test_harness_revision': 'd96c44805446726d16763b62c6446b0b12f301de',
+                  'files': {str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in Path('fla').rglob('*.py')}}, indent=2))
+PY
+set +e
+"$py" "$r/run_with_disk_budget.py" --report "$r/records/baseline-b6-budget.json" --timeout 5400 \
+  --compiler-rss-gib 20 -- "$py" -m pytest tests/ops/test_gla.py tests/ops/common/test_chunk_h.py \
+  -v -ra --junitxml="$r/records/baseline-b6-shared.xml" > "$r/records/baseline-b6-shared.log" 2>&1
+status=$?
+set -e
+printf '%s\n' "$status" > "$r/records/baseline-b6-shared.exit"
+[[ $status == 0 ]]
+npu-smi info > "$r/records/npu-before-benchmark.txt"
+for pair in baseline-b6:a source:a source:b baseline-b6:b; do
+  snapshot=${pair%:*}
+  round=${pair#*:}
+  export PYTHONPATH="$r/$snapshot:$task_sdk/python/site-packages:$task_sdk/$task_arch-linux/python/site-packages:$TBE_IMPL_PATH"
+  cd "$r/$snapshot"
+  "$py" "$r/benchmark_current.py" "$r" "$snapshot" "$round" > "$r/records/benchmark-b6-$snapshot-$round.log" 2>&1
+done
+printf 'finished\n' > "$r/records/benchmark-b6-finished"

@@ -1,0 +1,61 @@
+/workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+DIAGNOSTIC compiler options: {"multibuffer": false}
+============================= test session starts ==============================
+platform linux -- Python 3.12.13, pytest-8.4.2, pluggy-1.7.0 -- /workspace/gsa-1986-main-sync-20261218/env-ci/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/gsa-1986-main-sync-20261218/integration
+configfile: pyproject.toml
+plugins: anyio-4.16.0, xdist-3.6.1, huggingface_hub-2.8.0
+collecting ... collected 1 item
+
+tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[gateless-odd-features] Fatal Python error: Aborted
+
+Current thread 0x0000ffffaf5f94c0 (most recent call first):
+  File "/workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/triton/backends/ascend/driver.py", line 242 in __call__
+  File "/workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/triton/runtime/jit.py", line 760 in run
+  File "/workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/triton/runtime/autotuner.py", line 252 in run
+  File "/workspace/gsa-1986-main-sync-20261218/integration/fla/utils/env.py", line 226 in locked
+  File "/workspace/gsa-1986-main-sync-20261218/integration/fla/ops/utils/cache.py", line 378 in run
+  File "/workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/triton/runtime/autotuner.py", line 459 in run
+  File "/workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/triton/runtime/jit.py", line 370 in <lambda>
+  File "/workspace/gsa-1986-main-sync-20261218/control_dv_launch.py", line 26 in run
+  File "/workspace/gsa-1986-main-sync-20261218/integration/fla/ops/common/backends/triton_ascend/chunk_o.py", line 2115 in chunk_bwd_dv_npu
+  File "/workspace/gsa-1986-main-sync-20261218/integration/fla/backends.py", line 193 in wrapper
+  File "/workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/torch/_dynamo/eval_frame.py", line 1181 in _fn
+  File "/workspace/gsa-1986-main-sync-20261218/integration/tests/ops/common/test_chunk_o.py", line 91 in test_chunk_bwd_dv
+  File "/workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/_pytest/python.py", line 157 in pytest_pyfunc_call
+  File "/workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/pluggy/_execution.py", line 147 in _multicall
+  File "/workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/pluggy/_manager.py", line 183 in _hookexec
+  File "/workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/pluggy/_caller.py", line 197 in __call__
+  File "/workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/_pytest/python.py", line 1671 in runtest
+  File "/workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/_pytest/runner.py", line 178 in pytest_runtest_call
+  File "/workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/pluggy/_execution.py", line 147 in _multicall
+  File "/workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/pluggy/_manager.py", line 183 in _hookexec
+  File "/workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/pluggy/_caller.py", line 197 in __call__
+  File "/workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/_pytest/runner.py", line 246 in <lambda>
+  File "/workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/_pytest/runner.py", line 344 in from_call
+  File "/workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/_pytest/runner.py", line 245 in call_and_report
+  File "/workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/_pytest/runner.py", line 136 in runtestprotocol
+  File "/workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/_pytest/runner.py", line 117 in pytest_runtest_protocol
+  File "/workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/pluggy/_execution.py", line 147 in _multicall
+  File "/workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/pluggy/_manager.py", line 183 in _hookexec
+  File "/workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/pluggy/_caller.py", line 197 in __call__
+  File "/workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/_pytest/main.py", line 367 in pytest_runtestloop
+  File "/workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/pluggy/_execution.py", line 147 in _multicall
+  File "/workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/pluggy/_manager.py", line 183 in _hookexec
+  File "/workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/pluggy/_caller.py", line 197 in __call__
+  File "/workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/_pytest/main.py", line 343 in _main
+  File "/workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/_pytest/main.py", line 289 in wrap_session
+  File "/workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/_pytest/main.py", line 336 in pytest_cmdline_main
+  File "/workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/pluggy/_execution.py", line 147 in _multicall
+  File "/workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/pluggy/_manager.py", line 183 in _hookexec
+  File "/workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/pluggy/_caller.py", line 197 in __call__
+  File "/workspace/gsa-1986-main-sync-20261218/env-ci/lib/python3.12/site-packages/_pytest/config/__init__.py", line 175 in main
+  File "/workspace/gsa-1986-main-sync-20261218/control_dv_launch.py", line 35 in <module>
+
+Extension modules: numpy.core._multiarray_umath, numpy.core._multiarray_tests, numpy.linalg._umath_linalg, numpy.fft._pocketfft_internal, numpy.random._common, numpy.random.bit_generator, numpy.random._bounded_integers, numpy.random._mt19937, numpy.random.mtrand, numpy.random._philox, numpy.random._pcg64, numpy.random._sfc64, numpy.random._generator, torch._C, torch._C._dynamo.autograd_compiler, torch._C._dynamo.eval_frame, torch._C._dynamo.guards, torch._C._dynamo.utils, torch._C._fft, torch._C._linalg, torch._C._nested, torch._C._nn, torch._C._sparse, torch._C._special, torch_npu._C, mspti_C, npu_utils, markupsafe._speedups, regex._regex, PIL._imaging, yaml._yaml, psutil._psutil_linux, psutil._psutil_posix, scipy._lib._ccallback_c, scipy.linalg._fblas, scipy.linalg._flapack, scipy.linalg.cython_lapack, scipy.linalg._cythonized_array_utils, scipy.linalg._solve_toeplitz, scipy.linalg._decomp_lu_cython, scipy.linalg._matfuncs_sqrtm_triu, scipy.linalg.cython_blas, scipy.linalg._matfuncs_expm, scipy.linalg._decomp_update, scipy.sparse._sparsetools, _csparsetools, scipy.sparse._csparsetools, scipy.sparse.linalg._dsolve._superlu, scipy.sparse.linalg._eigen.arpack._arpack, scipy.sparse.linalg._propack._spropack, scipy.sparse.linalg._propack._dpropack, scipy.sparse.linalg._propack._cpropack, scipy.sparse.linalg._propack._zpropack, scipy.sparse.csgraph._tools, scipy.sparse.csgraph._shortest_path, scipy.sparse.csgraph._traversal, scipy.sparse.csgraph._min_spanning_tree, scipy.sparse.csgraph._flow, scipy.sparse.csgraph._matching, scipy.sparse.csgraph._reordering, scipy.optimize._minpack2, scipy.optimize._group_columns, scipy._lib.messagestream, scipy.optimize._trlib._trlib, scipy.optimize._lbfgsb, _moduleTNC, scipy.optimize._moduleTNC, scipy.optimize._cobyla, scipy.optimize._slsqp, scipy.optimize._minpack, scipy.optimize._lsq.givens_elimination, scipy.optimize._zeros, scipy.optimize._highs.cython.src._highs_wrapper, scipy.optimize._highs._highs_wrapper, scipy.optimize._highs.cython.src._highs_constants, scipy.optimize._highs._highs_constants, scipy.linalg._interpolative, scipy.optimize._bglu_dense, scipy.optimize._lsap, scipy.spatial._ckdtree, scipy.spatial._qhull, scipy.spatial._voronoi, scipy.spatial._distance_wrap, scipy.spatial._hausdorff, scipy.special._ufuncs_cxx, scipy.special._cdflib, scipy.special._ufuncs, scipy.special._specfun, scipy.special._comb, scipy.special._ellip_harm_2, scipy.spatial.transform._rotation, scipy.optimize._direct, PIL._imagingft, __triton_launcher (total: 94)

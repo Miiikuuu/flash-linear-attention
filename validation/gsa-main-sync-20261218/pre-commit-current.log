@@ -1,0 +1,11 @@
+check for broken symlinks........................................(no files to check)Skipped
+trim trailing whitespace.............................................................Passed
+fix end of files.....................................................................Passed
+check yaml...........................................................................Passed
+check toml.......................................................(no files to check)Skipped
+check for added large files..........................................................Passed
+check for merge conflicts............................................................Passed
+detect private key...................................................................Passed
+ruff (legacy alias)..................................................................Passed
+autopep8.............................................................................Passed
+forbid tl.make_block_ptr / tl.advance (removed in triton main).......................Passed

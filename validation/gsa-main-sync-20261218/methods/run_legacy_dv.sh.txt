@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+set -euo pipefail
+r=$1
+sdk_root=$2
+while [[ ! -f "$r/benchmark.exit" ]]; do sleep 10; done
+source "$sdk_root/task-cann-env-v5.sh" "$sdk_root"
+py="$sdk_root/env-task/bin/python"
+export LC_ALL=C.UTF-8 FLA_CI_ENV=0 TRITON_F32_DEFAULT=ieee ASCEND_RT_VISIBLE_DEVICES=0
+export MAX_JOBS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+export TMPDIR="$r/tmp" TRITON_CACHE_DIR="$r/triton-cache"
+unset TRITON_INTERPRET FLA_DISABLE_BACKEND_DISPATCH SKIP_TEST_CHUNK_VARLEN
+mkdir "$r/common-dv"
+tar --warning=no-timestamp -xzf "$r/common-dv.tar.gz" -C "$r/common-dv"
+cd "$r/common-dv"
+for pair in legacy:3.2.2 post2:3.2.2.post2; do
+  label=${pair%:*}
+  version=${pair#*:}
+  compiler=
+  if [[ $label == post2 ]]; then compiler="$sdk_root/review-p1-1985/compiler-3.2.2.post2"; fi
+  export PYTHONPATH="$r/common-dv:$compiler:$task_sdk/python/site-packages:$task_sdk/$task_arch-linux/python/site-packages:$TBE_IMPL_PATH"
+  export EXPECTED_TA_VERSION="$version"
+  dir="$r/$label-dv-records"
+  mkdir "$dir"
+  "$py" - <<'PY' > "$dir/environment.json" 2> "$dir/environment.err"
+import hashlib
+import importlib.metadata as m
+import json
+import os
+from pathlib import Path
+import torch
+import torch_npu
+import triton
+import fla
+from fla.utils import IS_ASCEND_950PR, IS_NPU, TRITON_ASCEND_ABOVE_3_2_2, TRITON_ASCEND_ABOVE_3_2_2_POST2
+
+r = Path.cwd().parent
+expected = json.loads((r / 'common-dv-manifest.json').read_text())
+actual = {p: hashlib.sha256(Path(p).read_bytes()).hexdigest() for p in expected['files']}
+assert actual == expected['files']
+assert Path(fla.__file__).resolve() == Path.cwd() / 'fla/__init__.py'
+assert IS_NPU and IS_ASCEND_950PR and torch.npu.is_available()
+assert m.version('triton-ascend') == os.environ['EXPECTED_TA_VERSION']
+guard = TRITON_ASCEND_ABOVE_3_2_2 and not TRITON_ASCEND_ABOVE_3_2_2_POST2
+assert guard == (os.environ['EXPECTED_TA_VERSION'] == '3.2.2')
+x = torch.ones(2, device='npu')
+assert x.sum().item() == 2
+print(json.dumps({'revision': expected['revision'], 'source_sha256': actual,
+                  'device': torch.npu.get_device_name(0), 'guard': guard,
+                  'versions': {p: m.version(p) for p in ['torch', 'torch-npu', 'triton-ascend']},
+                  'triton_module': triton.__file__,
+                  'flags': {k: os.environ.get(k) for k in ['FLA_CI_ENV', 'TRITON_F32_DEFAULT',
+                            'TRITON_INTERPRET', 'FLA_DISABLE_BACKEND_DISPATCH', 'SKIP_TEST_CHUNK_VARLEN']}}, indent=2))
+PY
+  set +e
+  "$py" "$r/run_with_disk_budget.py" --report "$dir/tests-budget.json" --timeout 1800 \
+    --compiler-rss-gib 20 -- "$py" -m pytest tests/ops/common/test_chunk_o.py -v -ra \
+    --junitxml="$dir/tests.xml" > "$dir/tests.log" 2>&1
+  status=$?
+  set -e
+  printf '%s\n' "$status" > "$dir/tests.exit"
+done
+printf 'finished\n' > "$r/legacy-dv.finished"

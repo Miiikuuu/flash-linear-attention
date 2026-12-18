@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ulimit -c 0
+r=$1
+sdk_root=/workspace/gsa-1986-review-20261210
+source "$sdk_root/task-cann-env-v5.sh" "$sdk_root"
+py="$r/env-ci/bin/python"
+export LC_ALL=C.UTF-8 FLA_CI_ENV=0 TRITON_F32_DEFAULT=ieee ASCEND_RT_VISIBLE_DEVICES=0
+export MAX_JOBS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+export PATH="$r/env-ci/bin:$PATH"
+export PYTHONPATH="$r/integration:$task_sdk/python/site-packages:$task_sdk/$task_arch-linux/python/site-packages:$TBE_IMPL_PATH"
+export TRITON_CACHE_DIR="$r/triton-cache" TMPDIR="$r/tmp" ASCEND_LAUNCH_BLOCKING=1
+unset TRITON_INTERPRET FLA_DISABLE_BACKEND_DISPATCH SKIP_TEST_CHUNK_VARLEN
+d="$r/recovery-controls-1"
+mkdir "$d"
+cd "$r/integration"
+for control in defaults blacklist workspace multibuffer subblock; do
+  set +e
+  "$py" "$r/run_with_disk_budget_v2.py" --report "$d/$control-budget.json" --timeout 300 --compiler-rss-gib 20 -- \
+    "$py" "$r/control_dv_launch.py" "$control" \
+    'tests/ops/common/test_chunk_o.py::test_chunk_bwd_dv[gateless-odd-features]' -v -ra \
+    --junitxml="$d/$control.xml" > "$d/$control.log" 2>&1
+  status=$?
+  set -e
+  printf '%s\n' "$status" > "$d/$control.exit"
+done

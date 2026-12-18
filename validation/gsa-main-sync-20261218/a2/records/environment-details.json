@@ -1,0 +1,18 @@
+{
+  "uname": [
+    "Linux",
+    "290d9a8dafce",
+    "5.10.0-60.18.0.50.oe2203.aarch64",
+    "#1 SMP Wed Mar 30 02:43:08 UTC 2022",
+    "aarch64",
+    "aarch64"
+  ],
+  "cgroup_v1": {
+    "/sys/fs/cgroup/memory/memory.limit_in_bytes": "34359738368",
+    "/sys/fs/cgroup/memory/memory.usage_in_bytes": "5188096000",
+    "/sys/fs/cgroup/cpu/cpu.cfs_quota_us": "3200000",
+    "/sys/fs/cgroup/cpu/cpu.cfs_period_us": "100000"
+  },
+  "affinity_cpus": 192,
+  "disk_free_bytes": 987381760
+}

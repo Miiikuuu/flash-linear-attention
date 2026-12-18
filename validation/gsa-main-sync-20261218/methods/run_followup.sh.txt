@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+set -euo pipefail
+r=$1
+sdk_root=$2
+while [[ ! -f "$r/run.exit" ]]; do sleep 10; done
+[[ $(cat "$r/run.exit") == 0 ]]
+source "$sdk_root/task-cann-env-v5.sh" "$sdk_root"
+py="$r/env-ci/bin/python"
+export LC_ALL=C.UTF-8 FLA_CI_ENV=0 TRITON_F32_DEFAULT=ieee ASCEND_RT_VISIBLE_DEVICES=0
+export MAX_JOBS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+export PATH="$r/env-ci/bin:$PATH"
+export PYTHONPATH="$r/integration:$task_sdk/python/site-packages:$task_sdk/$task_arch-linux/python/site-packages:$TBE_IMPL_PATH"
+export TRITON_CACHE_DIR="$r/triton-cache" TMPDIR="$r/tmp"
+unset TRITON_INTERPRET FLA_DISABLE_BACKEND_DISPATCH SKIP_TEST_CHUNK_VARLEN
+[[ ! -e "$r/records/integration.log" ]]
+cd "$r/integration"
+"$py" - <<'PY' > "$r/records/integration-source.json"
+import hashlib
+import json
+from pathlib import Path
+import fla
+from fla.utils import IS_NPU
+
+root = Path.cwd()
+assert Path(fla.__file__).resolve() == root / 'fla/__init__.py'
+assert IS_NPU
+expected = json.loads((root.parent / 'integration-manifest.json').read_text())
+actual = {p: hashlib.sha256((root / p).read_bytes()).hexdigest() for p in expected['files']}
+assert actual == expected['files']
+print(json.dumps({'revision': expected['revision'], 'files': actual}, indent=2))
+PY
+run() {
+  label=$1
+  shift
+  printf '%q ' "$py" -m pytest "$@" > "$r/records/$label-command.txt"
+  printf '\n' >> "$r/records/$label-command.txt"
+  set +e
+  "$py" "$r/run_with_disk_budget.py" --report "$r/records/$label-budget.json" \
+    --timeout 5400 --compiler-rss-gib 20 -- "$py" -m pytest "$@" -v -ra \
+    --junitxml="$r/records/$label.xml" > "$r/records/$label.log" 2>&1
+  result=$?
+  set -e
+  printf '%s\n' "$result" > "$r/records/$label.exit"
+  return "$result"
+}
+run integration tests/ops/common/test_chunk_o.py tests/ops/test_gsa.py -k 'chunk_bwd_dv or chunk_stages' || true
+cd "$r/source"
+export PYTHONPATH="$r/source:$task_sdk/python/site-packages:$task_sdk/$task_arch-linux/python/site-packages:$TBE_IMPL_PATH"
+run callers tests/ops/test_retention.py::test_chunk tests/ops/test_retention.py::test_chunk_varlen \
+  tests/ops/test_simple_gla.py::test_chunk tests/ops/test_simple_gla.py::test_chunk_varlen \
+  tests/ops/test_linear_attn.py::test_chunk || true
+printf 'finished\n' > "$r/records/followup-finished"

@@ -1,0 +1,9 @@
+{
+  "reason": "ProcessLookupError reading /proc/<pid>/comm caused watchdog to exit while pytest continued. GLA and subsequent integration/caller records after that point require isolated confirmation. GSA and state groups finished earlier with successful watchdog reports.",
+  "affected_groups": [
+    "gla",
+    "integration",
+    "callers"
+  ],
+  "revision": "d96c44805446726d16763b62c6446b0b12f301de"
+}

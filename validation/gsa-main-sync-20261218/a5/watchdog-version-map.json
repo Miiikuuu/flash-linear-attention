@@ -1,0 +1,6 @@
+{
+  "completed_candidate_groups": "v1",
+  "running_main_baseline": "v1 already loaded in its Python process",
+  "future_legacy_and_b6_reference_jobs": "v2; report contains watchdog_sha256 and child_pid",
+  "reason": "Catch disappearing /proc processes and always terminate children on monitor failure."
+}
