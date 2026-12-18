@@ -1,0 +1,45 @@
+diff --git a/fla/ops/gsa/chunk_fwd.py b/fla/ops/gsa/chunk_fwd.py
+index 3b4085c3..cb3b7408 100644
+--- a/fla/ops/gsa/chunk_fwd.py
++++ b/fla/ops/gsa/chunk_fwd.py
+@@ -247,10 +247,9 @@ def chunk_gsa_fwd_k(
+         states_in_fp32=False,
+         chunk_indices=chunk_indices,
+     )
+-    o = v.new_empty(B, T, H, V)
+-    # Ascend BF16 temporary precision: https://github.com/fla-org/flash-linear-attention/issues/1984
+-    # preserve the inter contribution until the final BF16 store.
+-    inter_o = torch.empty_like(o, dtype=torch.float32) if IS_NPU and v.dtype == torch.bfloat16 else o
++    # reuse the inter buffer for the combined logits before softmax.
++    score_dtype = torch.float32 if IS_NPU and v.dtype == torch.bfloat16 else v.dtype
++    o = v.new_empty(B, T, H, V, dtype=score_dtype)
+     A = q.new_empty(B, T, H, BT)
+     def grid(meta): return (triton.cdiv(V, meta['BV']) * NT, B * H)
+     chunk_gsa_fwd_kernel_inter[grid](
+@@ -258,7 +257,7 @@ def chunk_gsa_fwd_k(
+         k=k,
+         h=h,
+         g=g,
+-        o=inter_o,
++        o=o,
+         A=A,
+         cu_seqlens=cu_seqlens,
+         chunk_indices=chunk_indices,
+@@ -277,7 +276,7 @@ def chunk_gsa_fwd_k(
+         v=v,
+         g=g,
+         o=o,
+-        inter_o=inter_o,
++        inter_o=o,
+         A=A,
+         cu_seqlens=cu_seqlens,
+         chunk_indices=chunk_indices,
+@@ -326,6 +325,8 @@ def chunk_gsa_fwd(
+ 
+     # p is kept in fp32 for safe softmax backward
+     p = softmax_fwd(ok, dtype=torch.float)
++    if IS_NPU and s.dtype == torch.bfloat16:
++        ok = ok.to(s.dtype)
+ 
+     qv = p.to(q.dtype)
+     _, Av, hv, hvt, ov = chunk_gla_fwd(

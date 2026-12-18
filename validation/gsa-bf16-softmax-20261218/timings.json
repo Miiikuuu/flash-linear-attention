@@ -1,0 +1,210 @@
+{
+  "timings": {
+    "layer-gsa-dense-bf16 no-initial-state": {
+      "candidate": {
+        "forward": {
+          "median_us": 540.6805,
+          "round_medians_us": [
+            539.2529999999999,
+            543.49
+          ],
+          "peak_increment_bytes": 17039872
+        },
+        "forward_backward": {
+          "median_us": 1888.996,
+          "round_medians_us": [
+            1887.0330000000001,
+            1893.0475
+          ],
+          "peak_increment_bytes": 17793536
+        }
+      },
+      "control": {
+        "forward": {
+          "median_us": 550.6154999999999,
+          "round_medians_us": [
+            548.387,
+            556.6895000000001
+          ],
+          "peak_increment_bytes": 17072640
+        },
+        "forward_backward": {
+          "median_us": 1874.3595000000003,
+          "round_medians_us": [
+            1847.654,
+            1908.0395
+          ],
+          "peak_increment_bytes": 17793536
+        }
+      }
+    },
+    "layer-gsa-packed-bf16 no-initial-state": {
+      "candidate": {
+        "forward": {
+          "median_us": 1138.9325000000001,
+          "round_medians_us": [
+            1141.0055,
+            1137.219
+          ],
+          "peak_increment_bytes": 17072640
+        },
+        "forward_backward": {
+          "median_us": 3507.743,
+          "round_medians_us": [
+            3509.2349999999997,
+            3506.3759999999997
+          ],
+          "peak_increment_bytes": 17859072
+        }
+      },
+      "control": {
+        "forward": {
+          "median_us": 1154.51,
+          "round_medians_us": [
+            1149.0375,
+            1169.4930000000002
+          ],
+          "peak_increment_bytes": 17105408
+        },
+        "forward_backward": {
+          "median_us": 3493.3160000000003,
+          "round_medians_us": [
+            3338.0185,
+            3526.205
+          ],
+          "peak_increment_bytes": 17859072
+        }
+      }
+    },
+    "layer-gsa-dense-bf16 coherent-cache": {
+      "candidate": {
+        "forward": {
+          "median_us": 540.3694999999999,
+          "round_medians_us": [
+            537.686,
+            546.7195
+          ],
+          "peak_increment_bytes": 17039872
+        },
+        "forward_backward": {
+          "median_us": 1889.9275,
+          "round_medians_us": [
+            1866.8435,
+            1921.085
+          ],
+          "peak_increment_bytes": 17859072
+        }
+      },
+      "control": {
+        "forward": {
+          "median_us": 548.8425,
+          "round_medians_us": [
+            543.725,
+            551.8870000000001
+          ],
+          "peak_increment_bytes": 17072640
+        },
+        "forward_backward": {
+          "median_us": 1888.8415,
+          "round_medians_us": [
+            1952.6819999999998,
+            1888.02
+          ],
+          "peak_increment_bytes": 17859072
+        }
+      }
+    },
+    "layer-gsa-packed-bf16 coherent-cache": {
+      "candidate": {
+        "forward": {
+          "median_us": 1130.4845,
+          "round_medians_us": [
+            1133.0735,
+            1127.8755
+          ],
+          "peak_increment_bytes": 17072640
+        },
+        "forward_backward": {
+          "median_us": 3624.6530000000002,
+          "round_medians_us": [
+            3607.1065,
+            3636.6765
+          ],
+          "peak_increment_bytes": 17990144
+        }
+      },
+      "control": {
+        "forward": {
+          "median_us": 1192.212,
+          "round_medians_us": [
+            1193.2235,
+            1189.678
+          ],
+          "peak_increment_bytes": 17105408
+        },
+        "forward_backward": {
+          "median_us": 3788.899,
+          "round_medians_us": [
+            3699.5649999999996,
+            3860.1405
+          ],
+          "peak_increment_bytes": 17990144
+        }
+      }
+    }
+  },
+  "profiles": {
+    "candidate": {
+      "rows": 48,
+      "cast_rows": 4,
+      "kernel_us": [
+        [
+          "chunk_gsa_fwd_kernel_inter",
+          3.149
+        ],
+        [
+          "chunk_gsa_fwd_kernel_intra",
+          9.244
+        ],
+        [
+          "chunk_gsa_bwd_kernel_dA",
+          19.929
+        ],
+        [
+          "chunk_gsa_bwd_kernel_dqkvg",
+          5.261
+        ],
+        [
+          "chunk_gsa_bwd_kernel_intra_dvg",
+          7.683
+        ]
+      ]
+    },
+    "control": {
+      "rows": 49,
+      "cast_rows": 5,
+      "kernel_us": [
+        [
+          "chunk_gsa_fwd_kernel_inter",
+          3.09
+        ],
+        [
+          "chunk_gsa_fwd_kernel_intra",
+          8.738
+        ],
+        [
+          "chunk_gsa_bwd_kernel_dA",
+          21.798
+        ],
+        [
+          "chunk_gsa_bwd_kernel_dqkvg",
+          5.274
+        ],
+        [
+          "chunk_gsa_bwd_kernel_intra_dvg",
+          7.892
+        ]
+      ]
+    }
+  }
+}

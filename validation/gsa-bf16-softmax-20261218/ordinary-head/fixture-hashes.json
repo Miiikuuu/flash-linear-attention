@@ -1,0 +1,14 @@
+{
+  "layer-coherent-cache-records/candidate-budget.json": "e02f3c32a941a30f3e07859ccc68077b461f98d39958a3d453ff31dcf4e53b31",
+  "layer-coherent-cache-records/candidate-layer-gsa-dense-bf16.json": "a723e4c2c7edfe40f2d170114ca8b0f535ca26cd523ff674b05244f183b100b2",
+  "layer-coherent-cache-records/candidate-layer-gsa-packed-bf16.json": "90d461c9ab2f64f383731ba5697cdb8290bc9e8dd892f73b4685eb7b77dfe10d",
+  "layer-coherent-cache-records/candidate.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+  "layer-coherent-cache-records/candidate.xml": "4067450c99902bd1be7504921de50ccfdd2f8df3d66939f917ca96219df5f1ec",
+  "layer-state-diagnostic-records/candidate-budget.json": "fd65c617617ca867d5625ec6d982f909cfcf6eb72cdcae3e492837546c31be2f",
+  "layer-state-diagnostic-records/candidate-layer-gsa-dense-bf16-frozen-random-state.json": "1aefe26424c78d3958dc540124a1e6cc20d0195c2c82a74e72901ec6329a6e03",
+  "layer-state-diagnostic-records/candidate-layer-gsa-dense-bf16-no-initial-state.json": "75dc5b3b07a3755dc48ba9af35813acdc1411e2d62f8bfcc8f90d8a3a9429b6a",
+  "layer-state-diagnostic-records/candidate-layer-gsa-packed-bf16-frozen-random-state.json": "97c80f799e2616643a0745124e2b8c4b5f3fc8e75b7ef1c02b5f4382ab7fdc22",
+  "layer-state-diagnostic-records/candidate-layer-gsa-packed-bf16-no-initial-state.json": "b9803db0fbaea3aafa8af929ede2f623f93e548411e585604ad7b414f1e4703e",
+  "layer-state-diagnostic-records/candidate.exit": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+  "layer-state-diagnostic-records/candidate.xml": "739d258c8b3890ddbfa938dd90a64b5398d8a583e98cb8b5bcffe284e36a43f1"
+}
