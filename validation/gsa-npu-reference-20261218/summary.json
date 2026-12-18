@@ -1,0 +1,92 @@
+{
+  "revisions": {
+    "candidate": "15cde9b40dcb28b63b0f80427c9b038db9f9607f",
+    "integration-final": "994ef88aabac9d26b538bf65b692755bc2cb1698"
+  },
+  "verified_files": 42,
+  "timing_samples": 480,
+  "results": {
+    "candidate": {
+      "fp32-short": {
+        "max_relative_rms": 3.371337860580777e-06,
+        "forward": {
+          "reference_ms": 7.770051499999999,
+          "native_ms": 0.578347,
+          "speedup": 13.43493006793499
+        },
+        "training": {
+          "reference_ms": 31.525059,
+          "native_ms": 1.757114,
+          "speedup": 17.941385134942866
+        }
+      },
+      "fp16-packed": {
+        "max_relative_rms": 0.0011187703193903092,
+        "forward": {
+          "reference_ms": 8.4469805,
+          "native_ms": 1.422482,
+          "speedup": 5.938198514989996
+        },
+        "training": {
+          "reference_ms": 33.982284,
+          "native_ms": 4.0620829999999994,
+          "speedup": 8.365728617559022
+        }
+      },
+      "fp16-long": {
+        "max_relative_rms": 0.0015263729667623362,
+        "forward": {
+          "reference_ms": 136.800152,
+          "native_ms": 1.0687769999999999,
+          "speedup": 127.99690861610983
+        },
+        "training": {
+          "reference_ms": 582.4957254999999,
+          "native_ms": 3.6722585,
+          "speedup": 158.62056701618363
+        }
+      }
+    },
+    "integration-final": {
+      "fp32-short": {
+        "max_relative_rms": 3.371337860580777e-06,
+        "forward": {
+          "reference_ms": 7.007002,
+          "native_ms": 0.5862285,
+          "speedup": 11.952680567389677
+        },
+        "training": {
+          "reference_ms": 31.177339500000002,
+          "native_ms": 1.7404535,
+          "speedup": 17.91334241334227
+        }
+      },
+      "fp16-packed": {
+        "max_relative_rms": 0.0011187703193903092,
+        "forward": {
+          "reference_ms": 8.4956885,
+          "native_ms": 1.4388215,
+          "speedup": 5.904616034720082
+        },
+        "training": {
+          "reference_ms": 33.8993245,
+          "native_ms": 4.0712575,
+          "speedup": 8.326499736260848
+        }
+      },
+      "fp16-long": {
+        "max_relative_rms": 0.0015263729667623362,
+        "forward": {
+          "reference_ms": 126.75689349999999,
+          "native_ms": 1.073614,
+          "speedup": 118.06561156989382
+        },
+        "training": {
+          "reference_ms": 541.2208655,
+          "native_ms": 3.6696,
+          "speedup": 147.48770043056462
+        }
+      }
+    }
+  }
+}

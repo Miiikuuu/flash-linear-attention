@@ -1,0 +1,21 @@
+"""Run the three timing contracts from inside the original FLA tests/ops tree."""
+
+import json
+import os
+from pathlib import Path
+
+import pytest
+import torch
+from benchmark_gsa_npu import CASES, Workload, environment
+
+
+@pytest.mark.parametrize("case", list(CASES))
+def test_accuracy_gsa_npu(case):
+    assert torch.empty.__name__ == "_guarded_empty"
+    assert torch.empty_like.__name__ == "_guarded_empty_like"
+    report = dict(env=environment(), poison=True, **Workload(case).check())
+    output = (
+        Path(os.environ["GSA_OUTPUT"]) / f"{os.environ['GSA_LABEL']}-{case}-gate.json"
+    )
+    with output.open("x") as f:
+        f.write(json.dumps(report, indent=2, allow_nan=False) + "\n")

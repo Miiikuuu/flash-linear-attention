@@ -1,0 +1,252 @@
+"""Compare public chunk GSA with the same-device PyTorch recurrence on seed-42 inputs."""
+
+import hashlib
+import importlib.metadata as metadata
+import json
+import os
+import statistics
+import sys
+import time
+from pathlib import Path
+
+import torch
+import torch.nn.functional as F
+
+import fla
+from fla.ops.gsa import chunk_gsa
+from fla.ops.gsa.naive import naive_recurrent_gsa
+from fla.utils import IS_NPU, assert_close
+from fla.utils.testing import get_abs_err, get_err_ratio
+
+CASES = {
+    "fp32-short": (1, 64, 2, 32, 32, 32, torch.float32, False, None),
+    "fp16-packed": (1, 65, 2, 32, 48, 32, torch.float16, False, [0, 0, 1, 17, 65]),
+    "fp16-long": (2, 1024, 4, 60, 60, 64, torch.float16, True, None),
+}
+NAMES = ("o", "hkt", "hvt", "dq", "dk", "dv", "ds", "dg", "dhk0", "dhv0")
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def tensor_digest(tensor):
+    return digest(tensor.detach().cpu().contiguous().numpy().tobytes())
+
+
+def environment():
+    if not __debug__:
+        raise SystemExit("Run with assertions enabled.")
+    assert IS_NPU and torch.npu.is_available()
+    assert Path(fla.__file__).resolve() == Path.cwd() / "fla/__init__.py"
+    path = Path(os.environ["GSA_MANIFEST"])
+    source = json.loads(path.read_text())
+    for name, checksum in source["files"].items():
+        assert digest(Path(name).read_bytes()) == checksum, name
+    versions = {
+        key: metadata.version(key) for key in ("torch", "torch-npu", "triton-ascend")
+    }
+    assert versions["torch"].split("+")[0] == "2.9.0"
+    assert versions["triton-ascend"] == "3.2.2"
+    device = torch.npu.get_device_name(0)
+    assert versions["torch-npu"] == ("2.9.0.post6" if "950PR" in device else "2.9.0")
+    flags = {
+        key: os.environ.get(key)
+        for key in (
+            "FLA_CI_ENV",
+            "TRITON_F32_DEFAULT",
+            "MAX_JOBS",
+            "TRITON_INTERPRET",
+            "FLA_DISABLE_BACKEND_DISPATCH",
+            "SKIP_TEST_CHUNK_VARLEN",
+        )
+    }
+    assert list(flags.values()) == ["0", "ieee", "1", None, None, None]
+    cann = (
+        (Path(os.environ["ASCEND_HOME_PATH"]) / "opp/version.info")
+        .read_text()
+        .splitlines()[0]
+    )
+    assert cann == "Version=9.1.0"
+    torch.ones(1, device="npu").sum().item()
+    libs = sorted(
+        {
+            line.split()[-1]
+            for line in Path("/proc/self/maps").read_text().splitlines()
+            if any(
+                lib in line
+                for lib in [
+                    "libascendcl.so",
+                    "libruntime.so",
+                    "libtorch_npu.so",
+                    "libhccl.so",
+                ]
+            )
+        }
+    )
+    assert libs and not any("cann-9.2" in lib for lib in libs)
+    return {
+        "manifest_revision": source["revision"],
+        "manifest_sha256": digest(path.read_bytes()),
+        "device": device,
+        "cann": cann,
+        "versions": versions,
+        "flags": flags,
+        "libraries": libs,
+        "method_sha256": digest(Path(__file__).read_bytes()),
+        "fixture_sha256": digest(Path("tests/conftest.py").read_bytes()),
+        "reference_sha256": digest(Path("fla/ops/gsa/naive.py").read_bytes()),
+    }
+
+
+class Workload:
+    def __init__(self, case):
+        b, t, h, k, v, m, dtype, self.value_first, self.offsets = CASES[case]
+        torch.manual_seed(42)
+        count = b if self.offsets is None else len(self.offsets) - 1
+        device = "npu"
+        q, key = [torch.randn(b, t, h, k, device=device, dtype=dtype) for _ in range(2)]
+        val = torch.randn(b, t, h, v, device=device, dtype=dtype)
+        slots = torch.randn(b, t, h, m, device=device, dtype=dtype)
+        gate = F.logsigmoid(torch.randn(b, t, h, m, device=device))
+        hk = torch.randn(count, h, k, m, device=device)
+        hv = torch.randn(count, h, m, v, device=device)
+        if self.value_first:
+            hk, hv = (x.transpose(-1, -2).contiguous() for x in (hk, hv))
+        self.inputs = tuple(
+            x.requires_grad_() for x in (q, key, val, slots, gate, hk, hv)
+        )
+        self.weights = tuple(torch.randn_like(x) for x in (val, hk, hv))
+        self.cu = (
+            None
+            if self.offsets is None
+            else torch.tensor(self.offsets, device=device, dtype=torch.int32)
+        )
+        self.info = {
+            "case": case,
+            "shape": [b, t, h, k, v, m],
+            "dtype": str(dtype),
+            "offsets": self.offsets,
+            "state_v_first": self.value_first,
+            "chunk_size": 64,
+            "checkpoint_level": 2,
+            "seed": 42,
+            "input_sha256": [tensor_digest(x) for x in self.inputs],
+            "upstream_gradient_sha256": [tensor_digest(x) for x in self.weights],
+        }
+
+    def native(self):
+        q, k, v, s, g, hk, hv = self.inputs
+        return chunk_gsa(
+            q,
+            k,
+            v,
+            s,
+            g,
+            initial_state=(hk, hv),
+            output_final_state=True,
+            state_v_first=self.value_first,
+            cu_seqlens=self.cu,
+            checkpoint_level=2,
+            chunk_size=64,
+        )
+
+    def reference(self):
+        *tokens, hk, hv = self.inputs
+        if self.value_first:
+            hk, hv = (x.transpose(-1, -2) for x in (hk, hv))
+        if self.offsets is None:
+            output, states = naive_recurrent_gsa(
+                *tokens, initial_state=(hk, hv), output_final_state=True
+            )
+        else:
+            parts = []
+            for i, (start, end) in enumerate(zip(self.offsets, self.offsets[1:])):
+                items = [x[:, start:end] for x in tokens]
+                states = (hk[i : i + 1], hv[i : i + 1])
+                parts.append(
+                    naive_recurrent_gsa(
+                        *items, initial_state=states, output_final_state=True
+                    )
+                )
+            output = torch.cat([part[0] for part in parts], dim=1)
+            states = tuple(
+                torch.cat([part[1][index] for part in parts], dim=0) for index in (0, 1)
+            )
+        if self.value_first:
+            states = tuple(x.transpose(-1, -2).contiguous() for x in states)
+        return output, states
+
+    def train(self, fn):
+        output, states = fn()
+        return torch.autograd.grad((output, *states), self.inputs, self.weights)
+
+    def check(self):
+        states = [x.detach().clone() for x in self.inputs[-2:]]
+        a, sa = self.reference()
+        b, sb = self.native()
+        actual = (b, *sb, *torch.autograd.grad((b, *sb), self.inputs, self.weights))
+        expected = (a, *sa, *torch.autograd.grad((a, *sa), self.inputs, self.weights))
+        assert len(actual) == len(expected) == len(NAMES)
+        metrics = {}
+        for name, ref, result in zip(NAMES, expected, actual):
+            assert ref.device.type == result.device.type == "npu"
+            assert ref.shape == result.shape and ref.dtype == result.dtype, name
+            assert torch.isfinite(ref).all() and torch.isfinite(result).all(), name
+            assert_close(name, ref, result, 0.005)
+            metrics[name] = {
+                "rms": get_err_ratio(ref, result),
+                "max_abs": get_abs_err(ref, result),
+            }
+        for before, after in zip(states, self.inputs[-2:]):
+            torch.testing.assert_close(before, after, rtol=0, atol=0)
+        return {"inputs": self.info, "metrics": metrics}
+
+
+def measure(call):
+    for _ in range(3):
+        result = call()
+        torch.npu.synchronize()
+        del result
+    samples = []
+    for _ in range(10):
+        torch.npu.synchronize()
+        start = time.perf_counter_ns()
+        result = call()
+        torch.npu.synchronize()
+        samples.append((time.perf_counter_ns() - start) / 1e6)
+        del result
+    return {"samples_ms": samples, "median_ms": statistics.median(samples)}
+
+
+def run(label):
+    dest = Path(os.environ["GSA_OUTPUT"])
+    assert (dest / f"{label}-gate.exit").read_text().strip() == "0"
+    info = environment()
+    for case in CASES:
+        path = dest / f"{label}-{case}-gate.json"
+        gate = json.loads(path.read_text())
+        assert gate["env"] == info and gate["poison"]
+        work = Workload(case)
+        check = work.check()
+        assert check["inputs"] == gate["inputs"]
+        report = dict(
+            env=info, gate_sha256=digest(path.read_bytes()), **check, rounds=[]
+        )
+        for order in (("reference", "native"), ("native", "reference")):
+            row = {}
+            for name in order:
+                fn = getattr(work, name)
+                row[name] = {
+                    "forward": measure(fn),
+                    "training": measure(lambda fn=fn: work.train(fn)),
+                }
+            report["rounds"].append(row)
+        out = dest / f"{label}-{case}.json"
+        with out.open("x") as f:
+            f.write(json.dumps(report, indent=2, allow_nan=False) + "\n")
+        print(label, case, "verified and timed", flush=True)
+
+
+if __name__ == "__main__":
+    run(sys.argv[1])

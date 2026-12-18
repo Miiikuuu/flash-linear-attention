@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ulimit -c 0
+r=$1
+sdk=$2
+bench="$r/checkout-perf-v1"
+py="$sdk/env-task/bin/python"
+records="$bench/comparison-records"
+export LC_ALL=C.UTF-8 FLA_CI_ENV=0 TRITON_F32_DEFAULT=ieee ASCEND_RT_VISIBLE_DEVICES=0
+export MAX_JOBS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+export TMPDIR="$r/tmp" TRITON_CACHE_DIR="$sdk/triton-cache" GSA_OUTPUT="$records"
+unset TRITON_INTERPRET FLA_DISABLE_BACKEND_DISPATCH SKIP_TEST_CHUNK_VARLEN ASCEND_LAUNCH_BLOCKING FLA_CACHE_MODE
+source "$sdk/task-cann-env-v5.sh" "$sdk"
+cd "$bench"
+mkdir "$records"
+sha256sum -c <<'HASH'
+3c85b159d35d6a1783becd550916ba280695c7640e240f2a9ceaca3b99c627b7  ../candidate.tar.gz
+6228c33611fe5ef06b13dd2b531b49451a105c51abbf8ea110fea9d13fa26305  ../integration-final.tar.gz
+052f261c31eab8309c5f85b0df91fbfa603a6e90faab29088a225bd708e79efd  ../candidate-manifest.json
+7737b27a125fcd5890ab592e34cfef7bee33fa3d3f57d45837ede0bef6fb3e80  ../integration-final-manifest.json
+465d320d0d5118ec395935239da732263685f5b5a619df8e9c30b9df9fd682a8  ../run_with_disk_budget_v2.py
+7f4739a22dd6b79a90b320f125d0f055bfb2a73d2e34ed80d1a5e41516729b76  benchmark_gsa_npu.py
+a407467ecd69664f74988c92650775877901bd611507713f91deddf3f7f2a0f4  test_accuracy_gsa_npu.py
+HASH
+for name in gsa-head-legacy-records legacy-review-records; do
+    for suite in gsa gla states; do
+        test "$(cat "$r/$name/$suite.exit")" = 0
+        sha256sum "$r/$name/$suite.xml" >>"$records/ordinary-sha256.txt"
+    done
+done
+cp "$r"/{candidate-manifest.json,integration-final-manifest.json,run_with_disk_budget_v2.py} .
+sha256sum *.sh *.py *.json > "$records/methods.sha256"
+run_one() (
+    label=$1
+    stage=$2
+    shift 2
+    cd "$bench/$label"
+    export GSA_LABEL="$label" GSA_MANIFEST="$bench/$label-manifest.json"
+    export PYTHONPATH="$PWD:$bench:$task_sdk/python/site-packages:$task_sdk/$task_arch-linux/python/site-packages:$TBE_IMPL_PATH"
+    npu-smi info > "$records/$label-$stage-npu-before.txt"
+    grep -q 'No running processes' "$records/$label-$stage-npu-before.txt"
+    set +e
+    "$py" "$bench/run_with_disk_budget_v2.py" --report "$records/$label-$stage-budget.json" --timeout 3600 --compiler-rss-gib 20 \
+      -- "$py" "$@" > "$records/$label-$stage.log" 2>&1
+    status=$?
+    set -e
+    printf '%s\n' "$status" > "$records/$label-$stage.exit"
+    echo "$label $stage exit=$status"
+    exit "$status"
+)
+for label in candidate integration-final; do
+    mkdir "$label"
+    tar -xzf "$r/$label.tar.gz" -C "$label"
+    cp test_accuracy_gsa_npu.py "$label/tests/ops/"
+    run_one "$label" gate -m pytest tests/ops/test_accuracy_gsa_npu.py -v -ra --junitxml="$records/$label-gate.xml"
+done
+for label in candidate integration-final; do
+    run_one "$label" timing "$bench/benchmark_gsa_npu.py" "$label"
+done
+npu-smi info > "$records/npu-after.txt"
+printf 'finished\n' >"$records/finished"
